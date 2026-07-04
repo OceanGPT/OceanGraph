@@ -1,0 +1,245 @@
+# OceanGraph CLI
+
+English | [简体中文](README_zh.md)
+
+OceanGraph CLI is a command-line client for the hosted OceanGraph API. It lets users run paper/wiki and news/wiki evidence search from a terminal, then saves reproducible local artifacts for later review by humans, notebooks, or agents.
+
+## Quick Start
+
+```bash
+git clone https://github.com/OceanGPT/OceanGraph.git
+cd OceanGraph/oceangraph
+pip install -e .
+oceangraph -h
+```
+
+Get an API token from the OceanGraph website API Access page, configure your environment, then run:
+
+```bash
+oceangraph health
+oceangraph config
+oceangraph search-papers --query "How does salinity affect upper-ocean stratification?" --top-k 5
+oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5
+```
+
+Search commands save artifacts under `runs/<run_id>/`.
+
+## Install
+
+### Local Development
+
+```bash
+cd oceangraph
+pip install -e .
+```
+
+### From GitHub
+
+```bash
+pip install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangraph"
+```
+
+For isolated CLI usage, you can also use `pipx`:
+
+```bash
+pipx install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangraph"
+```
+
+## API Token
+
+OceanGraph search endpoints require a personal `og_live_...` API token.
+
+1. Open the OceanGraph website.
+2. Go to the API Access page.
+3. Complete email verification.
+4. Copy the token when it is created.
+
+The token is shown only once. Do not commit it to git, paste it into README examples, or save it in run artifacts.
+
+## Configure
+
+Default API base URL:
+
+```text
+http://111.228.56.206:8688
+```
+
+### Windows CMD
+
+```bat
+set OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
+set OCEANGRAPH_API_KEY=og_live_your_token_here
+set OCEANGRAPH_RUNS_DIR=.\runs
+set OCEANGRAPH_TIMEOUT=300
+```
+
+### Windows PowerShell
+
+```powershell
+$env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
+$env:OCEANGRAPH_API_KEY="og_live_your_token_here"
+$env:OCEANGRAPH_RUNS_DIR=".\runs"
+$env:OCEANGRAPH_TIMEOUT="300"
+```
+
+### Linux / macOS
+
+```bash
+export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
+export OCEANGRAPH_API_KEY="og_live_your_token_here"
+export OCEANGRAPH_RUNS_DIR="./runs"
+export OCEANGRAPH_TIMEOUT=300
+```
+
+`OCEANGRAPH_TIMEOUT` may be increased to `600` seconds if paper/wiki RAG search is slow.
+
+## Test Configuration
+
+```bash
+oceangraph health
+oceangraph config
+```
+
+`oceangraph config` masks the token, for example `og_live_...abcd`.
+
+## Run Searches
+
+### Paper and Wiki Evidence
+
+```bash
+oceangraph search-papers \
+  --query "How does salinity affect upper-ocean stratification?" \
+  --top-k 5
+```
+
+This calls:
+
+```text
+POST /v1/search
+```
+
+### News and Wiki Event Evidence
+
+```bash
+oceangraph search-events \
+  --query "recent coral bleaching caused by marine heatwaves" \
+  --top-k 5
+```
+
+This calls:
+
+```text
+POST /v1/search/news
+```
+
+### Combined Evidence
+
+```bash
+oceangraph search-evidence \
+  --query "marine heatwave impacts on coral bleaching" \
+  --top-k 5
+```
+
+This runs both search endpoints and saves a single combined run.
+
+## Outputs and Artifacts
+
+Each search command creates:
+
+```text
+runs/<run_id>/
+  request.json
+  response.json
+  evidence.json
+  summary.md
+  metadata.json
+```
+
+Artifact roles:
+
+- `request.json`: endpoint, method, and JSON body. It never stores the API token.
+- `response.json`: raw API response.
+- `evidence.json`: normalized evidence list with `source`, `type`, `title`, `summary`, `score`, `url`, `graph_path`, and `raw`.
+- `summary.md`: short human- and agent-readable report.
+- `metadata.json`: run id, command, query, endpoint, base URL, status, duration, and artifact file list.
+
+## Run Management
+
+```bash
+oceangraph run list
+oceangraph run show <run_id>
+oceangraph run report <run_id>
+```
+
+`run report` regenerates `summary.md` from existing local artifacts without calling the API again.
+
+## Troubleshooting
+
+### Missing Token or 401
+
+Run:
+
+```bash
+oceangraph config
+```
+
+Confirm that `OCEANGRAPH_API_KEY configured` is `yes`. If the API returns 401, create a fresh token from the OceanGraph API Access page and update the environment variable.
+
+### Timeout
+
+Paper/wiki search can be slow. Increase:
+
+```bash
+export OCEANGRAPH_TIMEOUT=600
+```
+
+Windows PowerShell:
+
+```powershell
+$env:OCEANGRAPH_TIMEOUT="600"
+```
+
+### Command Not Found on Windows
+
+Use:
+
+```powershell
+python -m pip install -e .\oceangraph
+python .\run_oceangraph.py -h
+```
+
+If `oceangraph` is still not available, check that the Python Scripts directory is on `PATH`.
+
+## Repository Layout
+
+```text
+README.md
+README_zh.md
+.env.example
+.gitignore
+LICENSE
+run_oceangraph.py
+oceangraph/
+  pyproject.toml
+  README.md
+  src/oceangraph/
+    cli.py
+    client.py
+    config.py
+    artifacts.py
+    evidence.py
+    reports.py
+  tests/
+```
+
+## Roadmap
+
+- Skill presets for common workflows.
+- Agent Skill playbooks that read OceanGraph run artifacts.
+- Richer report commands for literature reviews, event reports, concept briefs, and paper-news alignment.
+- Optional export formats such as CSV and Markdown bundles.
+
+## License
+
+MIT
+

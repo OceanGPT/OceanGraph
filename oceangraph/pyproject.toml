@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oceangraph-cli"
+version = "0.1.0"
+description = "Command-line client for the hosted OceanGraph API."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+  { name = "OceanGPT" }
+]
+keywords = ["oceangraph", "ocean", "knowledge-graph", "cli", "rag"]
+dependencies = [
+  "requests>=2.31.0"
+]
+
+[project.optional-dependencies]
+test = [
+  "pytest>=7.0"
+]
+
+[project.scripts]
+oceangraph = "oceangraph.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+

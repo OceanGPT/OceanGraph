@@ -1,0 +1,245 @@
+# OceanGraph CLI
+
+[English](README.md) | 简体中文
+
+OceanGraph CLI 是面向托管 OceanGraph API 的命令行客户端。普通用户可以在终端里调用 paper/wiki 和 news/wiki 证据检索，并把每次运行保存成本地 artifacts，方便人类复盘、Notebook 读取或后续 Agent 继续使用。
+
+## 快速开始
+
+```bash
+git clone https://github.com/OceanGPT/OceanGraph.git
+cd OceanGraph/oceangraph
+pip install -e .
+oceangraph -h
+```
+
+从 OceanGraph 网站的 API Access 页面获取 API token，配置环境变量，然后运行：
+
+```bash
+oceangraph health
+oceangraph config
+oceangraph search-papers --query "How does salinity affect upper-ocean stratification?" --top-k 5
+oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5
+```
+
+检索命令会把产物保存到 `runs/<run_id>/`。
+
+## 安装
+
+### 本地开发安装
+
+```bash
+cd oceangraph
+pip install -e .
+```
+
+### 从 GitHub 安装
+
+```bash
+pip install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangraph"
+```
+
+如果希望隔离安装 CLI，也可以使用：
+
+```bash
+pipx install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangraph"
+```
+
+## API Token
+
+OceanGraph 检索接口需要个人 `og_live_...` API token。
+
+1. 打开 OceanGraph 网站。
+2. 进入 API Access 页面。
+3. 完成邮箱验证码验证。
+4. 创建 token 后复制保存。
+
+token 明文只展示一次。不要把真实 token 提交到 git、写进 README 示例，或保存进运行产物。
+
+## 配置环境变量
+
+默认 API base URL：
+
+```text
+http://111.228.56.206:8688
+```
+
+### Windows CMD
+
+```bat
+set OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
+set OCEANGRAPH_API_KEY=og_live_your_token_here
+set OCEANGRAPH_RUNS_DIR=.\runs
+set OCEANGRAPH_TIMEOUT=300
+```
+
+### Windows PowerShell
+
+```powershell
+$env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
+$env:OCEANGRAPH_API_KEY="og_live_your_token_here"
+$env:OCEANGRAPH_RUNS_DIR=".\runs"
+$env:OCEANGRAPH_TIMEOUT="300"
+```
+
+### Linux / macOS
+
+```bash
+export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
+export OCEANGRAPH_API_KEY="og_live_your_token_here"
+export OCEANGRAPH_RUNS_DIR="./runs"
+export OCEANGRAPH_TIMEOUT=300
+```
+
+如果 paper/wiki RAG 检索较慢，可以把 `OCEANGRAPH_TIMEOUT` 调到 `600` 秒。
+
+## 检查配置
+
+```bash
+oceangraph health
+oceangraph config
+```
+
+`oceangraph config` 不会打印完整 token，只会显示类似 `og_live_...abcd` 的 masked token。
+
+## 运行检索
+
+### Paper + Wiki 证据检索
+
+```bash
+oceangraph search-papers \
+  --query "How does salinity affect upper-ocean stratification?" \
+  --top-k 5
+```
+
+调用接口：
+
+```text
+POST /v1/search
+```
+
+### News + Wiki 事件证据检索
+
+```bash
+oceangraph search-events \
+  --query "recent coral bleaching caused by marine heatwaves" \
+  --top-k 5
+```
+
+调用接口：
+
+```text
+POST /v1/search/news
+```
+
+### 跨源综合证据检索
+
+```bash
+oceangraph search-evidence \
+  --query "marine heatwave impacts on coral bleaching" \
+  --top-k 5
+```
+
+该命令会顺序调用两个检索接口，并保存到同一个 run 目录。
+
+## 输出与 Artifacts
+
+每次检索命令都会创建：
+
+```text
+runs/<run_id>/
+  request.json
+  response.json
+  evidence.json
+  summary.md
+  metadata.json
+```
+
+文件说明：
+
+- `request.json`：保存 endpoint、method 和 JSON body，不保存 API token。
+- `response.json`：保存 API 原始响应。
+- `evidence.json`：保存 CLI 归一化后的 evidence list，包含 `source`、`type`、`title`、`summary`、`score`、`url`、`graph_path` 和 `raw`。
+- `summary.md`：面向人类和 Agent 的简短报告。
+- `metadata.json`：保存 run id、命令、query、endpoint、base URL、状态、耗时和 artifact 文件列表。
+
+## Run 管理
+
+```bash
+oceangraph run list
+oceangraph run show <run_id>
+oceangraph run report <run_id>
+```
+
+`run report` 会基于已有本地产物重新生成 `summary.md`，不会重新请求 API。
+
+## 常见问题
+
+### 缺少 token 或 401
+
+先运行：
+
+```bash
+oceangraph config
+```
+
+确认 `OCEANGRAPH_API_KEY configured` 是 `yes`。如果 API 返回 401，请从 OceanGraph API Access 页面重新创建 token，并更新环境变量。
+
+### 请求超时
+
+Paper/wiki 检索可能比较慢。可以增大：
+
+```bash
+export OCEANGRAPH_TIMEOUT=600
+```
+
+Windows PowerShell：
+
+```powershell
+$env:OCEANGRAPH_TIMEOUT="600"
+```
+
+### Windows 上 command not found
+
+可以先用：
+
+```powershell
+python -m pip install -e .\oceangraph
+python .\run_oceangraph.py -h
+```
+
+如果仍然找不到 `oceangraph`，检查 Python Scripts 目录是否已经加入 `PATH`。
+
+## 仓库结构
+
+```text
+README.md
+README_zh.md
+.env.example
+.gitignore
+LICENSE
+run_oceangraph.py
+oceangraph/
+  pyproject.toml
+  README.md
+  src/oceangraph/
+    cli.py
+    client.py
+    config.py
+    artifacts.py
+    evidence.py
+    reports.py
+  tests/
+```
+
+## Roadmap
+
+- 常用 workflow 的 skill preset。
+- 能读取 OceanGraph run artifacts 的 Agent Skill playbook。
+- 面向文献综述、事件报告、概念 brief、paper-news alignment 的报告命令。
+- 可选 CSV、Markdown bundle 等导出格式。
+
+## License
+
+MIT
+
