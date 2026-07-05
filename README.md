@@ -2,7 +2,7 @@
 
 English | [简体中文](README_zh.md)
 
-OceanGraph CLI is a command-line client for the hosted OceanGraph API. It lets users run paper/wiki and news/wiki evidence search from a terminal, then saves reproducible local artifacts for later review by humans, notebooks, or agents.
+OceanGraph CLI is a command-line client for the hosted OceanGraph. It lets users run paper/wiki and news/wiki evidence search from a terminal, then saves reproducible local artifacts for later review by humans, notebooks, or agents.
 
 ## Quick Start
 
