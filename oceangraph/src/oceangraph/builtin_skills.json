@@ -1,0 +1,40 @@
+[
+  {
+    "name": "literature-review",
+    "aliases": ["review", "lit-review"],
+    "description": "Search paper/wiki evidence for literature review material.",
+    "command": "search-papers",
+    "defaults": {
+      "top_k": 8
+    }
+  },
+  {
+    "name": "event-report",
+    "aliases": ["event", "events"],
+    "description": "Search news/wiki evidence for an ocean event report.",
+    "command": "search-events",
+    "defaults": {
+      "top_k": 8,
+      "time_range": "year"
+    }
+  },
+  {
+    "name": "paper-news-alignment",
+    "aliases": ["alignment", "paper-news"],
+    "description": "Search both paper/wiki and news/wiki evidence for a topic.",
+    "command": "search-evidence",
+    "defaults": {
+      "top_k": 6
+    }
+  },
+  {
+    "name": "concept-brief",
+    "aliases": ["concept"],
+    "description": "Gather compact cross-source evidence for a concept brief.",
+    "command": "search-evidence",
+    "defaults": {
+      "top_k": 5
+    }
+  }
+]
+

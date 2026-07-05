@@ -1,4 +1,4 @@
-from oceangraph.reports import render_summary
+from oceangraph.reports import render_summary, render_workflow_report
 
 
 def test_report_contains_query_and_evidence_title():
@@ -34,3 +34,37 @@ def test_report_contains_query_and_evidence_title():
     assert "marine heatwaves" in summary
     assert "Coral bleaching event" in summary
 
+
+def test_workflow_report_contains_table_and_caveats():
+    metadata = {
+        "run_id": "run-1",
+        "command": "search-evidence",
+        "query": "marine heatwaves",
+        "source": "combined",
+        "status": "success",
+    }
+    evidence = {
+        "items": [
+            {
+                "rank": 1,
+                "source": "paper_wiki",
+                "type": "paper_section",
+                "title": "Marine heatwave mechanisms",
+                "summary": "Heat stress can affect coral reefs.",
+                "score": 0.8,
+                "url": "",
+                "graph_path": [],
+                "raw": {},
+            }
+        ]
+    }
+
+    report = render_workflow_report(
+        report_type="literature",
+        metadata=metadata,
+        evidence=evidence,
+    )
+
+    assert "OceanGraph Literature Evidence Report" in report
+    assert "Marine heatwave mechanisms" in report
+    assert "does not call the OceanGraph API again" in report

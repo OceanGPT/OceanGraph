@@ -123,7 +123,8 @@ POST /v1/search
 ```bash
 oceangraph search-events \
   --query "recent coral bleaching caused by marine heatwaves" \
-  --top-k 5
+  --top-k 5 \
+  --time-range year
 ```
 
 This calls:
@@ -141,6 +142,27 @@ oceangraph search-evidence \
 ```
 
 This runs both search endpoints and saves a single combined run.
+
+Optional search intent fields are preserved in `request.json` and passed to the API when provided:
+
+```bash
+oceangraph search-events \
+  --query "coral bleaching" \
+  --top-k 5 \
+  --time-range year \
+  --start-date 2026-01-01 \
+  --end-date 2026-12-31 \
+  --types news_event,wiki_entity
+```
+
+## Auth Commands
+
+```bash
+oceangraph auth status
+oceangraph auth usage
+```
+
+These commands use the configured bearer token. They do not print the full token.
 
 ## Outputs and Artifacts
 
@@ -172,6 +194,34 @@ oceangraph run report <run_id>
 ```
 
 `run report` regenerates `summary.md` from existing local artifacts without calling the API again.
+
+## Artifact-Based Reports
+
+Report commands generate Markdown from an existing saved run. They do not call the API again.
+
+```bash
+oceangraph report literature <run_id>
+oceangraph report event <run_id>
+oceangraph report concept <run_id>
+oceangraph report paper-news <run_id>
+oceangraph report trend <run_id>
+```
+
+Generated files are saved inside the run directory, for example `report-literature.md`.
+
+## Skill Presets
+
+Skill presets are lightweight workflow shortcuts that expand into normal CLI commands.
+
+```bash
+oceangraph skill list
+oceangraph skill show literature-review
+oceangraph skill run --dry-run literature-review --query "ocean acidification and coral reefs"
+oceangraph skill run literature-review --query "ocean acidification and coral reefs"
+oceangraph skill init literature-review
+```
+
+The first built-in presets are `literature-review`, `event-report`, `paper-news-alignment`, and `concept-brief`.
 
 ## Troubleshooting
 
@@ -229,6 +279,8 @@ oceangraph/
     artifacts.py
     evidence.py
     reports.py
+    skills.py
+    builtin_skills.json
   tests/
 ```
 

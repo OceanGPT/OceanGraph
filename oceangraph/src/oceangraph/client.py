@@ -27,25 +27,62 @@ class OceanGraphClient:
         response = requests.get(url, timeout=self.config.timeout)
         return OceanGraphResponse(response.status_code, _decode_response(response))
 
-    def search_papers(self, query: str, top_k: int) -> OceanGraphResponse:
-        return self._post_search("/v1/search", query, top_k)
+    def auth_status(self) -> OceanGraphResponse:
+        return self._get_authenticated("/api/auth/me")
 
-    def search_events(self, query: str, top_k: int) -> OceanGraphResponse:
-        return self._post_search("/v1/search/news", query, top_k)
+    def auth_usage(self) -> OceanGraphResponse:
+        return self._get_authenticated("/api/auth/usage")
 
-    def _post_search(self, endpoint: str, query: str, top_k: int) -> OceanGraphResponse:
+    def search_papers(
+        self,
+        query: str,
+        top_k: int,
+        extra_body: Optional[Dict[str, Any]] = None,
+    ) -> OceanGraphResponse:
+        return self._post_search("/v1/search", query, top_k, extra_body=extra_body)
+
+    def search_events(
+        self,
+        query: str,
+        top_k: int,
+        extra_body: Optional[Dict[str, Any]] = None,
+    ) -> OceanGraphResponse:
+        return self._post_search("/v1/search/news", query, top_k, extra_body=extra_body)
+
+    def _get_authenticated(self, endpoint: str) -> OceanGraphResponse:
+        if not self.config.has_api_key:
+            raise OceanGraphClientError(
+                "OCEANGRAPH_API_KEY is required for authenticated commands."
+            )
+        url = f"{self.config.api_base_url}{endpoint}"
+        response = requests.get(url, headers=self._auth_headers(), timeout=self.config.timeout)
+        return OceanGraphResponse(response.status_code, _decode_response(response))
+
+    def _post_search(
+        self,
+        endpoint: str,
+        query: str,
+        top_k: int,
+        *,
+        extra_body: Optional[Dict[str, Any]] = None,
+    ) -> OceanGraphResponse:
         if not self.config.has_api_key:
             raise OceanGraphClientError(
                 "OCEANGRAPH_API_KEY is required for search commands."
             )
         url = f"{self.config.api_base_url}{endpoint}"
         body: Dict[str, Any] = {"query": query, "top_k": int(top_k)}
-        headers = {
+        if extra_body:
+            body.update({key: value for key, value in extra_body.items() if value not in (None, "", [])})
+        headers = self._auth_headers()
+        response = requests.post(url, json=body, headers=headers, timeout=self.config.timeout)
+        return OceanGraphResponse(response.status_code, _decode_response(response))
+
+    def _auth_headers(self) -> Dict[str, str]:
+        return {
             "Authorization": f"Bearer {self.config.api_key}",
             "Content-Type": "application/json",
         }
-        response = requests.post(url, json=body, headers=headers, timeout=self.config.timeout)
-        return OceanGraphResponse(response.status_code, _decode_response(response))
 
 
 def _decode_response(response: requests.Response) -> Any:
@@ -53,4 +90,3 @@ def _decode_response(response: requests.Response) -> Any:
         return response.json()
     except ValueError:
         return {"text": response.text}
-

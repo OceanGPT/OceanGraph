@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
-from .reports import render_summary
+from .reports import render_summary, render_workflow_report
 
 
 ARTIFACT_FILES = [
@@ -105,6 +105,19 @@ def rebuild_report(run_dir: Path) -> Path:
     summary = render_summary(metadata=metadata, request=request, evidence=evidence)
     report_path = run_dir / "summary.md"
     report_path.write_text(summary, encoding="utf-8")
+    return report_path
+
+
+def build_workflow_report(run_dir: Path, report_type: str) -> Path:
+    evidence = read_json(run_dir / "evidence.json")
+    metadata = read_json(run_dir / "metadata.json")
+    report = render_workflow_report(
+        report_type=report_type,
+        metadata=metadata,
+        evidence=evidence,
+    )
+    report_path = run_dir / f"report-{report_type}.md"
+    report_path.write_text(report, encoding="utf-8")
     return report_path
 
 

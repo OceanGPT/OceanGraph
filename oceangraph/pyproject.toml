@@ -28,3 +28,5 @@ oceangraph = "oceangraph.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+oceangraph = ["builtin_skills.json"]

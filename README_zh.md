@@ -123,7 +123,8 @@ POST /v1/search
 ```bash
 oceangraph search-events \
   --query "recent coral bleaching caused by marine heatwaves" \
-  --top-k 5
+  --top-k 5 \
+  --time-range year
 ```
 
 调用接口：
@@ -141,6 +142,27 @@ oceangraph search-evidence \
 ```
 
 该命令会顺序调用两个检索接口，并保存到同一个 run 目录。
+
+搜索命令也支持保存用户意图字段。这些字段会写入 `request.json`，并在提供时传给 API：
+
+```bash
+oceangraph search-events \
+  --query "coral bleaching" \
+  --top-k 5 \
+  --time-range year \
+  --start-date 2026-01-01 \
+  --end-date 2026-12-31 \
+  --types news_event,wiki_entity
+```
+
+## Auth 命令
+
+```bash
+oceangraph auth status
+oceangraph auth usage
+```
+
+这两个命令使用当前配置的 bearer token，不会打印完整 token。
 
 ## 输出与 Artifacts
 
@@ -172,6 +194,34 @@ oceangraph run report <run_id>
 ```
 
 `run report` 会基于已有本地产物重新生成 `summary.md`，不会重新请求 API。
+
+## 基于 Artifacts 的报告
+
+报告命令会基于已有 run 目录生成 Markdown，不会重新请求 API。
+
+```bash
+oceangraph report literature <run_id>
+oceangraph report event <run_id>
+oceangraph report concept <run_id>
+oceangraph report paper-news <run_id>
+oceangraph report trend <run_id>
+```
+
+生成文件会保存在对应 run 目录下，例如 `report-literature.md`。
+
+## Skill Presets
+
+Skill preset 是轻量工作流快捷方式，本质上会展开成普通 CLI 命令。
+
+```bash
+oceangraph skill list
+oceangraph skill show literature-review
+oceangraph skill run --dry-run literature-review --query "ocean acidification and coral reefs"
+oceangraph skill run literature-review --query "ocean acidification and coral reefs"
+oceangraph skill init literature-review
+```
+
+第一批内置 preset 包括 `literature-review`、`event-report`、`paper-news-alignment` 和 `concept-brief`。
 
 ## 常见问题
 
@@ -229,6 +279,8 @@ oceangraph/
     artifacts.py
     evidence.py
     reports.py
+    skills.py
+    builtin_skills.json
   tests/
 ```
 

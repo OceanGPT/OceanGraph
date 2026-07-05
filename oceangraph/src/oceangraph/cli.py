@@ -3,14 +3,16 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 import requests
 
-from .artifacts import find_run_dir, list_runs, read_json, rebuild_report, save_run_artifacts
+from .artifacts import build_workflow_report, find_run_dir, list_runs, read_json, rebuild_report, save_run_artifacts
 from .client import OceanGraphClient, OceanGraphClientError
 from .config import load_config
 from .evidence import NEWS_SOURCE, PAPER_SOURCE, merge_evidence, normalize_evidence
+from .skills import expand_skill, find_skill, init_skill_file, load_builtin_skills, skill_to_json
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -50,6 +52,13 @@ def build_parser() -> argparse.ArgumentParser:
     config = subparsers.add_parser("config", help="Show local OceanGraph CLI configuration.")
     config.set_defaults(func=cmd_config)
 
+    auth = subparsers.add_parser("auth", help="Inspect authenticated OceanGraph API access.")
+    auth_subparsers = auth.add_subparsers(dest="auth_command")
+    auth_status = auth_subparsers.add_parser("status", help="Validate the configured API token.")
+    auth_status.set_defaults(func=cmd_auth_status)
+    auth_usage = auth_subparsers.add_parser("usage", help="Show usage for the configured API token.")
+    auth_usage.set_defaults(func=cmd_auth_usage)
+
     _add_search_parser(
         subparsers,
         "search-papers",
@@ -86,6 +95,31 @@ def build_parser() -> argparse.ArgumentParser:
     run_report = run_subparsers.add_parser("report", help="Regenerate summary.md for a saved run.")
     run_report.add_argument("run_id")
     run_report.set_defaults(func=cmd_run_report)
+
+    report = subparsers.add_parser("report", help="Generate reports from saved run artifacts.")
+    report_subparsers = report.add_subparsers(dest="report_type")
+    for report_type in ("literature", "event", "concept", "paper-news", "trend"):
+        report_command = report_subparsers.add_parser(report_type, help=f"Generate a {report_type} report from a saved run.")
+        report_command.add_argument("run_id")
+        report_command.set_defaults(func=cmd_report)
+
+    skill = subparsers.add_parser("skill", help="Use lightweight workflow presets.")
+    skill_subparsers = skill.add_subparsers(dest="skill_command")
+    skill_list = skill_subparsers.add_parser("list", help="List built-in workflow presets.")
+    skill_list.set_defaults(func=cmd_skill_list)
+    skill_show = skill_subparsers.add_parser("show", help="Show a workflow preset.")
+    skill_show.add_argument("name")
+    skill_show.set_defaults(func=cmd_skill_show)
+    skill_run = skill_subparsers.add_parser("run", help="Run a workflow preset.")
+    skill_run.add_argument("name")
+    skill_run.add_argument("--query", required=True)
+    skill_run.add_argument("--top-k", type=int)
+    skill_run.add_argument("--dry-run", action="store_true")
+    skill_run.set_defaults(func=cmd_skill_run)
+    skill_init = skill_subparsers.add_parser("init", help="Create an editable local preset JSON file.")
+    skill_init.add_argument("name")
+    skill_init.add_argument("--output-dir", default=".oceangraph/skills")
+    skill_init.set_defaults(func=cmd_skill_init)
     return parser
 
 
@@ -98,6 +132,10 @@ def _add_search_parser(
     command = subparsers.add_parser(name, help=help_text)
     command.add_argument("--query", required=True, help="Search query.")
     command.add_argument("--top-k", type=int, default=5, help="Number of requested results.")
+    command.add_argument("--time-range", help="Optional user intent, for example: week, month, year.")
+    command.add_argument("--start-date", help="Optional start date intent, for example: 2026-01-01.")
+    command.add_argument("--end-date", help="Optional end date intent, for example: 2026-03-31.")
+    command.add_argument("--types", help="Optional comma-separated evidence type intent.")
     command.set_defaults(func=func)
 
 
@@ -130,13 +168,31 @@ def cmd_config(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_auth_status(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    response = OceanGraphClient(config).auth_status()
+    print(f"Auth status: {'ok' if 200 <= response.status_code < 300 else 'error'}")
+    print(f"HTTP status: {response.status_code}")
+    _print_compact_json(response.data)
+    return 0 if 200 <= response.status_code < 300 else 1
+
+
+def cmd_auth_usage(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    response = OceanGraphClient(config).auth_usage()
+    print(f"Usage status: {'ok' if 200 <= response.status_code < 300 else 'error'}")
+    print(f"HTTP status: {response.status_code}")
+    _print_compact_json(response.data)
+    return 0 if 200 <= response.status_code < 300 else 1
+
+
 def cmd_search_papers(args: argparse.Namespace) -> int:
     return _run_single_search(
         args,
         command="search-papers",
         endpoint="/v1/search",
         source=PAPER_SOURCE,
-        search_call=lambda client: client.search_papers(args.query, args.top_k),
+        search_call=lambda client, body: client.search_papers(args.query, args.top_k, extra_body=body),
     )
 
 
@@ -146,7 +202,7 @@ def cmd_search_events(args: argparse.Namespace) -> int:
         command="search-events",
         endpoint="/v1/search/news",
         source=NEWS_SOURCE,
-        search_call=lambda client: client.search_events(args.query, args.top_k),
+        search_call=lambda client, body: client.search_events(args.query, args.top_k, extra_body=body),
     )
 
 
@@ -161,8 +217,9 @@ def cmd_search_evidence(args: argparse.Namespace) -> int:
     status = "success"
     error = ""
     try:
-        papers = client.search_papers(args.query, args.top_k)
-        events = client.search_events(args.query, args.top_k)
+        extra_body = _search_extra_body(args)
+        papers = client.search_papers(args.query, args.top_k, extra_body=extra_body)
+        events = client.search_events(args.query, args.top_k, extra_body=extra_body)
         response_data = {
             PAPER_SOURCE: papers.data,
             NEWS_SOURCE: events.data,
@@ -191,7 +248,7 @@ def cmd_search_evidence(args: argparse.Namespace) -> int:
         source="combined",
         endpoint="/v1/search + /v1/search/news",
         base_url=config.api_base_url,
-        request_body={"query": args.query, "top_k": args.top_k},
+        request_body=_search_request_body(args),
         response=response_data,
         evidence=evidence,
         duration_seconds=duration,
@@ -209,7 +266,7 @@ def _run_single_search(
     command: str,
     endpoint: str,
     source: str,
-    search_call: Callable[[OceanGraphClient], Any],
+    search_call: Callable[[OceanGraphClient, Dict[str, Any]], Any],
 ) -> int:
     config = _config_from_args(args)
     client = OceanGraphClient(config)
@@ -220,8 +277,10 @@ def _run_single_search(
     http_status: Any = None
     status = "success"
     error = ""
+    request_body = _search_request_body(args)
+    extra_body = _search_extra_body(args)
     try:
-        response = search_call(client)
+        response = search_call(client, extra_body)
         response_data = response.data
         http_status = response.status_code
         if not 200 <= response.status_code < 300:
@@ -240,7 +299,7 @@ def _run_single_search(
         source=source,
         endpoint=endpoint,
         base_url=config.api_base_url,
-        request_body={"query": args.query, "top_k": args.top_k},
+        request_body=request_body,
         response=response_data,
         evidence=evidence,
         duration_seconds=duration,
@@ -301,6 +360,103 @@ def cmd_run_report(args: argparse.Namespace) -> int:
     report_path = rebuild_report(run_dir)
     print(f"Regenerated: {report_path}")
     return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    config = _config_from_args(args)
+    run_dir = find_run_dir(config.runs_dir, args.run_id)
+    report_path = build_workflow_report(run_dir, args.report_type)
+    print(f"Generated: {report_path}")
+    return 0
+
+
+def cmd_skill_list(args: argparse.Namespace) -> int:
+    for skill in load_builtin_skills():
+        aliases = ", ".join(skill.get("aliases", []))
+        print(f"{skill.get('name')}  command={skill.get('command')}  aliases={aliases}")
+        print(f"  {skill.get('description', '')}")
+    return 0
+
+
+def cmd_skill_show(args: argparse.Namespace) -> int:
+    skill = find_skill(args.name)
+    if skill is None:
+        raise FileNotFoundError(f"Skill preset not found: {args.name}")
+    print(skill_to_json(skill), end="")
+    return 0
+
+
+def cmd_skill_run(args: argparse.Namespace) -> int:
+    skill = find_skill(args.name)
+    if skill is None:
+        raise FileNotFoundError(f"Skill preset not found: {args.name}")
+    expanded = expand_skill(skill, query=args.query, top_k=args.top_k)
+    if args.dry_run:
+        print("oceangraph " + " ".join(_quote_arg(part) for part in expanded))
+        return 0
+    base_args = _global_args_from_namespace(args)
+    return main(base_args + expanded)
+
+
+def cmd_skill_init(args: argparse.Namespace) -> int:
+    path = init_skill_file(args.name, Path(args.output_dir))
+    print(f"Created: {path}")
+    return 0
+
+
+def _search_request_body(args: argparse.Namespace) -> Dict[str, Any]:
+    body = {"query": args.query, "top_k": args.top_k}
+    body.update(_search_extra_body(args))
+    return body
+
+
+def _search_extra_body(args: argparse.Namespace) -> Dict[str, Any]:
+    body: Dict[str, Any] = {}
+    for attr, key in (
+        ("time_range", "time_range"),
+        ("start_date", "start_date"),
+        ("end_date", "end_date"),
+    ):
+        value = getattr(args, attr, None)
+        if value:
+            body[key] = value
+    if getattr(args, "types", None):
+        body["types"] = [
+            item.strip()
+            for item in str(args.types).split(",")
+            if item.strip()
+        ]
+    return body
+
+
+def _global_args_from_namespace(args: argparse.Namespace) -> List[str]:
+    values: List[str] = []
+    for attr, flag in (
+        ("base_url", "--base-url"),
+        ("api_key", "--api-key"),
+        ("runs_dir", "--runs-dir"),
+        ("timeout", "--timeout"),
+    ):
+        value = getattr(args, attr, None)
+        if value is not None:
+            values.extend([flag, str(value)])
+    return values
+
+
+def _quote_arg(value: str) -> str:
+    if any(char.isspace() for char in value):
+        return '"' + value.replace('"', '\\"') + '"'
+    return value
+
+
+def _print_compact_json(data: Any) -> None:
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if "token" in str(key).lower() or "key" in str(key).lower():
+                continue
+            print(f"{key}: {value}")
+    else:
+        print(data)
 
 
 if __name__ == "__main__":
