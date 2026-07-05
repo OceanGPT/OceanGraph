@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-OceanGraph CLI 是面向托管 OceanGraph 的命令行客户端。普通用户可以在终端里调用 paper/wiki 和 news/wiki 证据检索，并把每次运行保存成本地 artifacts，方便人类复盘、Notebook 读取或后续 Agent 继续使用。
+OceanGraph CLI 是面向托管OceanGraph的命令行客户端。普通用户可以在终端里调用 paper/wiki 和 news/wiki 证据检索，并把每次运行保存成本地 artifacts，方便人类复盘、Notebook 读取或后续 Agent 继续使用。
 
 ## 快速开始
 
