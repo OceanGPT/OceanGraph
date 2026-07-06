@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
@@ -13,6 +14,14 @@ from .client import OceanGraphClient, OceanGraphClientError
 from .config import load_config
 from .evidence import NEWS_SOURCE, PAPER_SOURCE, merge_evidence, normalize_evidence
 from .skills import expand_skill, find_skill, init_skill_file, load_builtin_skills, skill_to_json
+
+
+@dataclass
+class SearchRunResult:
+    status: str
+    evidence: Dict[str, List[Dict[str, Any]]]
+    run_dir: Path
+    exit_code: int
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -96,11 +105,20 @@ def build_parser() -> argparse.ArgumentParser:
     run_report.add_argument("run_id")
     run_report.set_defaults(func=cmd_run_report)
 
-    report = subparsers.add_parser("report", help="Generate reports from saved run artifacts.")
+    report = subparsers.add_parser("report", help="Generate reports from saved run artifacts or a new query.")
     report_subparsers = report.add_subparsers(dest="report_type")
     for report_type in ("literature", "event", "concept", "paper-news", "trend"):
-        report_command = report_subparsers.add_parser(report_type, help=f"Generate a {report_type} report from a saved run.")
-        report_command.add_argument("run_id")
+        report_command = report_subparsers.add_parser(
+            report_type,
+            help=f"Generate a {report_type} report from a saved run or a new query.",
+        )
+        report_command.add_argument("run_id", nargs="?", help="Saved run id. If omitted, use --query.")
+        report_command.add_argument("--query", help="Run the matching search first, then generate the report.")
+        report_command.add_argument("--top-k", type=int, default=5, help="Number of requested results when using --query.")
+        report_command.add_argument("--time-range", help="Optional user intent, for example: week, month, year.")
+        report_command.add_argument("--start-date", help="Optional start date intent, for example: 2026-01-01.")
+        report_command.add_argument("--end-date", help="Optional end date intent, for example: 2026-03-31.")
+        report_command.add_argument("--types", help="Optional comma-separated evidence type intent.")
         report_command.set_defaults(func=cmd_report)
 
     skill = subparsers.add_parser("skill", help="Use lightweight workflow presets.")
@@ -187,26 +205,36 @@ def cmd_auth_usage(args: argparse.Namespace) -> int:
 
 
 def cmd_search_papers(args: argparse.Namespace) -> int:
-    return _run_single_search(
+    result = _execute_single_search(
         args,
         command="search-papers",
         endpoint="/v1/search",
         source=PAPER_SOURCE,
         search_call=lambda client, body: client.search_papers(args.query, args.top_k, extra_body=body),
     )
+    _print_search_result(result.status, result.evidence, result.run_dir)
+    return result.exit_code
 
 
 def cmd_search_events(args: argparse.Namespace) -> int:
-    return _run_single_search(
+    result = _execute_single_search(
         args,
         command="search-events",
         endpoint="/v1/search/news",
         source=NEWS_SOURCE,
         search_call=lambda client, body: client.search_events(args.query, args.top_k, extra_body=body),
     )
+    _print_search_result(result.status, result.evidence, result.run_dir)
+    return result.exit_code
 
 
 def cmd_search_evidence(args: argparse.Namespace) -> int:
+    result = _execute_combined_search(args)
+    _print_search_result(result.status, result.evidence, result.run_dir)
+    return result.exit_code
+
+
+def _execute_combined_search(args: argparse.Namespace, *, command: str = "search-evidence") -> SearchRunResult:
     config = _config_from_args(args)
     client = OceanGraphClient(config)
     if not config.has_api_key:
@@ -243,7 +271,7 @@ def cmd_search_evidence(args: argparse.Namespace) -> int:
 
     run_dir = save_run_artifacts(
         runs_dir=config.runs_dir,
-        command="search-evidence",
+        command=command,
         query=args.query,
         source="combined",
         endpoint="/v1/search + /v1/search/news",
@@ -256,11 +284,15 @@ def cmd_search_evidence(args: argparse.Namespace) -> int:
         http_status=http_status,
         error=error,
     )
-    _print_search_result(status, evidence, run_dir)
-    return 0 if status == "success" else 1
+    return SearchRunResult(
+        status=status,
+        evidence=evidence,
+        run_dir=run_dir,
+        exit_code=0 if status == "success" else 1,
+    )
 
 
-def _run_single_search(
+def _execute_single_search(
     args: argparse.Namespace,
     *,
     command: str,
@@ -307,8 +339,12 @@ def _run_single_search(
         http_status=http_status,
         error=error,
     )
-    _print_search_result(status, evidence, run_dir)
-    return 0 if status == "success" else 1
+    return SearchRunResult(
+        status=status,
+        evidence=evidence,
+        run_dir=run_dir,
+        exit_code=0 if status == "success" else 1,
+    )
 
 
 def _print_search_result(status: str, evidence: Dict[str, List[Dict[str, Any]]], run_dir) -> None:
@@ -364,10 +400,60 @@ def cmd_run_report(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     config = _config_from_args(args)
-    run_dir = find_run_dir(config.runs_dir, args.run_id)
+    if args.run_id and args.query and _report_should_use_run_id():
+        print("Both run_id and --query were provided; using run_id and ignoring --query.")
+    elif args.run_id and args.query:
+        args.run_id = None
+
+    if args.run_id:
+        run_dir = find_run_dir(config.runs_dir, args.run_id)
+        report_path = build_workflow_report(run_dir, args.report_type)
+        print(f"Generated: {report_path}")
+        return 0
+
+    if not args.query:
+        print("Error: provide either run_id or --query.", file=sys.stderr)
+        return 2
+
+    result = _execute_report_search(args)
+    _print_search_result(result.status, result.evidence, result.run_dir)
+    run_dir = result.run_dir
     report_path = build_workflow_report(run_dir, args.report_type)
     print(f"Generated: {report_path}")
-    return 0
+    return result.exit_code
+
+
+def _report_should_use_run_id() -> bool:
+    if not sys.stdin.isatty():
+        print("Both run_id and --query were provided; defaulting to run_id in non-interactive mode.")
+        return True
+    answer = input("Both run_id and --query were provided. Use run_id and ignore --query? [yes/no] ").strip().lower()
+    return answer in {"y", "yes"}
+
+
+def _execute_report_search(args: argparse.Namespace) -> SearchRunResult:
+    report_type = str(args.report_type)
+    if report_type == "literature":
+        return _execute_single_search(
+            args,
+            command="report literature",
+            endpoint="/v1/search",
+            source=PAPER_SOURCE,
+            search_call=lambda client, body: client.search_papers(args.query, args.top_k, extra_body=body),
+        )
+    if report_type == "event":
+        return _execute_single_search(
+            args,
+            command="report event",
+            endpoint="/v1/search/news",
+            source=NEWS_SOURCE,
+            search_call=lambda client, body: client.search_events(args.query, args.top_k, extra_body=body),
+        )
+    return _execute_combined_search_for_report(args)
+
+
+def _execute_combined_search_for_report(args: argparse.Namespace) -> SearchRunResult:
+    return _execute_combined_search(args, command=f"report {args.report_type}")
 
 
 def cmd_skill_list(args: argparse.Namespace) -> int:

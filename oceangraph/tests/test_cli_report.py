@@ -1,0 +1,89 @@
+from argparse import Namespace
+
+from oceangraph import cli
+from oceangraph.artifacts import save_run_artifacts
+
+
+def _sample_run(tmp_path, *, query="saved query"):
+    return save_run_artifacts(
+        runs_dir=tmp_path,
+        command="search-papers",
+        query=query,
+        source="paper_wiki",
+        endpoint="/v1/search",
+        base_url="http://example.test",
+        request_body={"query": query, "top_k": 1},
+        response={"results": []},
+        evidence={
+            "items": [
+                {
+                    "rank": 1,
+                    "source": "paper_wiki",
+                    "type": "paper_section",
+                    "title": "Saved paper evidence",
+                    "summary": "Evidence from a saved run.",
+                    "score": 0.9,
+                    "url": "",
+                    "graph_path": [],
+                    "raw": {},
+                }
+            ]
+        },
+        duration_seconds=0.1,
+        status="success",
+        http_status=200,
+    )
+
+
+def test_report_from_run_id_keeps_existing_workflow(tmp_path, capsys):
+    run_dir = _sample_run(tmp_path)
+
+    code = cli.main(["--runs-dir", str(tmp_path), "report", "literature", run_dir.name])
+
+    assert code == 0
+    assert (run_dir / "report-literature.md").exists()
+    assert "Generated:" in capsys.readouterr().out
+
+
+def test_report_from_query_runs_search_then_generates_report(tmp_path, monkeypatch):
+    created_run = _sample_run(tmp_path, query="new query")
+
+    def fake_execute_report_search(args: Namespace):
+        return cli.SearchRunResult(
+            status="success",
+            evidence={"items": []},
+            run_dir=created_run,
+            exit_code=0,
+        )
+
+    monkeypatch.setattr(cli, "_execute_report_search", fake_execute_report_search)
+
+    code = cli.main(["--runs-dir", str(tmp_path), "report", "literature", "--query", "new query"])
+
+    assert code == 0
+    assert (created_run / "report-literature.md").exists()
+
+
+def test_report_run_id_and_query_defaults_to_run_id_non_interactive(tmp_path, monkeypatch):
+    saved_run = _sample_run(tmp_path, query="saved query")
+    query_run = _sample_run(tmp_path, query="query should not be used")
+
+    def fail_if_query_mode(args: Namespace):
+        raise AssertionError("--query mode should not run when run_id is present in non-interactive mode")
+
+    monkeypatch.setattr(cli, "_execute_report_search", fail_if_query_mode)
+    monkeypatch.setattr(cli.sys.stdin, "isatty", lambda: False)
+
+    code = cli.main([
+        "--runs-dir",
+        str(tmp_path),
+        "report",
+        "event",
+        saved_run.name,
+        "--query",
+        "ignored query",
+    ])
+
+    assert code == 0
+    assert (saved_run / "report-event.md").exists()
+    assert not (query_run / "report-event.md").exists()

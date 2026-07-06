@@ -195,11 +195,20 @@ oceangraph run report <run_id>
 
 `run report` regenerates `summary.md` from existing local artifacts without calling the API again.
 
-## Artifact-Based Reports
+## Reports
 
-Report commands generate Markdown from an existing saved run. They do not call the API again.
+Report commands can work in two modes:
+
+- Pass `--query` to run the matching search first and then generate a Markdown report in the new run directory.
+- Pass a saved `run_id` to regenerate a report from existing local artifacts without calling the API again.
 
 ```bash
+oceangraph report literature --query "How does ocean acidification affect coral reef calcification?" --top-k 5
+oceangraph report event --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
+oceangraph report paper-news --query "marine heatwave impacts on coral bleaching" --top-k 5
+oceangraph report concept --query "ocean acidification" --top-k 5
+oceangraph report trend --query "coral bleaching trends under warming oceans" --top-k 5
+
 oceangraph report literature <run_id>
 oceangraph report event <run_id>
 oceangraph report concept <run_id>
@@ -207,7 +216,9 @@ oceangraph report paper-news <run_id>
 oceangraph report trend <run_id>
 ```
 
-Generated files are saved inside the run directory, for example `report-literature.md`.
+If both `run_id` and `--query` are provided, the CLI defaults to the saved `run_id` in non-interactive environments and asks for confirmation in interactive terminals.
+
+Generated files are saved inside the run directory, for example `report-literature.md`. These reports are deterministic evidence reports by default; they do not require or call an LLM. A future optional synthesis layer can add LLM-backed narrative generation explicitly.
 
 ## Skill Presets
 

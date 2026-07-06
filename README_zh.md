@@ -195,11 +195,20 @@ oceangraph run report <run_id>
 
 `run report` 会基于已有本地产物重新生成 `summary.md`，不会重新请求 API。
 
-## 基于 Artifacts 的报告
+## 报告命令
 
-报告命令会基于已有 run 目录生成 Markdown，不会重新请求 API。
+报告命令现在支持两种入口：
+
+- 传入 `--query`：CLI 会先运行匹配的检索流程，再在新 run 目录里生成 Markdown 报告。
+- 传入已有 `run_id`：CLI 只读取本地 artifacts 重新生成报告，不会重新请求 API。
 
 ```bash
+oceangraph report literature --query "How does ocean acidification affect coral reef calcification?" --top-k 5
+oceangraph report event --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
+oceangraph report paper-news --query "marine heatwave impacts on coral bleaching" --top-k 5
+oceangraph report concept --query "ocean acidification" --top-k 5
+oceangraph report trend --query "coral bleaching trends under warming oceans" --top-k 5
+
 oceangraph report literature <run_id>
 oceangraph report event <run_id>
 oceangraph report concept <run_id>
@@ -207,7 +216,9 @@ oceangraph report paper-news <run_id>
 oceangraph report trend <run_id>
 ```
 
-生成文件会保存在对应 run 目录下，例如 `report-literature.md`。
+如果同时提供 `run_id` 和 `--query`，非交互环境会默认使用已有 `run_id`；交互式终端会询问是否使用 `run_id`。
+
+生成文件会保存在对应 run 目录下，例如 `report-literature.md`。当前默认生成的是 deterministic evidence report，不依赖也不会调用 LLM；未来可以再加显式的可选 LLM synthesis 层。
 
 ## Skill Presets
 
