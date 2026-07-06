@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Dict, Iterable, List, Sequence
+from typing import Any, Dict, Iterable, List
 
 
 PAPER_SOURCE = "paper_wiki"
@@ -68,16 +68,7 @@ def _normalize_item(item: Any, *, rank: int, source: str) -> Dict[str, Any]:
             "raw": raw,
         }
 
-    title = _first_text(
-        item,
-        "title",
-        "name",
-        "paper_title",
-        "event_title",
-        "section_title",
-        "heading",
-        "label",
-    ) or f"Evidence item {rank}"
+    title = _title_for_item(item, rank)
     summary = _first_text(
         item,
         "summary",
@@ -87,9 +78,15 @@ def _normalize_item(item: Any, *, rank: int, source: str) -> Dict[str, Any]:
         "snippet",
         "description",
         "evidence",
-    )
+    ) or _nested_text(item, ("section", "summary"), ("entity", "description"))
     score = _first_number(item, "score", "similarity", "relevance", "rank_score") or 0.0
-    url = _first_text(item, "url", "link", "source_url", "doi_url") or ""
+    url = _first_text(item, "url", "link", "source_url", "doi_url") or _nested_text(
+        item,
+        ("paper", "doi"),
+        ("paper", "id"),
+        ("section", "id"),
+        ("entity", "id"),
+    )
     graph_path = item.get("graph_path") or item.get("path") or item.get("paths") or []
     if not isinstance(graph_path, list):
         graph_path = [graph_path]
@@ -114,6 +111,39 @@ def _first_text(item: Dict[str, Any], *keys: str) -> str:
         if isinstance(value, (str, int, float)) and str(value).strip():
             return str(value).strip()
     return ""
+
+
+def _nested_text(item: Dict[str, Any], *paths: tuple[str, str]) -> str:
+    for parent, child in paths:
+        nested = item.get(parent)
+        if not isinstance(nested, dict):
+            continue
+        value = nested.get(child)
+        if value is None:
+            continue
+        if isinstance(value, (str, int, float)) and str(value).strip():
+            return str(value).strip()
+    return ""
+
+
+def _title_for_item(item: Dict[str, Any], rank: int) -> str:
+    direct = _first_text(
+        item,
+        "title",
+        "name",
+        "paper_title",
+        "event_title",
+        "section_title",
+        "heading",
+        "label",
+    )
+    if direct:
+        return direct
+    paper_title = _nested_text(item, ("paper", "title"))
+    section_title = _nested_text(item, ("section", "title"), ("entity", "name"))
+    if paper_title and section_title:
+        return f"{paper_title} - {section_title}"
+    return section_title or paper_title or f"Evidence item {rank}"
 
 
 def _first_number(item: Dict[str, Any], *keys: str) -> float:
@@ -150,4 +180,3 @@ def _fallback_type(source: str) -> str:
     if source == PAPER_SOURCE:
         return "paper_section"
     return "kg_fact"
-

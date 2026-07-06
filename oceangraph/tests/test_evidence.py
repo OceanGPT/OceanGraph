@@ -38,3 +38,29 @@ def test_normalize_evidence_handles_plain_list_items():
     assert evidence["items"][0]["summary"] == "plain evidence text"
     assert evidence["items"][0]["raw"] == "plain evidence text"
 
+
+def test_normalize_evidence_extracts_nested_paper_section_fields():
+    response = {
+        "evidence": [
+            {
+                "paper": {
+                    "id": "https://openalex.org/W1",
+                    "title": "Ocean Acidification and Coral Reefs",
+                },
+                "section": {
+                    "id": "https://openalex.org/W1#0001",
+                    "title": "Impacts on Calcification",
+                    "summary": "Lower carbonate availability weakens calcification.",
+                },
+                "score": 0.42,
+                "type": "paper_section",
+            }
+        ]
+    }
+
+    evidence = normalize_evidence(response, PAPER_SOURCE)
+    item = evidence["items"][0]
+
+    assert item["title"] == "Ocean Acidification and Coral Reefs - Impacts on Calcification"
+    assert item["summary"] == "Lower carbonate availability weakens calcification."
+    assert item["url"] == "https://openalex.org/W1"
