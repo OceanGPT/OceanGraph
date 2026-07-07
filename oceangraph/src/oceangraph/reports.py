@@ -57,6 +57,7 @@ def render_workflow_report(
     report_type: str,
     metadata: Dict[str, Any],
     evidence: Dict[str, List[Dict[str, Any]]],
+    response: Any = None,
 ) -> str:
     items = evidence.get("items", [])
     if report_type == "literature":
@@ -64,7 +65,7 @@ def render_workflow_report(
     elif report_type == "event":
         lines = _render_event_report(metadata, items)
     elif report_type == "concept":
-        lines = _render_concept_report(metadata, items)
+        lines = _render_concept_report(metadata, items, response=response)
     elif report_type == "paper-news":
         lines = _render_paper_news_report(metadata, items)
     elif report_type == "trend":
@@ -116,6 +117,13 @@ def _render_event_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]) 
     if news_items:
         top = news_items[0]
         lines.append(f"- Primary saved event/source: {top.get('title') or 'Untitled evidence'}")
+        if _item_date(top):
+            lines.append(f"- Date: {_item_date(top)}")
+        if _item_publisher(top):
+            lines.append(f"- News/source publisher: {_item_publisher(top)}")
+        event_id = _item_event_id(top) or _item_raw_id(top)
+        if event_id:
+            lines.append(f"- Event/raw id: `{event_id}`")
         if top.get("summary"):
             lines.append(f"- Evidence summary: {_compact(top.get('summary'), 420)}")
         lines.append(f"- Source mix: {_format_counts(_count_by(items, 'source'))}")
@@ -134,13 +142,19 @@ def _render_event_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]) 
     return lines
 
 
-def _render_concept_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]) -> List[str]:
+def _render_concept_report(metadata: Dict[str, Any], items: List[Dict[str, Any]], *, response: Any = None) -> List[str]:
     paper_items = _paper_items(items)
     news_items = _news_items(items)
     lines = _report_header("concept", metadata, items)
     lines.extend(["## Working Definition", ""])
+    wiki_definition = _wiki_context_definition(response)
     terms = _keywords(items, limit=5)
-    if terms:
+    if wiki_definition:
+        lines.append(f"Wiki-context definition: {_compact(wiki_definition, 700)}")
+        if terms:
+            lines.append("")
+            lines.append(f"Evidence-linked terms: {', '.join(f'`{term}`' for term in terms)}.")
+    elif terms:
         lines.append(
             "Use this as a source-backed concept brief. The saved evidence links "
             f"`{metadata.get('query', '')}` with: {', '.join(f'`{term}`' for term in terms)}."
@@ -216,7 +230,7 @@ def _render_trend_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]) 
             "",
             "## Interpretation Cautions",
             "",
-            "- Timeline signals are extracted from titles and summaries; they are not a statistical trend model.",
+            "- Timeline signals prefer structured evidence dates/years, then fall back to titles and summaries; they are not a statistical trend model.",
             "- Use original sources before making claims about rates, frequencies, or long-term direction.",
             "- If the evidence is sparse, rerun with broader wording or a larger `--top-k`.",
         ]
@@ -248,6 +262,9 @@ def _render_item(item: Dict[str, Any]) -> List[str]:
         f"{item.get('rank', '-')}. **{title}**",
         f"   - source: `{source}`; type: `{item_type}`; score: `{score}`",
     ]
+    metadata_bits = _item_metadata_bits(item)
+    if metadata_bits:
+        lines.append(f"   - metadata: {'; '.join(metadata_bits)}")
     if summary:
         lines.append(f"   - summary: {summary}")
     if url:
@@ -278,18 +295,20 @@ def _evidence_table_section(items: List[Dict[str, Any]]) -> List[str]:
         "",
         "## Evidence Table",
         "",
-        "| Rank | Source | Type | Title | Score |",
-        "|---:|---|---|---|---:|",
+        "| Rank | Source | Type | Year/Date | Publisher | Title | Score |",
+        "|---:|---|---|---|---|---|---:|",
     ]
     if not items:
-        lines.append("| - | - | - | No evidence items available | - |")
+        lines.append("| - | - | - | - | - | No evidence items available | - |")
         return lines
     for item in items[:20]:
         lines.append(
-            "| {rank} | {source} | {type} | {title} | {score} |".format(
+            "| {rank} | {source} | {type} | {date} | {publisher} | {title} | {score} |".format(
                 rank=item.get("rank", ""),
                 source=_escape_table(item.get("source", "")),
                 type=_escape_table(item.get("type", "")),
+                date=_escape_table(_item_date_or_year(item)),
+                publisher=_escape_table(_item_publisher(item)),
                 title=_escape_table(item.get("title", "")),
                 score=item.get("score", ""),
             )
@@ -344,8 +363,10 @@ def _citation_lines(items: List[Dict[str, Any]]) -> List[str]:
         title = item.get("title") or f"Evidence item {item.get('rank', '')}"
         source = item.get("source") or "unknown"
         url = item.get("url") or ""
+        metadata_bits = _item_metadata_bits(item)
         suffix = f" - {url}" if url else ""
-        lines.append(f"- {title} (`{source}`){suffix}")
+        metadata_suffix = f" [{'; '.join(metadata_bits)}]" if metadata_bits else ""
+        lines.append(f"- {title} (`{source}`){metadata_suffix}{suffix}")
     return lines
 
 
@@ -354,9 +375,9 @@ def _alignment_lines(paper_items: List[Dict[str, Any]], news_items: List[Dict[st
         return ["No cross-source alignment can be suggested without both paper/wiki and news/wiki evidence."]
     alignments: List[Tuple[int, Dict[str, Any], Dict[str, Any], List[str]]] = []
     for paper in paper_items:
-        paper_terms = set(_keywords([paper], limit=12))
+        paper_terms = _item_keyword_set(paper)
         for news in news_items:
-            shared = sorted(paper_terms & set(_keywords([news], limit=12)))
+            shared = sorted(paper_terms & _item_keyword_set(news))
             if shared:
                 alignments.append((len(shared), paper, news, shared))
     if not alignments:
@@ -370,22 +391,31 @@ def _alignment_lines(paper_items: List[Dict[str, Any]], news_items: List[Dict[st
 
 
 def _timeline_lines(items: List[Dict[str, Any]]) -> List[str]:
-    signals: List[Tuple[str, str]] = []
+    signals: List[Tuple[str, str, str]] = []
     for item in items:
+        title = item.get("title") or ""
+        structured_year = _item_year(item)
+        structured_date = _item_date(item)
+        if structured_year:
+            signals.append((str(structured_year), title or f"Evidence item {item.get('rank', '')}", "structured year"))
+        elif structured_date:
+            date_years = _extract_years(structured_date)
+            for year in date_years:
+                signals.append((year, title or f"Evidence item {item.get('rank', '')}", "structured date"))
         text = " ".join(str(part) for part in (item.get("title"), item.get("summary")) if part)
         years = _extract_years(text)
         for year in years:
-            signals.append((year, item.get("title") or _compact(text, 90)))
+            signals.append((year, title or _compact(text, 90), "text"))
     if not signals:
-        return ["No year-like timeline signals were extracted from titles or summaries."]
+        return ["No structured dates or year-like timeline signals were extracted from the saved evidence."]
     lines = []
     seen = set()
-    for year, title in sorted(signals, key=lambda pair: pair[0])[:12]:
+    for year, title, basis in sorted(signals, key=lambda pair: pair[0])[:12]:
         key = (year, title)
         if key in seen:
             continue
         seen.add(key)
-        lines.append(f"- **{year}**: {title}")
+        lines.append(f"- **{year}**: {title} ({basis})")
     return lines
 
 
@@ -488,10 +518,271 @@ def _compact(value: Any, limit: int) -> str:
     return text[: max(0, limit - 3)].rstrip() + "..."
 
 
+def _item_metadata_bits(item: Dict[str, Any]) -> List[str]:
+    bits = []
+    date_or_year = _item_date_or_year(item)
+    publisher = _item_publisher(item)
+    raw_id = _item_raw_id(item)
+    keywords = _item_keywords(item)
+    if date_or_year:
+        bits.append(f"date/year={date_or_year}")
+    if publisher:
+        bits.append(f"publisher={publisher}")
+    if raw_id:
+        bits.append(f"raw_id={raw_id}")
+    if keywords:
+        bits.append("keywords=" + ", ".join(keywords[:5]))
+    return bits
+
+
+def _item_date_or_year(item: Dict[str, Any]) -> str:
+    return _item_date(item) or (str(_item_year(item)) if _item_year(item) else "")
+
+
+def _item_year(item: Dict[str, Any]) -> Any:
+    value = item.get("year")
+    if value:
+        return value
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    for path in (
+        ("year",),
+        ("publication_year",),
+        ("published_year",),
+        ("paper", "year"),
+        ("paper", "publication_year"),
+        ("paper", "published_year"),
+        ("event", "year"),
+        ("article", "year"),
+    ):
+        year = _clean_year(_path_value(raw, path))
+        if year:
+            return year
+    return None
+
+
+def _item_date(item: Dict[str, Any]) -> str:
+    value = item.get("date")
+    if value:
+        return str(value)
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    for path in (
+        ("date",),
+        ("published_at",),
+        ("published_date",),
+        ("publication_date",),
+        ("created_at",),
+        ("paper", "date"),
+        ("paper", "publication_date"),
+        ("paper", "published_at"),
+        ("event", "date"),
+        ("event", "start_date"),
+        ("article", "date"),
+        ("article", "published_at"),
+        ("source", "date"),
+    ):
+        candidate = _path_value(raw, path)
+        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
+            return str(candidate).strip()
+    return ""
+
+
+def _item_publisher(item: Dict[str, Any]) -> str:
+    value = item.get("publisher")
+    if value:
+        return str(value)
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    for path in (
+        ("publisher",),
+        ("news_source",),
+        ("source_name",),
+        ("journal",),
+        ("venue",),
+        ("provider",),
+        ("outlet",),
+        ("paper", "publisher"),
+        ("paper", "journal"),
+        ("paper", "venue"),
+        ("source", "name"),
+        ("article", "source"),
+        ("article", "publisher"),
+        ("event", "source"),
+    ):
+        candidate = _path_value(raw, path)
+        if isinstance(candidate, dict):
+            candidate = candidate.get("name") or candidate.get("title")
+        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
+            return str(candidate).strip()
+    return ""
+
+
+def _item_raw_id(item: Dict[str, Any]) -> str:
+    value = item.get("raw_id")
+    if value:
+        return str(value)
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    for path in (
+        ("raw_id",),
+        ("id",),
+        ("event_id",),
+        ("paper_id",),
+        ("section_id",),
+        ("uid",),
+        ("uuid",),
+        ("paper", "id"),
+        ("section", "id"),
+        ("event", "id"),
+        ("article", "id"),
+        ("entity", "id"),
+    ):
+        candidate = _path_value(raw, path)
+        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
+            return str(candidate).strip()
+    return ""
+
+
+def _item_event_id(item: Dict[str, Any]) -> str:
+    value = item.get("event_id")
+    if value:
+        return str(value)
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    for path in (("event_id",), ("event", "id")):
+        candidate = _path_value(raw, path)
+        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
+            return str(candidate).strip()
+    return ""
+
+
+def _item_keywords(item: Dict[str, Any]) -> List[str]:
+    keywords: List[str] = []
+    seen = set()
+    for value in _keyword_values(item):
+        for keyword in _normalize_keyword_value(value):
+            key = keyword.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            keywords.append(keyword)
+    return keywords
+
+
+def _item_keyword_set(item: Dict[str, Any]) -> set[str]:
+    keywords = {keyword.lower() for keyword in _item_keywords(item)}
+    if keywords:
+        return keywords
+    return set(_keywords([item], limit=12))
+
+
+def _keyword_values(item: Dict[str, Any]) -> List[Any]:
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    return [
+        item.get("keywords"),
+        _path_value(raw, ("keywords",)),
+        _path_value(raw, ("concepts",)),
+        _path_value(raw, ("tags",)),
+        _path_value(raw, ("section", "keywords")),
+        _path_value(raw, ("paper", "keywords")),
+        _path_value(raw, ("event", "keywords")),
+        _path_value(raw, ("entity", "keywords")),
+    ]
+
+
+def _normalize_keyword_value(value: Any) -> List[str]:
+    if value is None:
+        return []
+    if isinstance(value, dict):
+        value = value.get("name") or value.get("label") or value.get("title") or value.get("keyword") or value.get("term")
+    if isinstance(value, (list, tuple, set)):
+        keywords: List[str] = []
+        for child in value:
+            keywords.extend(_normalize_keyword_value(child))
+        return keywords
+    if isinstance(value, (str, int, float)):
+        text = str(value).strip()
+        if not text:
+            return []
+        parts = re.split(r"[,;|]+", text)
+        if len(parts) == 1:
+            return [text]
+        return [part.strip() for part in parts if part.strip()]
+    return []
+
+
+def _path_value(value: Any, path: Tuple[str, ...]) -> Any:
+    current = value
+    for key in path:
+        if not isinstance(current, dict):
+            return None
+        current = current.get(key)
+    return current
+
+
+def _clean_year(value: Any) -> Any:
+    if value is None:
+        return None
+    match = re.search(r"\b(?:18|19|20)\d{2}\b", str(value))
+    if not match:
+        return None
+    return int(match.group(0))
+
+
+def _wiki_context_definition(response: Any) -> str:
+    for context in _find_wiki_contexts(response):
+        text = _compact(context, 1200)
+        definition = _definition_like_sentence(text)
+        if definition:
+            return definition
+        if text:
+            return text
+    return ""
+
+
+def _find_wiki_contexts(value: Any) -> Iterable[str]:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            if key == "wiki_context":
+                if isinstance(child, str):
+                    yield child
+                elif isinstance(child, list):
+                    for item in child:
+                        if isinstance(item, str):
+                            yield item
+                        elif isinstance(item, dict):
+                            text = item.get("text") or item.get("summary") or item.get("content")
+                            if isinstance(text, str):
+                                yield text
+                elif isinstance(child, dict):
+                    text = child.get("text") or child.get("summary") or child.get("content")
+                    if isinstance(text, str):
+                        yield text
+            else:
+                yield from _find_wiki_contexts(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _find_wiki_contexts(child)
+
+
+def _definition_like_sentence(text: str) -> str:
+    for sentence in re.split(r"(?<=[.!?。！？])\s+", text.strip()):
+        lowered = sentence.lower()
+        if " is " in lowered or " refers to " in lowered or " are " in lowered or " means " in lowered:
+            return sentence.strip()
+    return ""
+
+
 def _keywords(items: Iterable[Dict[str, Any]], *, limit: int) -> List[str]:
+    item_list = list(items)
+    keyword_counts = Counter(
+        keyword.lower()
+        for item in item_list
+        for keyword in _item_keywords(item)
+        if len(keyword.strip()) >= 3
+    )
+    if keyword_counts:
+        return [term for term, _ in keyword_counts.most_common(limit)]
+
     text = " ".join(
         " ".join(str(part) for part in (item.get("title"), item.get("summary")) if part)
-        for item in items
+        for item in item_list
     )
     tokens = re.findall(r"[A-Za-z][A-Za-z0-9-]{3,}", text.lower())
     stopwords = {

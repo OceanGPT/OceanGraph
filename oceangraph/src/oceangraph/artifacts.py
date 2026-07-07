@@ -111,10 +111,13 @@ def rebuild_report(run_dir: Path) -> Path:
 def build_workflow_report(run_dir: Path, report_type: str) -> Path:
     evidence = read_json(run_dir / "evidence.json")
     metadata = read_json(run_dir / "metadata.json")
+    response_path = run_dir / "response.json"
+    response = read_json(response_path) if response_path.exists() else None
     report = render_workflow_report(
         report_type=report_type,
         metadata=metadata,
         evidence=evidence,
+        response=response,
     )
     report_path = run_dir / f"report-{report_type}.md"
     report_path.write_text(report, encoding="utf-8")

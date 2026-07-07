@@ -92,6 +92,40 @@ def test_event_empty_report_contains_guidance():
     assert "Try removing or broadening `--time-range`" in report
 
 
+def test_event_report_surfaces_structured_news_metadata():
+    metadata = {
+        "run_id": "run-event",
+        "command": "report event",
+        "query": "marine heatwave",
+        "source": "news_wiki",
+        "status": "success",
+    }
+    evidence = {
+        "items": [
+            {
+                "rank": 1,
+                "source": "news_wiki",
+                "type": "news_event",
+                "title": "Marine heatwave bleaching",
+                "summary": "A marine heatwave affected reefs.",
+                "score": 0.7,
+                "url": "",
+                "date": "2026-06-01",
+                "publisher": "Example News",
+                "event_id": "evt-123",
+                "graph_path": [],
+                "raw": {},
+            }
+        ]
+    }
+
+    report = render_workflow_report(report_type="event", metadata=metadata, evidence=evidence)
+
+    assert "Date: 2026-06-01" in report
+    assert "News/source publisher: Example News" in report
+    assert "Event/raw id: `evt-123`" in report
+
+
 def test_concept_report_separates_scientific_and_public_evidence():
     metadata = {
         "run_id": "run-concept",
@@ -127,15 +161,21 @@ def test_concept_report_separates_scientific_and_public_evidence():
         ]
     }
 
-    report = render_workflow_report(report_type="concept", metadata=metadata, evidence=evidence)
+    response = {
+        "wiki_context": "Ocean acidification is the ongoing decrease in seawater pH caused by uptake of carbon dioxide."
+    }
+
+    report = render_workflow_report(report_type="concept", metadata=metadata, evidence=evidence, response=response)
 
     assert "Working Definition" in report
+    assert "Wiki-context definition" in report
+    assert "ongoing decrease in seawater pH" in report
     assert "Scientific Evidence" in report
     assert "Recent Events / Public Signals" in report
     assert "Evidence To Cite" in report
 
 
-def test_paper_news_report_contains_alignment_sections():
+def test_paper_news_report_uses_structured_keywords_for_alignment():
     metadata = {
         "run_id": "run-paper-news",
         "command": "report paper-news",
@@ -153,6 +193,7 @@ def test_paper_news_report_contains_alignment_sections():
                 "summary": "Marine heatwave thermal stress can trigger bleaching.",
                 "score": 0.9,
                 "url": "",
+                "keywords": ["thermal anomaly", "reef risk"],
                 "graph_path": [],
                 "raw": {},
             },
@@ -161,9 +202,10 @@ def test_paper_news_report_contains_alignment_sections():
                 "source": "news_wiki",
                 "type": "news_event",
                 "title": "Marine heatwave bleaching event",
-                "summary": "A marine heatwave caused thermal stress and bleaching.",
+                "summary": "A public event report describes reef conditions.",
                 "score": 0.7,
                 "url": "",
+                "keywords": ["thermal anomaly", "reef risk"],
                 "graph_path": [],
                 "raw": {},
             },
@@ -176,6 +218,7 @@ def test_paper_news_report_contains_alignment_sections():
     assert "News Events" in report
     assert "Possible Alignments" in report
     assert "Shared terms" in report
+    assert "`thermal anomaly`" in report
 
 
 def test_trend_report_extracts_year_like_timeline_signals():
@@ -219,3 +262,46 @@ def test_trend_report_extracts_year_like_timeline_signals():
     assert "**1985**" in report
     assert "**2024**" in report
     assert "Interpretation Cautions" in report
+
+
+def test_trend_report_prefers_structured_year_and_date_fields():
+    metadata = {
+        "run_id": "run-trend-structured",
+        "command": "report trend",
+        "query": "reef trend",
+        "source": "combined",
+        "status": "success",
+    }
+    evidence = {
+        "items": [
+            {
+                "rank": 1,
+                "source": "paper_wiki",
+                "type": "paper_section",
+                "title": "Long-run reef evidence",
+                "summary": "The title and summary intentionally omit years.",
+                "score": 0.9,
+                "url": "",
+                "year": 1998,
+                "graph_path": [],
+                "raw": {},
+            },
+            {
+                "rank": 2,
+                "source": "news_wiki",
+                "type": "news_event",
+                "title": "Recent reef signal",
+                "summary": "The title and summary intentionally omit dates.",
+                "score": 0.7,
+                "url": "",
+                "date": "2026-05-20",
+                "graph_path": [],
+                "raw": {},
+            },
+        ]
+    }
+
+    report = render_workflow_report(report_type="trend", metadata=metadata, evidence=evidence)
+
+    assert "**1998**: Long-run reef evidence (structured year)" in report
+    assert "**2026**: Recent reef signal (structured date)" in report
