@@ -199,7 +199,7 @@ oceangraph run report <run_id>
 
 ## Reports
 
-Report commands can work in two modes:
+Most report commands can work in two modes:
 
 - Pass `--query` to run the matching search first and then generate a Markdown report in the new run directory.
 - Pass a saved `run_id` to regenerate a report from existing local artifacts without calling the API again.
@@ -213,12 +213,13 @@ oceangraph report trend --query "coral bleaching trends under warming oceans" --
 
 oceangraph report literature <run_id>
 oceangraph report event <run_id>
-oceangraph report concept <run_id>
 oceangraph report paper-news <run_id>
 oceangraph report trend <run_id>
 ```
 
 If both `run_id` and `--query` are provided, the CLI defaults to the saved `run_id` in non-interactive environments and asks for confirmation in interactive terminals.
+
+`report concept` intentionally supports only `--query`. A saved search query is not always a well-defined concept, so the user must name the concept explicitly and the CLI creates a concept-focused combined search run.
 
 Generated files are saved inside the run directory, for example `report-literature.md`, and registered under `derived_artifacts` in `metadata.json`. These reports are deterministic evidence reports by default; they do not require or call an LLM. A future optional synthesis layer can add LLM-backed narrative generation explicitly.
 

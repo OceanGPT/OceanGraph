@@ -199,7 +199,7 @@ oceangraph run report <run_id>
 
 ## 报告命令
 
-报告命令现在支持两种入口：
+大多数报告命令支持两种入口：
 
 - 传入 `--query`：CLI 会先运行匹配的检索流程，再在新 run 目录里生成 Markdown 报告。
 - 传入已有 `run_id`：CLI 只读取本地 artifacts 重新生成报告，不会重新请求 API。
@@ -213,12 +213,13 @@ oceangraph report trend --query "coral bleaching trends under warming oceans" --
 
 oceangraph report literature <run_id>
 oceangraph report event <run_id>
-oceangraph report concept <run_id>
 oceangraph report paper-news <run_id>
 oceangraph report trend <run_id>
 ```
 
 如果同时提供 `run_id` 和 `--query`，非交互环境会默认使用已有 `run_id`；交互式终端会询问是否使用 `run_id`。
+
+`report concept` 有意只支持 `--query`。已有 search 的 query 不一定是一个明确概念，因此必须由用户显式写出概念，CLI 再为它创建一次 concept-focused combined search run。
 
 生成文件会保存在对应 run 目录下，例如 `report-literature.md`，同时登记到 `metadata.json` 的 `derived_artifacts`。当前默认生成的是 deterministic evidence report，不依赖也不会调用 LLM；未来可以再加显式的可选 LLM synthesis 层。
 

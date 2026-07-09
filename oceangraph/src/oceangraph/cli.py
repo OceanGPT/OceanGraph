@@ -113,8 +113,16 @@ def build_parser() -> argparse.ArgumentParser:
             report_type,
             help=f"Generate a {report_type} report from a saved run or a new query.",
         )
-        report_command.add_argument("run_id", nargs="?", help="Saved run id. If omitted, use --query.")
-        report_command.add_argument("--query", help="Run the matching search first, then generate the report.")
+        if report_type == "concept":
+            report_command.set_defaults(run_id=None)
+            report_command.add_argument(
+                "--query",
+                required=True,
+                help="Concept to search and explain. A saved run id is not accepted.",
+            )
+        else:
+            report_command.add_argument("run_id", nargs="?", help="Saved run id. If omitted, use --query.")
+            report_command.add_argument("--query", help="Run the matching search first, then generate the report.")
         report_command.add_argument("--top-k", type=int, default=5, help="Number of requested results when using --query.")
         report_command.add_argument("--time-range", help="Optional user intent, for example: week, month, year.")
         report_command.add_argument("--start-date", help="Optional start date intent, for example: 2026-01-01.")

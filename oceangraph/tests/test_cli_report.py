@@ -1,5 +1,7 @@
 from argparse import Namespace
 
+import pytest
+
 from oceangraph import cli
 from oceangraph.artifacts import read_json, save_run_artifacts
 
@@ -89,3 +91,14 @@ def test_report_run_id_and_query_defaults_to_run_id_non_interactive(tmp_path, mo
     assert code == 0
     assert (saved_run / "report-event.md").exists()
     assert not (query_run / "report-event.md").exists()
+
+
+def test_concept_report_requires_query_and_rejects_run_id():
+    parser = cli.build_parser()
+
+    with pytest.raises(SystemExit):
+        parser.parse_args(["report", "concept", "saved-run-id"])
+
+    args = parser.parse_args(["report", "concept", "--query", "ocean acidification"])
+    assert args.run_id is None
+    assert args.query == "ocean acidification"
