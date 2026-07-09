@@ -155,9 +155,6 @@ def _render_concept_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]
     terms = _keywords(items, limit=5)
     if wiki_definition:
         lines.append(f"Wiki-context definition: {_compact(wiki_definition, 700)}")
-        if terms:
-            lines.append("")
-            lines.append(f"Evidence-linked terms: {', '.join(f'`{term}`' for term in terms)}.")
     elif terms:
         lines.append(
             "Use this as a source-backed concept brief. The saved evidence links "
@@ -165,8 +162,10 @@ def _render_concept_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]
         )
     else:
         lines.append(f"Use this as a source-backed concept brief for `{metadata.get('query', '')}`.")
-    lines.extend(["", "## Core Mechanisms", ""])
-    lines.extend(_keyword_lines(items, fallback="No stable mechanism terms could be extracted from the saved evidence."))
+    lines.extend(["", "## Related Knowledge-Graph Entities", ""])
+    lines.extend(_related_entity_lines(response))
+    lines.extend(["", "## Evidence-Linked Terms", ""])
+    lines.extend(_keyword_lines(items, fallback="No stable terms could be extracted from the saved evidence."))
     lines.extend(["", "## Scientific Evidence", ""])
     lines.extend(_evidence_cards(paper_items, empty="No paper/wiki evidence items are available."))
     lines.extend(["", "## Recent Events / Public Signals", ""])
@@ -188,14 +187,14 @@ def _render_paper_news_report(metadata: Dict[str, Any], items: List[Dict[str, An
             "",
             "This report keeps paper/wiki evidence and news/wiki evidence visible as separate pools, then suggests weak alignments through shared terms. It does not claim causal links unless the saved evidence states them.",
             "",
-            "## Paper Mechanisms",
+            "## Paper Evidence",
             "",
         ]
     )
     lines.extend(_evidence_cards(paper_items, empty="No paper/wiki evidence items are available."))
-    lines.extend(["", "## News Events", ""])
+    lines.extend(["", "## News / Event Evidence", ""])
     lines.extend(_evidence_cards(news_items, empty="No news/wiki evidence items are available."))
-    lines.extend(["", "## Possible Alignments", ""])
+    lines.extend(["", "## Possible Shared-Term Alignments", ""])
     lines.extend(_alignment_lines(paper_items, news_items))
     lines.extend(["", "## Gaps", ""])
     if not paper_items:
@@ -789,6 +788,34 @@ def _wiki_context_definition(response: Any) -> str:
         if text:
             return text
     return ""
+
+
+def _related_entity_lines(response: Any) -> List[str]:
+    relations: List[Tuple[str, str, str]] = []
+    seen = set()
+    pattern = re.compile(r"^\s*-\s*(.+?)\s+--(.+?)-->\s+(.+?)(?::\s+.*)?$")
+    for context in _find_wiki_contexts(response):
+        for line in context.splitlines():
+            match = pattern.match(line)
+            if not match:
+                continue
+            source, relation, target = (part.strip() for part in match.groups())
+            key = (source.lower(), relation.lower(), target.lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            relations.append((source, relation, target))
+    if not relations:
+        return [
+            "No explicit knowledge-graph entity relations were found in the saved `wiki_context`."
+        ]
+    lines = [
+        "These entities come from explicit semantic relations in the saved `wiki_context`, not from keyword frequency.",
+        "",
+    ]
+    for source, relation, target in relations[:12]:
+        lines.append(f"- `{source}` --`{relation}`--> `{target}`")
+    return lines
 
 
 def _find_wiki_contexts(value: Any) -> Iterable[str]:

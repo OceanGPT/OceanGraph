@@ -243,6 +243,10 @@ oceangraph report paper-news <run_id>
 
 `report trend` 也只支持 `--query`，要求用户明确写出时间问题。时间线会区分论文发表年份、结构化或推断的研究区间、明确事件日期、新闻发布时间以及其他上下文年份；不会把新闻发布时间当成事件日期，也不会把 evidence timeline 宣称为统计趋势。
 
+`report concept` 会区分 `wiki_context` 中明确的知识图谱实体关系与 evidence-linked keywords。`report paper-news` 会分开保留论文和新闻证据，只提供弱的精确共享词对齐，不会把它宣称为语义对齐或因果关系。
+
+`report concept` 会区分 `wiki_context` 中明确的知识图谱实体关系与 evidence-linked keywords。`report paper-news` 会分开保留论文和新闻证据，只提供弱的精确共享词对齐，不会把它宣称为语义对齐或因果关系。
+
 生成文件会保存在对应 run 目录下，例如 `report-literature.md`，同时登记到 `metadata.json` 的 `derived_artifacts`。当前默认生成的是 deterministic evidence report，不依赖也不会调用 LLM；未来可以再加显式的可选 LLM synthesis 层。
 
 ## Skill Presets

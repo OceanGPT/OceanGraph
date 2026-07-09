@@ -243,6 +243,10 @@ If both `run_id` and `--query` are provided, the CLI defaults to the saved `run_
 
 `report trend` also supports only `--query`, so the user must state the temporal question explicitly. Its timeline separates paper publication years, inferred or structured study periods, explicit event dates, news publication times, and other contextual year mentions. It does not treat publication time as event time or claim that an evidence timeline is a statistical trend.
 
+`report concept` separates explicit knowledge-graph entities and relations found in saved `wiki_context` from evidence-linked keywords. `report paper-news` keeps paper and news evidence in separate pools and offers only weak exact shared-term alignments; it does not claim semantic or causal alignment.
+
+`report concept` separates explicit knowledge-graph entities and relations found in saved `wiki_context` from evidence-linked keywords. `report paper-news` keeps paper and news evidence in separate pools and offers only weak exact shared-term alignments; it does not claim semantic or causal alignment.
+
 Generated files are saved inside the run directory, for example `report-literature.md`, and registered under `derived_artifacts` in `metadata.json`. These reports are deterministic evidence reports by default; they do not require or call an LLM. A future optional synthesis layer can add LLM-backed narrative generation explicitly.
 
 ## Skill Presets

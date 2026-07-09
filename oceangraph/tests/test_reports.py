@@ -172,7 +172,11 @@ def test_concept_report_separates_scientific_and_public_evidence():
     }
 
     response = {
-        "wiki_context": "Ocean acidification is the ongoing decrease in seawater pH caused by uptake of carbon dioxide."
+        "wiki_context": (
+            "Ocean acidification is the ongoing decrease in seawater pH caused by uptake of carbon dioxide.\n"
+            "Semantic relations:\n"
+            "- Ocean acidification --affects--> Calcification: Lower pH changes carbonate availability."
+        )
     }
 
     report = render_workflow_report(report_type="concept", metadata=metadata, evidence=evidence, response=response)
@@ -180,6 +184,10 @@ def test_concept_report_separates_scientific_and_public_evidence():
     assert "Working Definition" in report
     assert "Wiki-context definition" in report
     assert "ongoing decrease in seawater pH" in report
+    assert "Related Knowledge-Graph Entities" in report
+    assert "`Ocean acidification` --`affects`--> `Calcification`" in report
+    assert "Evidence-Linked Terms" in report
+    assert "Core Mechanisms" not in report
     assert "Scientific Evidence" in report
     assert "Recent Events / Public Signals" in report
     assert "Evidence To Cite" in report
@@ -224,9 +232,9 @@ def test_paper_news_report_uses_structured_keywords_for_alignment():
 
     report = render_workflow_report(report_type="paper-news", metadata=metadata, evidence=evidence)
 
-    assert "Paper Mechanisms" in report
-    assert "News Events" in report
-    assert "Possible Alignments" in report
+    assert "Paper Evidence" in report
+    assert "News / Event Evidence" in report
+    assert "Possible Shared-Term Alignments" in report
     assert "Shared terms" in report
     assert "`thermal anomaly`" in report
 
