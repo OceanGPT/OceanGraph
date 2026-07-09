@@ -6,23 +6,24 @@ from typing import Any, Dict, Iterable, List, Sequence
 
 PAPER_SOURCE = "paper_wiki"
 NEWS_SOURCE = "news_wiki"
+EVIDENCE_SCHEMA_VERSION = "2.0"
 
 
-def normalize_evidence(response: Any, source: str) -> Dict[str, List[Dict[str, Any]]]:
+def normalize_evidence(response: Any, source: str) -> Dict[str, Any]:
     candidates = list(_candidate_items(response))
     items = [
         _normalize_item(item, rank=index + 1, source=source)
         for index, item in enumerate(candidates)
     ]
-    return {"items": items}
+    return {"schema_version": EVIDENCE_SCHEMA_VERSION, "items": items}
 
 
-def merge_evidence(*evidence_sets: Dict[str, List[Dict[str, Any]]]) -> Dict[str, List[Dict[str, Any]]]:
+def merge_evidence(*evidence_sets: Dict[str, Any]) -> Dict[str, Any]:
     merged: List[Dict[str, Any]] = []
     for evidence in evidence_sets:
         for item in evidence.get("items", []):
             merged.append({**item, "rank": len(merged) + 1})
-    return {"items": merged}
+    return {"schema_version": EVIDENCE_SCHEMA_VERSION, "items": merged}
 
 
 def _candidate_items(value: Any) -> Iterable[Any]:
@@ -57,30 +58,19 @@ def _candidate_items(value: Any) -> Iterable[Any]:
 def _normalize_item(item: Any, *, rank: int, source: str) -> Dict[str, Any]:
     raw = item
     if not isinstance(item, dict):
-        return {
+        normalized = {
             "rank": rank,
             "source": source,
             "type": _fallback_type(source),
             "title": f"Evidence item {rank}",
-            "summary": str(item),
+            "summary": str(item) if item is not None else "",
             "score": 0.0,
             "url": "",
-            "year": None,
-            "date": "",
-            "publication_year": None,
-            "study_start_year": None,
-            "study_end_year": None,
-            "event_date": "",
-            "news_published_at": "",
-            "time_provenance": {},
-            "publisher": "",
             "keywords": [],
-            "raw_id": "",
-            "paper_id": "",
-            "event_id": "",
             "graph_path": [],
             "raw": raw,
         }
+        return normalized
 
     title = _title_for_item(item, rank)
     summary = _first_text(
@@ -104,50 +94,80 @@ def _normalize_item(item: Any, *, rank: int, source: str) -> Dict[str, Any]:
     graph_path = item.get("graph_path") or item.get("path") or item.get("paths") or []
     if not isinstance(graph_path, list):
         graph_path = [graph_path]
-    date = _date_for_item(item)
-    year = _year_for_item(item, date=date)
     publication_year, publication_source = _publication_year_for_item(item, source)
     study_start_year, study_end_year, study_source = _study_period_for_item(item, source)
     event_date, event_date_source = _event_date_for_item(item, source)
     news_published_at, news_date_source = _news_published_at_for_item(item, source)
-    time_provenance = {
-        key: value
-        for key, value in (
-            ("publication_year", publication_source),
-            ("study_period", study_source),
-            ("event_date", event_date_source),
-            ("news_published_at", news_date_source),
-        )
-        if value
-    }
     publisher = _publisher_for_item(item)
-    raw_id = _raw_id_for_item(item)
-    paper_id = _first_text(item, "paper_id") or _nested_text(item, ("paper", "id"))
+    paper_id = (
+        _first_text(item, "paper_id", "raw_id", "id")
+        or _nested_text(item, ("paper", "id"))
+    )
+    section_id = _first_text(item, "section_id") or _nested_text(item, ("section", "id"))
     event_id = _first_text(item, "event_id") or _nested_text(item, ("event", "id"))
-    return {
+    article_id = (
+        _first_text(item, "article_id", "news_id", "raw_id", "id")
+        or _nested_text(item, ("article", "id"))
+    )
+    keywords = _keywords_for_item(item)
+    normalized: Dict[str, Any] = {
         "rank": rank,
         "source": source,
         "type": _infer_type(item, source),
         "title": str(title),
         "summary": str(summary or ""),
         "score": float(score),
-        "url": str(url),
-        "year": year,
-        "date": date,
-        "publication_year": publication_year,
-        "study_start_year": study_start_year,
-        "study_end_year": study_end_year,
-        "event_date": event_date,
-        "news_published_at": news_published_at,
-        "time_provenance": time_provenance,
-        "publisher": publisher,
-        "keywords": _keywords_for_item(item),
-        "raw_id": raw_id,
-        "paper_id": paper_id,
-        "event_id": event_id,
+        "url": str(url or ""),
+        "keywords": keywords,
         "graph_path": graph_path,
         "raw": raw,
     }
+
+    if source == PAPER_SOURCE:
+        paper: Dict[str, Any] = {}
+        if paper_id:
+            paper["paper_id"] = paper_id
+        if section_id:
+            paper["section_id"] = section_id
+        if publisher:
+            paper["publisher"] = publisher
+        if publication_year:
+            paper["publication"] = {
+                "year": publication_year,
+                "provenance": publication_source,
+            }
+        if study_start_year or study_end_year:
+            study_period: Dict[str, Any] = {"provenance": study_source}
+            if study_start_year:
+                study_period["start_year"] = study_start_year
+            if study_end_year:
+                study_period["end_year"] = study_end_year
+            paper["study_period"] = study_period
+        if paper:
+            normalized["paper"] = paper
+
+    if source == NEWS_SOURCE:
+        news: Dict[str, Any] = {}
+        if article_id:
+            news["article_id"] = article_id
+        if event_id:
+            news["event_id"] = event_id
+        if publisher:
+            news["publisher"] = publisher
+        if event_date:
+            news["event_date"] = {
+                "value": event_date,
+                "provenance": event_date_source,
+            }
+        if news_published_at:
+            news["published_at"] = {
+                "value": news_published_at,
+                "provenance": news_date_source,
+            }
+        if news:
+            normalized["news"] = news
+
+    return normalized
 
 
 def _first_text(item: Dict[str, Any], *keys: str) -> str:
@@ -212,53 +232,6 @@ def _first_number(item: Dict[str, Any], *keys: str) -> float:
         except (TypeError, ValueError):
             continue
     return 0.0
-
-
-def _date_for_item(item: Dict[str, Any]) -> str:
-    direct = _first_text(
-        item,
-        "date",
-        "published_at",
-        "published_date",
-        "publication_date",
-        "created_at",
-        "updated_at",
-        "time",
-    )
-    if direct:
-        return direct
-    for path in (
-        ("paper", "date"),
-        ("paper", "publication_date"),
-        ("paper", "published_at"),
-        ("event", "date"),
-        ("event", "start_date"),
-        ("article", "date"),
-        ("article", "published_at"),
-        ("source", "date"),
-    ):
-        value = _nested_value(item, path)
-        if isinstance(value, (str, int, float)) and str(value).strip():
-            return str(value).strip()
-    return ""
-
-
-def _year_for_item(item: Dict[str, Any], *, date: str) -> Any:
-    for key in ("year", "publication_year", "published_year"):
-        year = _clean_year(item.get(key))
-        if year is not None:
-            return year
-    for path in (
-        ("paper", "year"),
-        ("paper", "publication_year"),
-        ("paper", "published_year"),
-        ("event", "year"),
-        ("article", "year"),
-    ):
-        year = _clean_year(_nested_value(item, path))
-        if year is not None:
-            return year
-    return _clean_year(date)
 
 
 def _publication_year_for_item(item: Dict[str, Any], source: str) -> tuple[Any, str]:
@@ -421,32 +394,6 @@ def _publisher_for_item(item: Dict[str, Any]) -> str:
         value = _nested_value(item, path)
         if isinstance(value, dict):
             value = value.get("name") or value.get("title")
-        if isinstance(value, (str, int, float)) and str(value).strip():
-            return str(value).strip()
-    return ""
-
-
-def _raw_id_for_item(item: Dict[str, Any]) -> str:
-    direct = _first_text(
-        item,
-        "raw_id",
-        "id",
-        "event_id",
-        "paper_id",
-        "section_id",
-        "uid",
-        "uuid",
-    )
-    if direct:
-        return direct
-    for path in (
-        ("paper", "id"),
-        ("section", "id"),
-        ("event", "id"),
-        ("article", "id"),
-        ("entity", "id"),
-    ):
-        value = _nested_value(item, path)
         if isinstance(value, (str, int, float)) and str(value).strip():
             return str(value).strip()
     return ""

@@ -181,11 +181,32 @@ Artifact roles:
 
 - `request.json`: endpoint, method, and JSON body. It never stores the API token.
 - `response.json`: raw API response.
-- `evidence.json`: normalized evidence list with stable fields, source metadata, and the original item under `raw`.
+- `evidence.json`: normalized evidence schema v2 with stable common fields, source-specific `paper` or `news` metadata, and the original item under `raw`.
 - `summary.md`: short human- and agent-readable report.
 - `metadata.json`: provenance and artifact index, including evidence counts, invocation type, status, timestamps, and derived reports.
 
 Diagnostic and browsing commands such as `health`, `config`, `auth status`, `run list`, and `run show` print results without creating runs. Commands that perform an evidence search always create the complete five-file run package, including failed searches when an error can be recorded safely.
+
+Evidence schema v2 keeps required common fields such as `summary`, `url`, `keywords`, and `graph_path` even when empty. Paper-only metadata is stored under `paper`; news-only metadata is stored under `news`. Non-applicable cross-source fields are not emitted.
+
+```json
+{
+  "schema_version": "2.0",
+  "items": [
+    {
+      "source": "paper_wiki",
+      "url": "",
+      "graph_path": [],
+      "paper": {
+        "publication": {"year": 2019, "provenance": "raw.paper.year"},
+        "study_period": {"start_year": 1986, "end_year": 2017, "provenance": "text_inferred"}
+      }
+    }
+  ]
+}
+```
+
+Schema v2 is intentionally not backward-compatible for workflow report regeneration. Run a new query with the current CLI when an older run has no `schema_version: "2.0"`.
 
 ## Run Management
 

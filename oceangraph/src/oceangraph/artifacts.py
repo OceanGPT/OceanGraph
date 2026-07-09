@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
+from .evidence import EVIDENCE_SCHEMA_VERSION
 from .reports import render_summary, render_workflow_report
 
 
@@ -38,7 +39,7 @@ def save_run_artifacts(
     base_url: str,
     request_body: Dict[str, Any],
     response: Any,
-    evidence: Dict[str, List[Dict[str, Any]]],
+    evidence: Dict[str, Any],
     duration_seconds: float,
     status: str,
     http_status: Any = None,
@@ -57,6 +58,7 @@ def save_run_artifacts(
     source_counts = _evidence_counts_by_source(evidence)
     metadata = {
         "artifact_contract_version": ARTIFACT_CONTRACT_VERSION,
+        "evidence_schema_version": evidence.get("schema_version", "legacy"),
         "run_id": run_id,
         "command": command,
         "query": query,
@@ -138,6 +140,11 @@ def rebuild_report(run_dir: Path) -> Path:
 
 def build_workflow_report(run_dir: Path, report_type: str) -> Path:
     evidence = read_json(run_dir / "evidence.json")
+    if evidence.get("schema_version") != EVIDENCE_SCHEMA_VERSION:
+        raise ValueError(
+            f"Run uses unsupported evidence schema; expected {EVIDENCE_SCHEMA_VERSION}. "
+            "Run a new query with the current CLI."
+        )
     metadata = read_json(run_dir / "metadata.json")
     response_path = run_dir / "response.json"
     response = read_json(response_path) if response_path.exists() else None
@@ -165,7 +172,7 @@ def _write_json(path: Path, data: Any) -> None:
     )
 
 
-def _evidence_counts_by_source(evidence: Dict[str, List[Dict[str, Any]]]) -> Dict[str, int]:
+def _evidence_counts_by_source(evidence: Dict[str, Any]) -> Dict[str, int]:
     counts: Dict[str, int] = {}
     for item in evidence.get("items", []):
         source = str(item.get("source") or "unknown")
@@ -173,7 +180,7 @@ def _evidence_counts_by_source(evidence: Dict[str, List[Dict[str, Any]]]) -> Dic
     return counts
 
 
-def _refresh_evidence_counts(metadata: Dict[str, Any], evidence: Dict[str, List[Dict[str, Any]]]) -> None:
+def _refresh_evidence_counts(metadata: Dict[str, Any], evidence: Dict[str, Any]) -> None:
     counts = _evidence_counts_by_source(evidence)
     metadata["evidence_count"] = sum(counts.values())
     metadata["evidence_counts_by_source"] = counts
@@ -189,7 +196,7 @@ def _refresh_artifact_files(run_dir: Path, metadata: Dict[str, Any]) -> None:
 def _record_derived_report(
     run_dir: Path,
     metadata: Dict[str, Any],
-    evidence: Dict[str, List[Dict[str, Any]]],
+    evidence: Dict[str, Any],
     report_type: str,
     filename: str,
 ) -> None:

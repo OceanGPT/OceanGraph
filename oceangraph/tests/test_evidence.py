@@ -15,6 +15,7 @@ def test_normalize_evidence_from_results_list():
 
     evidence = normalize_evidence(response, PAPER_SOURCE)
 
+    assert evidence["schema_version"] == "2.0"
     assert evidence["items"][0]["rank"] == 1
     assert evidence["items"][0]["source"] == PAPER_SOURCE
     assert evidence["items"][0]["title"] == "Upper-ocean stratification"
@@ -67,15 +68,16 @@ def test_normalize_evidence_extracts_nested_paper_section_fields():
     assert item["title"] == "Ocean Acidification and Coral Reefs - Impacts on Calcification"
     assert item["summary"] == "Lower carbonate availability weakens calcification."
     assert item["url"] == "https://openalex.org/W1"
-    assert item["year"] == 2024
-    assert item["publication_year"] == 2024
-    assert item["study_start_year"] is None
-    assert item["study_end_year"] is None
-    assert item["time_provenance"]["publication_year"] == "raw.paper.year"
-    assert item["publisher"] == "Ocean Science"
+    assert item["paper"]["publication"] == {
+        "year": 2024,
+        "provenance": "raw.paper.year",
+    }
+    assert "study_period" not in item["paper"]
+    assert item["paper"]["publisher"] == "Ocean Science"
     assert item["keywords"] == ["carbonate chemistry", "calcification"]
-    assert item["raw_id"] == "https://openalex.org/W1"
-    assert item["paper_id"] == "https://openalex.org/W1"
+    assert item["paper"]["paper_id"] == "https://openalex.org/W1"
+    assert item["paper"]["section_id"] == "https://openalex.org/W1#0001"
+    assert "news" not in item
 
 
 def test_normalize_evidence_extracts_news_metadata_fields():
@@ -95,15 +97,18 @@ def test_normalize_evidence_extracts_news_metadata_fields():
     evidence = normalize_evidence(response, NEWS_SOURCE)
     item = evidence["items"][0]
 
-    assert item["raw_id"] == "evt-123"
-    assert item["event_id"] == "evt-123"
-    assert item["date"] == "2026-06-01"
-    assert item["year"] == 2026
-    assert item["event_date"] == ""
-    assert item["news_published_at"] == "2026-06-01"
-    assert item["time_provenance"]["news_published_at"] == "raw.published_at"
-    assert item["publisher"] == "Example News"
+    assert item["news"]["event_id"] == "evt-123"
+    assert "article_id" not in item["news"]
+    assert "event_date" not in item["news"]
+    assert item["news"]["published_at"] == {
+        "value": "2026-06-01",
+        "provenance": "raw.published_at",
+    }
+    assert item["news"]["publisher"] == "Example News"
     assert item["keywords"] == ["marine heatwave", "bleaching"]
+    assert "paper" not in item
+    assert item["url"] == ""
+    assert item["graph_path"] == []
 
 
 def test_normalize_evidence_separates_study_publication_event_and_news_times():
@@ -136,9 +141,11 @@ def test_normalize_evidence_separates_study_publication_event_and_news_times():
         NEWS_SOURCE,
     )["items"][0]
 
-    assert paper["publication_year"] == 2016
-    assert paper["study_start_year"] == 1985
-    assert paper["study_end_year"] == 2012
-    assert paper["time_provenance"]["study_period"] == "text_inferred"
-    assert news["event_date"] == "2026-06-08"
-    assert news["news_published_at"] == "2026-06-10T08:00:00"
+    assert paper["paper"]["publication"]["year"] == 2016
+    assert paper["paper"]["study_period"] == {
+        "start_year": 1985,
+        "end_year": 2012,
+        "provenance": "text_inferred",
+    }
+    assert news["news"]["event_date"]["value"] == "2026-06-08"
+    assert news["news"]["published_at"]["value"] == "2026-06-10T08:00:00"

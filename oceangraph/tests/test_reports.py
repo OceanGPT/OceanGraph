@@ -110,9 +110,18 @@ def test_event_report_surfaces_structured_news_metadata():
                 "summary": "A marine heatwave affected reefs.",
                 "score": 0.7,
                 "url": "",
-                "date": "2026-06-01",
-                "publisher": "Example News",
-                "event_id": "evt-123",
+                "news": {
+                    "publisher": "Example News",
+                    "event_id": "evt-123",
+                    "event_date": {
+                        "value": "2026-05-31",
+                        "provenance": "raw.event_date",
+                    },
+                    "published_at": {
+                        "value": "2026-06-01",
+                        "provenance": "raw.published_at",
+                    },
+                },
                 "graph_path": [],
                 "raw": {},
             }
@@ -121,9 +130,10 @@ def test_event_report_surfaces_structured_news_metadata():
 
     report = render_workflow_report(report_type="event", metadata=metadata, evidence=evidence)
 
-    assert "Date: 2026-06-01" in report
+    assert "Event date: 2026-05-31" in report
+    assert "News published at: 2026-06-01" in report
     assert "News/source publisher: Example News" in report
-    assert "Event/raw id: `evt-123`" in report
+    assert "Event/article id: `evt-123`" in report
 
 
 def test_concept_report_separates_scientific_and_public_evidence():
@@ -239,6 +249,13 @@ def test_trend_report_extracts_year_like_timeline_signals():
                 "summary": "Long-run warming evidence covers 1985 and 2012.",
                 "score": 0.9,
                 "url": "",
+                "paper": {
+                    "study_period": {
+                        "start_year": 1985,
+                        "end_year": 2012,
+                        "provenance": "text_inferred",
+                    }
+                },
                 "graph_path": [],
                 "raw": {},
             },
@@ -286,12 +303,16 @@ def test_trend_report_prefers_structured_year_and_date_fields():
                 "summary": "The title and summary intentionally omit years.",
                 "score": 0.9,
                 "url": "",
-                "publication_year": 1998,
-                "study_start_year": 1985,
-                "study_end_year": 1997,
-                "time_provenance": {
-                    "publication_year": "raw.paper.year",
-                    "study_period": "raw.study fields",
+                "paper": {
+                    "publication": {
+                        "year": 1998,
+                        "provenance": "raw.paper.year",
+                    },
+                    "study_period": {
+                        "start_year": 1985,
+                        "end_year": 1997,
+                        "provenance": "raw.study fields",
+                    },
                 },
                 "graph_path": [],
                 "raw": {},
@@ -304,11 +325,15 @@ def test_trend_report_prefers_structured_year_and_date_fields():
                 "summary": "The title and summary intentionally omit dates.",
                 "score": 0.7,
                 "url": "",
-                "event_date": "2026-05-18",
-                "news_published_at": "2026-05-20",
-                "time_provenance": {
-                    "event_date": "raw.event_date",
-                    "news_published_at": "raw.published_at",
+                "news": {
+                    "event_date": {
+                        "value": "2026-05-18",
+                        "provenance": "raw.event_date",
+                    },
+                    "published_at": {
+                        "value": "2026-05-20",
+                        "provenance": "raw.published_at",
+                    },
                 },
                 "graph_path": [],
                 "raw": {},

@@ -181,11 +181,32 @@ runs/<run_id>/
 
 - `request.json`：保存 endpoint、method 和 JSON body，不保存 API token。
 - `response.json`：保存 API 原始响应。
-- `evidence.json`：保存 CLI 归一化后的稳定 evidence 字段、来源信息，并在 `raw` 中保留原始 item。
+- `evidence.json`：使用 normalized evidence schema v2，保存稳定公共字段、`paper` 或 `news` 专属 metadata，并在 `raw` 中保留原始 item。
 - `summary.md`：面向人类和 Agent 的简短报告。
 - `metadata.json`：作为 provenance 和 artifact 索引，保存 evidence 数量、调用入口、状态、时间及派生报告。
 
 `health`、`config`、`auth status`、`run list`、`run show` 等诊断或浏览命令只打印结果，不创建 run。凡是实际发起 evidence 检索的命令，都创建完整五件套；可以安全记录错误时，失败检索也会留下 run 供排查。
+
+Evidence schema v2 会固定保留 `summary`、`url`、`keywords`、`graph_path` 等必要公共字段，即使值为空。论文专属 metadata 放在 `paper` 中，新闻专属 metadata 放在 `news` 中，不再输出跨来源不适用字段。
+
+```json
+{
+  "schema_version": "2.0",
+  "items": [
+    {
+      "source": "paper_wiki",
+      "url": "",
+      "graph_path": [],
+      "paper": {
+        "publication": {"year": 2019, "provenance": "raw.paper.year"},
+        "study_period": {"start_year": 1986, "end_year": 2017, "provenance": "text_inferred"}
+      }
+    }
+  ]
+}
+```
+
+Schema v2 有意不兼容旧 workflow report 重建。旧 run 如果没有 `schema_version: "2.0"`，需要使用当前 CLI 重新运行 query。
 
 ## Run 管理
 

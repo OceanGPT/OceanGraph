@@ -17,6 +17,7 @@ def _sample_run(tmp_path, *, query="saved query"):
         request_body={"query": query, "top_k": 1},
         response={"results": []},
         evidence={
+            "schema_version": "2.0",
             "items": [
                 {
                     "rank": 1,

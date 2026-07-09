@@ -9,7 +9,7 @@ def render_summary(
     *,
     metadata: Dict[str, Any],
     request: Dict[str, Any],
-    evidence: Dict[str, List[Dict[str, Any]]],
+    evidence: Dict[str, Any],
 ) -> str:
     items = evidence.get("items", [])
     lines = [
@@ -56,7 +56,7 @@ def render_workflow_report(
     *,
     report_type: str,
     metadata: Dict[str, Any],
-    evidence: Dict[str, List[Dict[str, Any]]],
+    evidence: Dict[str, Any],
     response: Any = None,
 ) -> str:
     items = evidence.get("items", [])
@@ -117,13 +117,17 @@ def _render_event_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]) 
     if news_items:
         top = news_items[0]
         lines.append(f"- Primary saved event/source: {top.get('title') or 'Untitled evidence'}")
-        if _item_date(top):
-            lines.append(f"- Date: {_item_date(top)}")
+        event_date, _ = _item_event_date(top)
+        published_at, _ = _item_news_published_at(top)
+        if event_date:
+            lines.append(f"- Event date: {event_date}")
+        if published_at:
+            lines.append(f"- News published at: {published_at}")
         if _item_publisher(top):
             lines.append(f"- News/source publisher: {_item_publisher(top)}")
         event_id = _item_event_id(top) or _item_raw_id(top)
         if event_id:
-            lines.append(f"- Event/raw id: `{event_id}`")
+            lines.append(f"- Event/article id: `{event_id}`")
         if top.get("summary"):
             lines.append(f"- Evidence summary: {_compact(top.get('summary'), 420)}")
         lines.append(f"- Source mix: {_format_counts(_count_by(items, 'source'))}")
@@ -623,7 +627,6 @@ def _item_metadata_bits(item: Dict[str, Any]) -> List[str]:
     study_start, study_end, study_source = _item_study_period(item)
     event_date, _ = _item_event_date(item)
     news_published_at, _ = _item_news_published_at(item)
-    date_or_year = _item_date_or_year(item)
     publisher = _item_publisher(item)
     keywords = _item_keywords(item)
     if publication_year:
@@ -637,17 +640,11 @@ def _item_metadata_bits(item: Dict[str, Any]) -> List[str]:
         bits.append(f"event_date={event_date}")
     if news_published_at:
         bits.append(f"news_published_at={news_published_at}")
-    if date_or_year and not any((publication_year, study_start, study_end, event_date, news_published_at)):
-        bits.append(f"date/year={date_or_year}")
     if publisher:
         bits.append(f"publisher={publisher}")
     if keywords:
         bits.append("keywords=" + ", ".join(keywords[:5]))
     return bits
-
-
-def _item_date_or_year(item: Dict[str, Any]) -> str:
-    return _item_date(item) or (str(_item_year(item)) if _item_year(item) else "")
 
 
 def _item_time_details(item: Dict[str, Any]) -> str:
@@ -666,234 +663,58 @@ def _item_time_details(item: Dict[str, Any]) -> str:
         details.append(f"event={event_date}")
     if news_published_at:
         details.append(f"news_published={news_published_at}")
-    if not details:
-        fallback = _item_date_or_year(item)
-        if fallback:
-            details.append(f"unclassified={fallback}")
     return "; ".join(details)
 
 
-def _item_year(item: Dict[str, Any]) -> Any:
-    value = item.get("year")
-    if value:
-        return value
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    for path in (
-        ("year",),
-        ("publication_year",),
-        ("published_year",),
-        ("paper", "year"),
-        ("paper", "publication_year"),
-        ("paper", "published_year"),
-        ("event", "year"),
-        ("article", "year"),
-    ):
-        year = _clean_year(_path_value(raw, path))
-        if year:
-            return year
-    return None
-
-
 def _item_publication_year(item: Dict[str, Any]) -> Tuple[Any, str]:
-    value = item.get("publication_year")
-    if value:
-        provenance = item.get("time_provenance")
-        source = provenance.get("publication_year", "") if isinstance(provenance, dict) else ""
-        return value, source
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    for path in (
-        ("publication_year",),
-        ("published_year",),
-        ("paper", "publication_year"),
-        ("paper", "published_year"),
-        ("paper", "year"),
-    ):
-        year = _clean_year(_path_value(raw, path))
-        if year:
-            return year, "raw." + ".".join(path)
-    if item.get("source") == "paper_wiki":
-        year = _clean_year(item.get("year"))
-        if year:
-            return year, "legacy normalized year"
-    return None, ""
+    publication = _path_value(item, ("paper", "publication"))
+    if not isinstance(publication, dict):
+        return None, ""
+    return _clean_year(publication.get("year")), str(publication.get("provenance") or "")
 
 
 def _item_study_period(item: Dict[str, Any]) -> Tuple[Any, Any, str]:
-    start = _clean_year(item.get("study_start_year"))
-    end = _clean_year(item.get("study_end_year"))
-    provenance = item.get("time_provenance")
-    source = provenance.get("study_period", "") if isinstance(provenance, dict) else ""
-    if start or end:
-        return start, end, source
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    start_paths = (
-        ("study_start_year",),
-        ("research_start_year",),
-        ("paper", "study_start_year"),
-        ("paper", "research_start_year"),
-        ("section", "study_start_year"),
-    )
-    end_paths = (
-        ("study_end_year",),
-        ("research_end_year",),
-        ("paper", "study_end_year"),
-        ("paper", "research_end_year"),
-        ("section", "study_end_year"),
-    )
-    raw_start = _first_path_year(raw, start_paths)
-    raw_end = _first_path_year(raw, end_paths)
-    if raw_start or raw_end:
-        return raw_start, raw_end, "raw structured fields"
-    if item.get("source") != "paper_wiki":
+    period = _path_value(item, ("paper", "study_period"))
+    if not isinstance(period, dict):
         return None, None, ""
-    text = " ".join(str(part) for part in (item.get("title"), item.get("summary")) if part)
-    period = _extract_year_range(text)
-    if period:
-        return period[0], period[1], "text_inferred"
-    return None, None, ""
+    return (
+        _clean_year(period.get("start_year")),
+        _clean_year(period.get("end_year")),
+        str(period.get("provenance") or ""),
+    )
 
 
 def _item_event_date(item: Dict[str, Any]) -> Tuple[str, str]:
-    value = item.get("event_date")
-    provenance = item.get("time_provenance")
-    source = provenance.get("event_date", "") if isinstance(provenance, dict) else ""
-    if value:
-        return str(value), source
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    for path in (
-        ("event_date",),
-        ("event_start_date",),
-        ("occurred_at",),
-        ("occurrence_date",),
-        ("event", "event_date"),
-        ("event", "date"),
-        ("event", "start_date"),
-        ("event", "occurred_at"),
-    ):
-        candidate = _path_value(raw, path)
-        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
-            return str(candidate).strip(), "raw." + ".".join(path)
-    return "", ""
+    event_date = _path_value(item, ("news", "event_date"))
+    if not isinstance(event_date, dict):
+        return "", ""
+    return str(event_date.get("value") or ""), str(event_date.get("provenance") or "")
 
 
 def _item_news_published_at(item: Dict[str, Any]) -> Tuple[str, str]:
-    value = item.get("news_published_at")
-    provenance = item.get("time_provenance")
-    source = provenance.get("news_published_at", "") if isinstance(provenance, dict) else ""
-    if value:
-        return str(value), source
-    if item.get("source") != "news_wiki":
+    published_at = _path_value(item, ("news", "published_at"))
+    if not isinstance(published_at, dict):
         return "", ""
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    for path in (
-        ("news_published_at",),
-        ("published_at",),
-        ("published_date",),
-        ("publication_date",),
-        ("article", "published_at"),
-        ("article", "publication_date"),
-        ("article", "date"),
-        ("date",),
-    ):
-        candidate = _path_value(raw, path)
-        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
-            label = "raw." + ".".join(path)
-            if path == ("date",):
-                label += " (assumed news publication time)"
-            return str(candidate).strip(), label
-    return "", ""
-
-
-def _item_date(item: Dict[str, Any]) -> str:
-    value = item.get("date")
-    if value:
-        return str(value)
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    for path in (
-        ("date",),
-        ("published_at",),
-        ("published_date",),
-        ("publication_date",),
-        ("created_at",),
-        ("paper", "date"),
-        ("paper", "publication_date"),
-        ("paper", "published_at"),
-        ("event", "date"),
-        ("event", "start_date"),
-        ("article", "date"),
-        ("article", "published_at"),
-        ("source", "date"),
-    ):
-        candidate = _path_value(raw, path)
-        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
-            return str(candidate).strip()
-    return ""
+    return str(published_at.get("value") or ""), str(published_at.get("provenance") or "")
 
 
 def _item_publisher(item: Dict[str, Any]) -> str:
-    value = item.get("publisher")
-    if value:
-        return str(value)
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    for path in (
-        ("publisher",),
-        ("news_source",),
-        ("source_name",),
-        ("journal",),
-        ("venue",),
-        ("provider",),
-        ("outlet",),
-        ("paper", "publisher"),
-        ("paper", "journal"),
-        ("paper", "venue"),
-        ("source", "name"),
-        ("article", "source"),
-        ("article", "publisher"),
-        ("event", "source"),
-    ):
-        candidate = _path_value(raw, path)
-        if isinstance(candidate, dict):
-            candidate = candidate.get("name") or candidate.get("title")
-        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
-            return str(candidate).strip()
-    return ""
+    value = _path_value(item, ("paper", "publisher")) or _path_value(item, ("news", "publisher"))
+    return str(value) if value else ""
 
 
 def _item_raw_id(item: Dict[str, Any]) -> str:
-    value = item.get("raw_id")
-    if value:
-        return str(value)
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    for path in (
-        ("raw_id",),
-        ("id",),
-        ("event_id",),
-        ("paper_id",),
-        ("section_id",),
-        ("uid",),
-        ("uuid",),
-        ("paper", "id"),
-        ("section", "id"),
-        ("event", "id"),
-        ("article", "id"),
-        ("entity", "id"),
-    ):
-        candidate = _path_value(raw, path)
-        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
-            return str(candidate).strip()
-    return ""
+    value = (
+        _path_value(item, ("paper", "paper_id"))
+        or _path_value(item, ("paper", "section_id"))
+        or _path_value(item, ("news", "article_id"))
+    )
+    return str(value) if value else ""
 
 
 def _item_event_id(item: Dict[str, Any]) -> str:
-    value = item.get("event_id")
-    if value:
-        return str(value)
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    for path in (("event_id",), ("event", "id")):
-        candidate = _path_value(raw, path)
-        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
-            return str(candidate).strip()
-    return ""
+    value = _path_value(item, ("news", "event_id"))
+    return str(value) if value else ""
 
 
 def _item_keywords(item: Dict[str, Any]) -> List[str]:
@@ -917,17 +738,7 @@ def _item_keyword_set(item: Dict[str, Any]) -> set[str]:
 
 
 def _keyword_values(item: Dict[str, Any]) -> List[Any]:
-    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
-    return [
-        item.get("keywords"),
-        _path_value(raw, ("keywords",)),
-        _path_value(raw, ("concepts",)),
-        _path_value(raw, ("tags",)),
-        _path_value(raw, ("section", "keywords")),
-        _path_value(raw, ("paper", "keywords")),
-        _path_value(raw, ("event", "keywords")),
-        _path_value(raw, ("entity", "keywords")),
-    ]
+    return [item.get("keywords")]
 
 
 def _normalize_keyword_value(value: Any) -> List[str]:
@@ -1065,27 +876,3 @@ def _keywords(items: Iterable[Dict[str, Any]], *, limit: int) -> List[str]:
 def _extract_years(text: str) -> List[str]:
     years = re.findall(r"\b(?:18|19|20)\d{2}\b", text)
     return sorted(set(years))
-
-
-def _extract_year_range(text: str) -> Any:
-    match = re.search(
-        r"\b((?:18|19|20)\d{2})\s*(?:-|–|—|to|through)\s*((?:18|19|20)?\d{2})\b",
-        text,
-        flags=re.IGNORECASE,
-    )
-    if not match:
-        return None
-    start = int(match.group(1))
-    end_text = match.group(2)
-    end = (start // 100) * 100 + int(end_text) if len(end_text) == 2 else int(end_text)
-    if end < start or end - start > 200:
-        return None
-    return start, end
-
-
-def _first_path_year(value: Dict[str, Any], paths: Iterable[Tuple[str, ...]]) -> Any:
-    for path in paths:
-        year = _clean_year(_path_value(value, path))
-        if year:
-            return year
-    return None

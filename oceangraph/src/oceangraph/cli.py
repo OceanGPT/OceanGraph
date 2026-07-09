@@ -19,7 +19,7 @@ from .skills import expand_skill, find_skill, init_skill_file, load_builtin_skil
 @dataclass
 class SearchRunResult:
     status: str
-    evidence: Dict[str, List[Dict[str, Any]]]
+    evidence: Dict[str, Any]
     run_dir: Path
     exit_code: int
 
@@ -41,6 +41,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except FileNotFoundError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 4
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 5
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -362,7 +365,7 @@ def _execute_single_search(
     )
 
 
-def _print_search_result(status: str, evidence: Dict[str, List[Dict[str, Any]]], run_dir) -> None:
+def _print_search_result(status: str, evidence: Dict[str, Any], run_dir) -> None:
     items = evidence.get("items", [])
     source_counts: Dict[str, int] = {}
     for item in items:
