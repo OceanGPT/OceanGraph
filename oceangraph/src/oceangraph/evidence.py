@@ -67,6 +67,12 @@ def _normalize_item(item: Any, *, rank: int, source: str) -> Dict[str, Any]:
             "url": "",
             "year": None,
             "date": "",
+            "publication_year": None,
+            "study_start_year": None,
+            "study_end_year": None,
+            "event_date": "",
+            "news_published_at": "",
+            "time_provenance": {},
             "publisher": "",
             "keywords": [],
             "raw_id": "",
@@ -100,6 +106,20 @@ def _normalize_item(item: Any, *, rank: int, source: str) -> Dict[str, Any]:
         graph_path = [graph_path]
     date = _date_for_item(item)
     year = _year_for_item(item, date=date)
+    publication_year, publication_source = _publication_year_for_item(item, source)
+    study_start_year, study_end_year, study_source = _study_period_for_item(item, source)
+    event_date, event_date_source = _event_date_for_item(item, source)
+    news_published_at, news_date_source = _news_published_at_for_item(item, source)
+    time_provenance = {
+        key: value
+        for key, value in (
+            ("publication_year", publication_source),
+            ("study_period", study_source),
+            ("event_date", event_date_source),
+            ("news_published_at", news_date_source),
+        )
+        if value
+    }
     publisher = _publisher_for_item(item)
     raw_id = _raw_id_for_item(item)
     paper_id = _first_text(item, "paper_id") or _nested_text(item, ("paper", "id"))
@@ -114,6 +134,12 @@ def _normalize_item(item: Any, *, rank: int, source: str) -> Dict[str, Any]:
         "url": str(url),
         "year": year,
         "date": date,
+        "publication_year": publication_year,
+        "study_start_year": study_start_year,
+        "study_end_year": study_end_year,
+        "event_date": event_date,
+        "news_published_at": news_published_at,
+        "time_provenance": time_provenance,
         "publisher": publisher,
         "keywords": _keywords_for_item(item),
         "raw_id": raw_id,
@@ -233,6 +259,141 @@ def _year_for_item(item: Dict[str, Any], *, date: str) -> Any:
         if year is not None:
             return year
     return _clean_year(date)
+
+
+def _publication_year_for_item(item: Dict[str, Any], source: str) -> tuple[Any, str]:
+    paths = (
+        ("publication_year",),
+        ("published_year",),
+        ("paper", "publication_year"),
+        ("paper", "published_year"),
+        ("paper", "year"),
+    )
+    if source == PAPER_SOURCE:
+        paths = paths + (("year",),)
+    for path in paths:
+        year = _clean_year(_nested_value(item, path))
+        if year is not None:
+            return year, "raw." + ".".join(path)
+    return None, ""
+
+
+def _study_period_for_item(item: Dict[str, Any], source: str) -> tuple[Any, Any, str]:
+    if source != PAPER_SOURCE:
+        return None, None, ""
+    start_paths = (
+        ("study_start_year",),
+        ("research_start_year",),
+        ("paper", "study_start_year"),
+        ("paper", "research_start_year"),
+        ("section", "study_start_year"),
+    )
+    end_paths = (
+        ("study_end_year",),
+        ("research_end_year",),
+        ("paper", "study_end_year"),
+        ("paper", "research_end_year"),
+        ("section", "study_end_year"),
+    )
+    start, start_path = _first_year_at_paths(item, start_paths)
+    end, end_path = _first_year_at_paths(item, end_paths)
+    if start is not None or end is not None:
+        sources = [path for path in (start_path, end_path) if path]
+        return start, end, "raw." + "+raw.".join(sources)
+
+    text = " ".join(
+        value
+        for value in (
+            _title_for_item(item, 0),
+            _first_text(item, "summary", "abstract", "text", "content", "description"),
+            _nested_text(item, ("section", "summary"), ("entity", "description")),
+        )
+        if value
+    )
+    period = _extract_year_range(text)
+    if period:
+        return period[0], period[1], "text_inferred"
+    return None, None, ""
+
+
+def _event_date_for_item(item: Dict[str, Any], source: str) -> tuple[str, str]:
+    if source != NEWS_SOURCE:
+        return "", ""
+    paths = (
+        ("event_date",),
+        ("event_start_date",),
+        ("occurred_at",),
+        ("occurrence_date",),
+        ("event", "event_date"),
+        ("event", "date"),
+        ("event", "start_date"),
+        ("event", "occurred_at"),
+    )
+    value, path = _first_time_at_paths(item, paths)
+    return (value, "raw." + path) if value else ("", "")
+
+
+def _news_published_at_for_item(item: Dict[str, Any], source: str) -> tuple[str, str]:
+    if source != NEWS_SOURCE:
+        return "", ""
+    paths = (
+        ("news_published_at",),
+        ("published_at",),
+        ("published_date",),
+        ("publication_date",),
+        ("article", "published_at"),
+        ("article", "publication_date"),
+        ("article", "date"),
+        ("date",),
+    )
+    value, path = _first_time_at_paths(item, paths)
+    if not value:
+        return "", ""
+    source_label = "raw." + path
+    if path == "date":
+        source_label += " (assumed news publication time)"
+    return value, source_label
+
+
+def _first_year_at_paths(
+    item: Dict[str, Any],
+    paths: Sequence[Sequence[str]],
+) -> tuple[Any, str]:
+    for path in paths:
+        year = _clean_year(_nested_value(item, path))
+        if year is not None:
+            return year, ".".join(path)
+    return None, ""
+
+
+def _first_time_at_paths(
+    item: Dict[str, Any],
+    paths: Sequence[Sequence[str]],
+) -> tuple[str, str]:
+    for path in paths:
+        value = _nested_value(item, path)
+        if isinstance(value, (str, int, float)) and str(value).strip():
+            return str(value).strip(), ".".join(path)
+    return "", ""
+
+
+def _extract_year_range(text: str) -> Any:
+    match = re.search(
+        r"\b((?:18|19|20)\d{2})\s*(?:-|–|—|to|through)\s*((?:18|19|20)?\d{2})\b",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    start = int(match.group(1))
+    end_text = match.group(2)
+    if len(end_text) == 2:
+        end = (start // 100) * 100 + int(end_text)
+    else:
+        end = int(end_text)
+    if end < start or end - start > 200:
+        return None
+    return start, end
 
 
 def _publisher_for_item(item: Dict[str, Any]) -> str:

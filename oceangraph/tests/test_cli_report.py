@@ -102,3 +102,14 @@ def test_concept_report_requires_query_and_rejects_run_id():
     args = parser.parse_args(["report", "concept", "--query", "ocean acidification"])
     assert args.run_id is None
     assert args.query == "ocean acidification"
+
+
+def test_trend_report_requires_query_and_rejects_run_id():
+    parser = cli.build_parser()
+
+    with pytest.raises(SystemExit):
+        parser.parse_args(["report", "trend", "saved-run-id"])
+
+    args = parser.parse_args(["report", "trend", "--query", "coral bleaching since 1980"])
+    assert args.run_id is None
+    assert args.query == "coral bleaching since 1980"

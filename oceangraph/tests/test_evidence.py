@@ -68,6 +68,10 @@ def test_normalize_evidence_extracts_nested_paper_section_fields():
     assert item["summary"] == "Lower carbonate availability weakens calcification."
     assert item["url"] == "https://openalex.org/W1"
     assert item["year"] == 2024
+    assert item["publication_year"] == 2024
+    assert item["study_start_year"] is None
+    assert item["study_end_year"] is None
+    assert item["time_provenance"]["publication_year"] == "raw.paper.year"
     assert item["publisher"] == "Ocean Science"
     assert item["keywords"] == ["carbonate chemistry", "calcification"]
     assert item["raw_id"] == "https://openalex.org/W1"
@@ -95,5 +99,46 @@ def test_normalize_evidence_extracts_news_metadata_fields():
     assert item["event_id"] == "evt-123"
     assert item["date"] == "2026-06-01"
     assert item["year"] == 2026
+    assert item["event_date"] == ""
+    assert item["news_published_at"] == "2026-06-01"
+    assert item["time_provenance"]["news_published_at"] == "raw.published_at"
     assert item["publisher"] == "Example News"
     assert item["keywords"] == ["marine heatwave", "bleaching"]
+
+
+def test_normalize_evidence_separates_study_publication_event_and_news_times():
+    paper = normalize_evidence(
+        {
+            "results": [
+                {
+                    "paper": {
+                        "title": "Reef observations from 1985-2012",
+                        "year": 2016,
+                    },
+                    "section": {
+                        "summary": "The study analyzes observations from 1985 to 2012.",
+                    },
+                }
+            ]
+        },
+        PAPER_SOURCE,
+    )["items"][0]
+    news = normalize_evidence(
+        {
+            "news": [
+                {
+                    "title": "Bleaching update",
+                    "date": "2026-06-10T08:00:00",
+                    "event_date": "2026-06-08",
+                }
+            ]
+        },
+        NEWS_SOURCE,
+    )["items"][0]
+
+    assert paper["publication_year"] == 2016
+    assert paper["study_start_year"] == 1985
+    assert paper["study_end_year"] == 2012
+    assert paper["time_provenance"]["study_period"] == "text_inferred"
+    assert news["event_date"] == "2026-06-08"
+    assert news["news_published_at"] == "2026-06-10T08:00:00"

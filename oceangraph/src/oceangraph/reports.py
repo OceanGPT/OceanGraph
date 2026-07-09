@@ -230,7 +230,11 @@ def _render_trend_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]) 
             "",
             "## Interpretation Cautions",
             "",
-            "- Timeline signals prefer structured evidence dates/years, then fall back to titles and summaries; they are not a statistical trend model.",
+            "- Publication years, study periods, event dates, and news publication times are shown separately because they describe different things.",
+            "- Study periods marked `text_inferred` were extracted from year ranges in titles or summaries and should be verified in the original paper.",
+            "- A news publication time is not treated as the event date. Missing event dates remain missing.",
+            "- Contextual years are text mentions, not automatically observations or event dates.",
+            "- These time signals are not a statistical trend model.",
             "- Use original sources before making claims about rates, frequencies, or long-term direction.",
             "- If the evidence is sparse, rerun with broader wording or a larger `--top-k`.",
         ]
@@ -295,7 +299,7 @@ def _evidence_table_section(items: List[Dict[str, Any]]) -> List[str]:
         "",
         "## Evidence Table",
         "",
-        "| Rank | Source | Type | Year/Date | Publisher | Title | Score |",
+        "| Rank | Source | Type | Time Details | Publisher | Title | Score |",
         "|---:|---|---|---|---|---|---:|",
     ]
     if not items:
@@ -307,7 +311,7 @@ def _evidence_table_section(items: List[Dict[str, Any]]) -> List[str]:
                 rank=item.get("rank", ""),
                 source=_escape_table(item.get("source", "")),
                 type=_escape_table(item.get("type", "")),
-                date=_escape_table(_item_date_or_year(item)),
+                date=_escape_table(_item_time_details(item)),
                 publisher=_escape_table(_item_publisher(item)),
                 title=_escape_table(item.get("title", "")),
                 score=item.get("score", ""),
@@ -391,31 +395,83 @@ def _alignment_lines(paper_items: List[Dict[str, Any]], news_items: List[Dict[st
 
 
 def _timeline_lines(items: List[Dict[str, Any]]) -> List[str]:
-    signals: List[Tuple[str, str, str]] = []
+    study_periods: List[Tuple[str, str, str]] = []
+    publication_years: List[Tuple[str, str, str]] = []
+    event_dates: List[Tuple[str, str, str]] = []
+    news_publication_times: List[Tuple[str, str, str]] = []
+    contextual_years: List[Tuple[str, str, str]] = []
     for item in items:
-        title = item.get("title") or ""
-        structured_year = _item_year(item)
-        structured_date = _item_date(item)
-        if structured_year:
-            signals.append((str(structured_year), title or f"Evidence item {item.get('rank', '')}", "structured year"))
-        elif structured_date:
-            date_years = _extract_years(structured_date)
-            for year in date_years:
-                signals.append((year, title or f"Evidence item {item.get('rank', '')}", "structured date"))
+        title = item.get("title") or f"Evidence item {item.get('rank', '')}"
+        used_years = set()
+        study_start, study_end, study_source = _item_study_period(item)
+        if study_start or study_end:
+            start = str(study_start or study_end)
+            end = str(study_end or study_start)
+            label = start if start == end else f"{start}-{end}"
+            study_periods.append((label, title, study_source or "structured"))
+            used_years.update({start, end})
+        publication_year, publication_source = _item_publication_year(item)
+        if publication_year:
+            year = str(publication_year)
+            publication_years.append((year, title, publication_source or "structured"))
+            used_years.add(year)
+        event_date, event_source = _item_event_date(item)
+        if event_date:
+            event_dates.append((event_date, title, event_source or "structured"))
+            used_years.update(_extract_years(event_date))
+        news_published_at, news_source = _item_news_published_at(item)
+        if news_published_at:
+            news_publication_times.append((news_published_at, title, news_source or "structured"))
+            used_years.update(_extract_years(news_published_at))
         text = " ".join(str(part) for part in (item.get("title"), item.get("summary")) if part)
-        years = _extract_years(text)
-        for year in years:
-            signals.append((year, title or _compact(text, 90), "text"))
+        for year in _extract_years(text):
+            if year not in used_years:
+                contextual_years.append((year, title, "text mention"))
+
+    lines: List[str] = []
+    lines.extend(_timeline_group("Study Periods", study_periods, "No paper study periods were identified."))
+    lines.extend(
+        _timeline_group(
+            "Paper Publication Timeline",
+            publication_years,
+            "No paper publication years were identified.",
+        )
+    )
+    lines.extend(_timeline_group("Event Dates", event_dates, "No explicit event dates were identified."))
+    lines.extend(
+        _timeline_group(
+            "News Publication Timeline",
+            news_publication_times,
+            "No news publication times were identified.",
+        )
+    )
+    lines.extend(
+        _timeline_group(
+            "Other Contextual Years",
+            contextual_years,
+            "No additional year mentions were extracted from titles or summaries.",
+        )
+    )
+    return lines
+
+
+def _timeline_group(
+    heading: str,
+    signals: List[Tuple[str, str, str]],
+    empty: str,
+) -> List[str]:
+    lines = [f"### {heading}", ""]
     if not signals:
-        return ["No structured dates or year-like timeline signals were extracted from the saved evidence."]
-    lines = []
+        lines.extend([empty, ""])
+        return lines
     seen = set()
-    for year, title, basis in sorted(signals, key=lambda pair: pair[0])[:12]:
-        key = (year, title)
+    for value, title, basis in sorted(signals, key=lambda pair: pair[0])[:12]:
+        key = (value, title)
         if key in seen:
             continue
         seen.add(key)
-        lines.append(f"- **{year}**: {title} ({basis})")
+        lines.append(f"- **{value}**: {title} ({basis})")
+    lines.append("")
     return lines
 
 
@@ -520,11 +576,26 @@ def _compact(value: Any, limit: int) -> str:
 
 def _item_metadata_bits(item: Dict[str, Any]) -> List[str]:
     bits = []
+    publication_year, _ = _item_publication_year(item)
+    study_start, study_end, study_source = _item_study_period(item)
+    event_date, _ = _item_event_date(item)
+    news_published_at, _ = _item_news_published_at(item)
     date_or_year = _item_date_or_year(item)
     publisher = _item_publisher(item)
     raw_id = _item_raw_id(item)
     keywords = _item_keywords(item)
-    if date_or_year:
+    if publication_year:
+        bits.append(f"publication_year={publication_year}")
+    if study_start or study_end:
+        start = study_start or study_end
+        end = study_end or study_start
+        period = str(start) if start == end else f"{start}-{end}"
+        bits.append(f"study_period={period} ({study_source or 'structured'})")
+    if event_date:
+        bits.append(f"event_date={event_date}")
+    if news_published_at:
+        bits.append(f"news_published_at={news_published_at}")
+    if date_or_year and not any((publication_year, study_start, study_end, event_date, news_published_at)):
         bits.append(f"date/year={date_or_year}")
     if publisher:
         bits.append(f"publisher={publisher}")
@@ -537,6 +608,29 @@ def _item_metadata_bits(item: Dict[str, Any]) -> List[str]:
 
 def _item_date_or_year(item: Dict[str, Any]) -> str:
     return _item_date(item) or (str(_item_year(item)) if _item_year(item) else "")
+
+
+def _item_time_details(item: Dict[str, Any]) -> str:
+    details: List[str] = []
+    publication_year, _ = _item_publication_year(item)
+    study_start, study_end, _ = _item_study_period(item)
+    event_date, _ = _item_event_date(item)
+    news_published_at, _ = _item_news_published_at(item)
+    if publication_year:
+        details.append(f"publication={publication_year}")
+    if study_start or study_end:
+        start = study_start or study_end
+        end = study_end or study_start
+        details.append(f"study={start}" if start == end else f"study={start}-{end}")
+    if event_date:
+        details.append(f"event={event_date}")
+    if news_published_at:
+        details.append(f"news_published={news_published_at}")
+    if not details:
+        fallback = _item_date_or_year(item)
+        if fallback:
+            details.append(f"unclassified={fallback}")
+    return "; ".join(details)
 
 
 def _item_year(item: Dict[str, Any]) -> Any:
@@ -558,6 +652,116 @@ def _item_year(item: Dict[str, Any]) -> Any:
         if year:
             return year
     return None
+
+
+def _item_publication_year(item: Dict[str, Any]) -> Tuple[Any, str]:
+    value = item.get("publication_year")
+    if value:
+        provenance = item.get("time_provenance")
+        source = provenance.get("publication_year", "") if isinstance(provenance, dict) else ""
+        return value, source
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    for path in (
+        ("publication_year",),
+        ("published_year",),
+        ("paper", "publication_year"),
+        ("paper", "published_year"),
+        ("paper", "year"),
+    ):
+        year = _clean_year(_path_value(raw, path))
+        if year:
+            return year, "raw." + ".".join(path)
+    if item.get("source") == "paper_wiki":
+        year = _clean_year(item.get("year"))
+        if year:
+            return year, "legacy normalized year"
+    return None, ""
+
+
+def _item_study_period(item: Dict[str, Any]) -> Tuple[Any, Any, str]:
+    start = _clean_year(item.get("study_start_year"))
+    end = _clean_year(item.get("study_end_year"))
+    provenance = item.get("time_provenance")
+    source = provenance.get("study_period", "") if isinstance(provenance, dict) else ""
+    if start or end:
+        return start, end, source
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    start_paths = (
+        ("study_start_year",),
+        ("research_start_year",),
+        ("paper", "study_start_year"),
+        ("paper", "research_start_year"),
+        ("section", "study_start_year"),
+    )
+    end_paths = (
+        ("study_end_year",),
+        ("research_end_year",),
+        ("paper", "study_end_year"),
+        ("paper", "research_end_year"),
+        ("section", "study_end_year"),
+    )
+    raw_start = _first_path_year(raw, start_paths)
+    raw_end = _first_path_year(raw, end_paths)
+    if raw_start or raw_end:
+        return raw_start, raw_end, "raw structured fields"
+    if item.get("source") != "paper_wiki":
+        return None, None, ""
+    text = " ".join(str(part) for part in (item.get("title"), item.get("summary")) if part)
+    period = _extract_year_range(text)
+    if period:
+        return period[0], period[1], "text_inferred"
+    return None, None, ""
+
+
+def _item_event_date(item: Dict[str, Any]) -> Tuple[str, str]:
+    value = item.get("event_date")
+    provenance = item.get("time_provenance")
+    source = provenance.get("event_date", "") if isinstance(provenance, dict) else ""
+    if value:
+        return str(value), source
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    for path in (
+        ("event_date",),
+        ("event_start_date",),
+        ("occurred_at",),
+        ("occurrence_date",),
+        ("event", "event_date"),
+        ("event", "date"),
+        ("event", "start_date"),
+        ("event", "occurred_at"),
+    ):
+        candidate = _path_value(raw, path)
+        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
+            return str(candidate).strip(), "raw." + ".".join(path)
+    return "", ""
+
+
+def _item_news_published_at(item: Dict[str, Any]) -> Tuple[str, str]:
+    value = item.get("news_published_at")
+    provenance = item.get("time_provenance")
+    source = provenance.get("news_published_at", "") if isinstance(provenance, dict) else ""
+    if value:
+        return str(value), source
+    if item.get("source") != "news_wiki":
+        return "", ""
+    raw = item.get("raw") if isinstance(item.get("raw"), dict) else {}
+    for path in (
+        ("news_published_at",),
+        ("published_at",),
+        ("published_date",),
+        ("publication_date",),
+        ("article", "published_at"),
+        ("article", "publication_date"),
+        ("article", "date"),
+        ("date",),
+    ):
+        candidate = _path_value(raw, path)
+        if isinstance(candidate, (str, int, float)) and str(candidate).strip():
+            label = "raw." + ".".join(path)
+            if path == ("date",):
+                label += " (assumed news publication time)"
+            return str(candidate).strip(), label
+    return "", ""
 
 
 def _item_date(item: Dict[str, Any]) -> str:
@@ -821,3 +1025,27 @@ def _keywords(items: Iterable[Dict[str, Any]], *, limit: int) -> List[str]:
 def _extract_years(text: str) -> List[str]:
     years = re.findall(r"\b(?:18|19|20)\d{2}\b", text)
     return sorted(set(years))
+
+
+def _extract_year_range(text: str) -> Any:
+    match = re.search(
+        r"\b((?:18|19|20)\d{2})\s*(?:-|–|—|to|through)\s*((?:18|19|20)?\d{2})\b",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    start = int(match.group(1))
+    end_text = match.group(2)
+    end = (start // 100) * 100 + int(end_text) if len(end_text) == 2 else int(end_text)
+    if end < start or end - start > 200:
+        return None
+    return start, end
+
+
+def _first_path_year(value: Dict[str, Any], paths: Iterable[Tuple[str, ...]]) -> Any:
+    for path in paths:
+        year = _clean_year(_path_value(value, path))
+        if year:
+            return year
+    return None

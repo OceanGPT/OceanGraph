@@ -259,7 +259,7 @@ def test_trend_report_extracts_year_like_timeline_signals():
     report = render_workflow_report(report_type="trend", metadata=metadata, evidence=evidence)
 
     assert "Timeline Signals" in report
-    assert "**1985**" in report
+    assert "**1985-2012**" in report
     assert "**2024**" in report
     assert "Interpretation Cautions" in report
 
@@ -282,7 +282,13 @@ def test_trend_report_prefers_structured_year_and_date_fields():
                 "summary": "The title and summary intentionally omit years.",
                 "score": 0.9,
                 "url": "",
-                "year": 1998,
+                "publication_year": 1998,
+                "study_start_year": 1985,
+                "study_end_year": 1997,
+                "time_provenance": {
+                    "publication_year": "raw.paper.year",
+                    "study_period": "raw.study fields",
+                },
                 "graph_path": [],
                 "raw": {},
             },
@@ -294,7 +300,12 @@ def test_trend_report_prefers_structured_year_and_date_fields():
                 "summary": "The title and summary intentionally omit dates.",
                 "score": 0.7,
                 "url": "",
-                "date": "2026-05-20",
+                "event_date": "2026-05-18",
+                "news_published_at": "2026-05-20",
+                "time_provenance": {
+                    "event_date": "raw.event_date",
+                    "news_published_at": "raw.published_at",
+                },
                 "graph_path": [],
                 "raw": {},
             },
@@ -303,5 +314,11 @@ def test_trend_report_prefers_structured_year_and_date_fields():
 
     report = render_workflow_report(report_type="trend", metadata=metadata, evidence=evidence)
 
-    assert "**1998**: Long-run reef evidence (structured year)" in report
-    assert "**2026**: Recent reef signal (structured date)" in report
+    assert "### Study Periods" in report
+    assert "**1985-1997**: Long-run reef evidence (raw.study fields)" in report
+    assert "### Paper Publication Timeline" in report
+    assert "**1998**: Long-run reef evidence (raw.paper.year)" in report
+    assert "### Event Dates" in report
+    assert "**2026-05-18**: Recent reef signal (raw.event_date)" in report
+    assert "### News Publication Timeline" in report
+    assert "**2026-05-20**: Recent reef signal (raw.published_at)" in report

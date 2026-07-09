@@ -113,12 +113,16 @@ def build_parser() -> argparse.ArgumentParser:
             report_type,
             help=f"Generate a {report_type} report from a saved run or a new query.",
         )
-        if report_type == "concept":
+        if report_type in {"concept", "trend"}:
             report_command.set_defaults(run_id=None)
             report_command.add_argument(
                 "--query",
                 required=True,
-                help="Concept to search and explain. A saved run id is not accepted.",
+                help=(
+                    "Concept to search and explain. A saved run id is not accepted."
+                    if report_type == "concept"
+                    else "Trend question to investigate. A saved run id is not accepted."
+                ),
             )
         else:
             report_command.add_argument("run_id", nargs="?", help="Saved run id. If omitted, use --query.")

@@ -214,12 +214,13 @@ oceangraph report trend --query "coral bleaching trends under warming oceans" --
 oceangraph report literature <run_id>
 oceangraph report event <run_id>
 oceangraph report paper-news <run_id>
-oceangraph report trend <run_id>
 ```
 
 如果同时提供 `run_id` 和 `--query`，非交互环境会默认使用已有 `run_id`；交互式终端会询问是否使用 `run_id`。
 
 `report concept` 有意只支持 `--query`。已有 search 的 query 不一定是一个明确概念，因此必须由用户显式写出概念，CLI 再为它创建一次 concept-focused combined search run。
+
+`report trend` 也只支持 `--query`，要求用户明确写出时间问题。时间线会区分论文发表年份、结构化或推断的研究区间、明确事件日期、新闻发布时间以及其他上下文年份；不会把新闻发布时间当成事件日期，也不会把 evidence timeline 宣称为统计趋势。
 
 生成文件会保存在对应 run 目录下，例如 `report-literature.md`，同时登记到 `metadata.json` 的 `derived_artifacts`。当前默认生成的是 deterministic evidence report，不依赖也不会调用 LLM；未来可以再加显式的可选 LLM synthesis 层。
 
