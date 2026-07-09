@@ -259,6 +259,10 @@ def test_trend_report_extracts_year_like_timeline_signals():
     report = render_workflow_report(report_type="trend", metadata=metadata, evidence=evidence)
 
     assert "Timeline Signals" in report
+    assert "How to Read Time Sources" in report
+    assert "`text_inferred`" in report
+    assert "`raw.paper.year`" in report
+    assert "not event time" in report
     assert "**1985-2012**" in report
     assert "**2024**" in report
     assert "Interpretation Cautions" in report
@@ -322,3 +326,8 @@ def test_trend_report_prefers_structured_year_and_date_fields():
     assert "**2026-05-18**: Recent reef signal (raw.event_date)" in report
     assert "### News Publication Timeline" in report
     assert "**2026-05-20**: Recent reef signal (raw.published_at)" in report
+    assert "   - source: `paper_wiki`" in report
+    assert "   - type: `paper_section`" in report
+    assert "   - score: `0.9`" in report
+    assert "   - publication_year: `1998` (raw.paper.year)" in report
+    assert "   - study_period: `1985-1997` (raw.study fields)" in report

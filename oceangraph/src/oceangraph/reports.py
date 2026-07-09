@@ -220,6 +220,7 @@ def _render_trend_report(metadata: Dict[str, Any], items: List[Dict[str, Any]]) 
             "",
         ]
     )
+    lines.extend(_time_source_legend())
     lines.extend(_timeline_lines(items))
     lines.extend(["", "## Long-Run Evidence", ""])
     lines.extend(_evidence_cards(paper_items, empty="No paper/wiki evidence items are available."))
@@ -264,16 +265,48 @@ def _render_item(item: Dict[str, Any]) -> List[str]:
     url = item.get("url") or ""
     lines = [
         f"{item.get('rank', '-')}. **{title}**",
-        f"   - source: `{source}`; type: `{item_type}`; score: `{score}`",
+        f"   - source: `{source}`",
+        f"   - type: `{item_type}`",
+        f"   - score: `{score}`",
     ]
-    metadata_bits = _item_metadata_bits(item)
-    if metadata_bits:
-        lines.append(f"   - metadata: {'; '.join(metadata_bits)}")
+    lines.extend(_item_metadata_lines(item))
     if summary:
         lines.append(f"   - summary: {summary}")
     if url:
         lines.append(f"   - url: {url}")
     lines.append("")
+    return lines
+
+
+def _item_metadata_lines(item: Dict[str, Any]) -> List[str]:
+    lines: List[str] = []
+    publication_year, publication_source = _item_publication_year(item)
+    study_start, study_end, study_source = _item_study_period(item)
+    event_date, event_source = _item_event_date(item)
+    news_published_at, news_source = _item_news_published_at(item)
+    publisher = _item_publisher(item)
+    raw_id = _item_raw_id(item)
+    keywords = _item_keywords(item)
+    if publication_year:
+        lines.append(f"   - publication_year: `{publication_year}` ({publication_source or 'structured'})")
+    if study_start or study_end:
+        start = study_start or study_end
+        end = study_end or study_start
+        period = str(start) if start == end else f"{start}-{end}"
+        lines.append(f"   - study_period: `{period}` ({study_source or 'structured'})")
+    if event_date:
+        lines.append(f"   - event_date: `{event_date}` ({event_source or 'structured'})")
+    if news_published_at:
+        lines.append(
+            f"   - news_published_at: `{news_published_at}` "
+            f"({news_source or 'structured'})"
+        )
+    if publisher:
+        lines.append(f"   - publisher: `{publisher}`")
+    if raw_id:
+        lines.append(f"   - raw_id: `{raw_id}`")
+    if keywords:
+        lines.append("   - keywords: " + ", ".join(f"`{keyword}`" for keyword in keywords[:8]))
     return lines
 
 
@@ -453,6 +486,18 @@ def _timeline_lines(items: List[Dict[str, Any]]) -> List[str]:
         )
     )
     return lines
+
+
+def _time_source_legend() -> List[str]:
+    return [
+        "### How to Read Time Sources",
+        "",
+        "- `text_inferred`: a year range extracted from a paper title or summary; verify it in the original paper.",
+        "- `raw.paper.year`: the paper publication year supplied by the API.",
+        "- `raw.date (assumed news publication time)`: a top-level news date treated conservatively as publication time, not event time.",
+        "- Other `raw.*` labels identify the exact API field used without inference.",
+        "",
+    ]
 
 
 def _timeline_group(
