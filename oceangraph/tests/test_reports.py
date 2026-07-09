@@ -326,8 +326,10 @@ def test_trend_report_prefers_structured_year_and_date_fields():
     assert "**2026-05-18**: Recent reef signal (raw.event_date)" in report
     assert "### News Publication Timeline" in report
     assert "**2026-05-20**: Recent reef signal (raw.published_at)" in report
-    assert "   - source: `paper_wiki`" in report
-    assert "   - type: `paper_section`" in report
-    assert "   - score: `0.9`" in report
-    assert "   - publication_year: `1998` (raw.paper.year)" in report
-    assert "   - study_period: `1985-1997` (raw.study fields)" in report
+    assert "   - metadata:" in report
+    assert "     - source: `paper_wiki`" in report
+    assert "     - type: `paper_section`" in report
+    assert "     - score: `0.9`" in report
+    assert "     - publication_year: `1998` (raw.paper.year)" in report
+    assert "     - study_period: `1985-1997` (raw.study fields)" in report
+    assert "raw_id:" not in report

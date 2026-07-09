@@ -265,9 +265,10 @@ def _render_item(item: Dict[str, Any]) -> List[str]:
     url = item.get("url") or ""
     lines = [
         f"{item.get('rank', '-')}. **{title}**",
-        f"   - source: `{source}`",
-        f"   - type: `{item_type}`",
-        f"   - score: `{score}`",
+        "   - metadata:",
+        f"     - source: `{source}`",
+        f"     - type: `{item_type}`",
+        f"     - score: `{score}`",
     ]
     lines.extend(_item_metadata_lines(item))
     if summary:
@@ -285,28 +286,25 @@ def _item_metadata_lines(item: Dict[str, Any]) -> List[str]:
     event_date, event_source = _item_event_date(item)
     news_published_at, news_source = _item_news_published_at(item)
     publisher = _item_publisher(item)
-    raw_id = _item_raw_id(item)
     keywords = _item_keywords(item)
     if publication_year:
-        lines.append(f"   - publication_year: `{publication_year}` ({publication_source or 'structured'})")
+        lines.append(f"     - publication_year: `{publication_year}` ({publication_source or 'structured'})")
     if study_start or study_end:
         start = study_start or study_end
         end = study_end or study_start
         period = str(start) if start == end else f"{start}-{end}"
-        lines.append(f"   - study_period: `{period}` ({study_source or 'structured'})")
+        lines.append(f"     - study_period: `{period}` ({study_source or 'structured'})")
     if event_date:
-        lines.append(f"   - event_date: `{event_date}` ({event_source or 'structured'})")
+        lines.append(f"     - event_date: `{event_date}` ({event_source or 'structured'})")
     if news_published_at:
         lines.append(
-            f"   - news_published_at: `{news_published_at}` "
+            f"     - news_published_at: `{news_published_at}` "
             f"({news_source or 'structured'})"
         )
     if publisher:
-        lines.append(f"   - publisher: `{publisher}`")
-    if raw_id:
-        lines.append(f"   - raw_id: `{raw_id}`")
+        lines.append(f"     - publisher: `{publisher}`")
     if keywords:
-        lines.append("   - keywords: " + ", ".join(f"`{keyword}`" for keyword in keywords[:8]))
+        lines.append("     - keywords: " + ", ".join(f"`{keyword}`" for keyword in keywords[:8]))
     return lines
 
 
@@ -627,7 +625,6 @@ def _item_metadata_bits(item: Dict[str, Any]) -> List[str]:
     news_published_at, _ = _item_news_published_at(item)
     date_or_year = _item_date_or_year(item)
     publisher = _item_publisher(item)
-    raw_id = _item_raw_id(item)
     keywords = _item_keywords(item)
     if publication_year:
         bits.append(f"publication_year={publication_year}")
@@ -644,8 +641,6 @@ def _item_metadata_bits(item: Dict[str, Any]) -> List[str]:
         bits.append(f"date/year={date_or_year}")
     if publisher:
         bits.append(f"publisher={publisher}")
-    if raw_id:
-        bits.append(f"raw_id={raw_id}")
     if keywords:
         bits.append("keywords=" + ", ".join(keywords[:5]))
     return bits
