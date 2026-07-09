@@ -52,6 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--api-key", help="Override OCEANGRAPH_API_KEY.")
     parser.add_argument("--runs-dir", help="Override OCEANGRAPH_RUNS_DIR.")
     parser.add_argument("--timeout", type=int, help="Override OCEANGRAPH_TIMEOUT in seconds.")
+    parser.add_argument("--invoked-by-skill", help=argparse.SUPPRESS)
 
     subparsers = parser.add_subparsers(dest="command_name")
 
@@ -283,6 +284,7 @@ def _execute_combined_search(args: argparse.Namespace, *, command: str = "search
         status=status,
         http_status=http_status,
         error=error,
+        invocation=_invocation_from_args(args, command),
     )
     return SearchRunResult(
         status=status,
@@ -338,6 +340,7 @@ def _execute_single_search(
         status=status,
         http_status=http_status,
         error=error,
+        invocation=_invocation_from_args(args, command),
     )
     return SearchRunResult(
         status=status,
@@ -349,10 +352,17 @@ def _execute_single_search(
 
 def _print_search_result(status: str, evidence: Dict[str, List[Dict[str, Any]]], run_dir) -> None:
     items = evidence.get("items", [])
+    source_counts: Dict[str, int] = {}
+    for item in items:
+        source = str(item.get("source") or "unknown")
+        source_counts[source] = source_counts.get(source, 0) + 1
     print(f"Status: {status}")
     print(f"Evidence items: {len(items)}")
+    if source_counts:
+        print("By source: " + ", ".join(f"{source}={count}" for source, count in sorted(source_counts.items())))
     for item in items[:5]:
         print(f"- [{item.get('rank')}] {item.get('title')} ({item.get('source')})")
+    print(f"Run ID: {Path(run_dir).name}")
     print(f"Run directory: {run_dir}")
 
 
@@ -365,7 +375,8 @@ def cmd_run_list(args: argparse.Namespace) -> int:
     for run in runs:
         print(
             f"{run.get('run_id')}  {run.get('created_at')}  "
-            f"{run.get('status')}  {run.get('command')}  {run.get('query')}"
+            f"{run.get('status')}  evidence={run.get('evidence_count', '?')}  "
+            f"{run.get('command')}  {run.get('query')}"
         )
     return 0
 
@@ -384,8 +395,27 @@ def cmd_run_show(args: argparse.Namespace) -> int:
     print(f"created_at: {metadata.get('created_at')}")
     print(f"endpoint: {request.get('endpoint')}")
     print(f"evidence_count: {len(evidence.get('items', []))}")
+    source_counts: Dict[str, int] = {}
+    for item in evidence.get("items", []):
+        source = str(item.get("source") or "unknown")
+        source_counts[source] = source_counts.get(source, 0) + 1
+    if source_counts:
+        print("evidence_by_source: " + ", ".join(
+            f"{source}={count}" for source, count in sorted(source_counts.items())
+        ))
     for item in evidence.get("items", [])[:5]:
         print(f"- [{item.get('rank')}] {item.get('title')} ({item.get('source')})")
+    reports = [
+        artifact.get("file")
+        for artifact in metadata.get("derived_artifacts", [])
+        if artifact.get("kind") == "report" and artifact.get("file")
+    ]
+    reports.extend(
+        path.name
+        for path in sorted(run_dir.glob("report-*.md"))
+        if path.name not in reports
+    )
+    print(f"reports: {', '.join(reports) if reports else '(none)'}")
     print(f"run_dir: {run_dir}")
     return 0
 
@@ -395,6 +425,7 @@ def cmd_run_report(args: argparse.Namespace) -> int:
     run_dir = find_run_dir(config.runs_dir, args.run_id)
     report_path = rebuild_report(run_dir)
     print(f"Regenerated: {report_path}")
+    print("API request: no")
     return 0
 
 
@@ -408,6 +439,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     if args.run_id:
         run_dir = find_run_dir(config.runs_dir, args.run_id)
         report_path = build_workflow_report(run_dir, args.report_type)
+        print("Input mode: saved run (no API request)")
+        print("Synthesis: deterministic (no LLM)")
         print(f"Generated: {report_path}")
         return 0
 
@@ -419,6 +452,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     _print_search_result(result.status, result.evidence, result.run_dir)
     run_dir = result.run_dir
     report_path = build_workflow_report(run_dir, args.report_type)
+    print("Input mode: query (search run created)")
+    print("Synthesis: deterministic (no LLM)")
     print(f"Generated: {report_path}")
     return result.exit_code
 
@@ -480,6 +515,7 @@ def cmd_skill_run(args: argparse.Namespace) -> int:
     if args.dry_run:
         print("oceangraph " + " ".join(_quote_arg(part) for part in expanded))
         return 0
+    args.invoked_by_skill = str(skill.get("name") or args.name)
     base_args = _global_args_from_namespace(args)
     return main(base_args + expanded)
 
@@ -522,11 +558,28 @@ def _global_args_from_namespace(args: argparse.Namespace) -> List[str]:
         ("api_key", "--api-key"),
         ("runs_dir", "--runs-dir"),
         ("timeout", "--timeout"),
+        ("invoked_by_skill", "--invoked-by-skill"),
     ):
         value = getattr(args, attr, None)
         if value is not None:
             values.extend([flag, str(value)])
     return values
+
+
+def _invocation_from_args(args: argparse.Namespace, command: str) -> Dict[str, str]:
+    skill_name = getattr(args, "invoked_by_skill", None)
+    if skill_name:
+        return {
+            "kind": "skill",
+            "name": str(skill_name),
+            "expanded_command": command,
+        }
+    if command.startswith("report "):
+        return {
+            "kind": "report",
+            "name": command.removeprefix("report "),
+        }
+    return {"kind": "command", "name": command}
 
 
 def _quote_arg(value: str) -> str:
@@ -536,13 +589,27 @@ def _quote_arg(value: str) -> str:
 
 
 def _print_compact_json(data: Any) -> None:
+    data = _redact_sensitive_values(data)
     if isinstance(data, dict):
         for key, value in data.items():
-            if "token" in str(key).lower() or "key" in str(key).lower():
-                continue
             print(f"{key}: {value}")
     else:
         print(data)
+
+
+def _redact_sensitive_values(data: Any) -> Any:
+    if isinstance(data, dict):
+        sanitized: Dict[str, Any] = {}
+        for key, value in data.items():
+            lowered = str(key).lower()
+            if any(term in lowered for term in ("token", "key", "secret", "authorization")):
+                sanitized[key] = "[redacted]"
+            else:
+                sanitized[key] = _redact_sensitive_values(value)
+        return sanitized
+    if isinstance(data, list):
+        return [_redact_sensitive_values(item) for item in data]
+    return data
 
 
 if __name__ == "__main__":

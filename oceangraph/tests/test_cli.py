@@ -1,6 +1,6 @@
 from argparse import Namespace
 
-from oceangraph.cli import _search_request_body
+from oceangraph.cli import _invocation_from_args, _redact_sensitive_values, _search_request_body
 
 
 def test_search_request_body_keeps_optional_intent_fields():
@@ -21,3 +21,28 @@ def test_search_request_body_keeps_optional_intent_fields():
     assert body["start_date"] == "2026-01-01"
     assert body["end_date"] == "2026-12-31"
     assert body["types"] == ["news_event", "wiki_entity"]
+
+
+def test_skill_invocation_keeps_preset_provenance():
+    args = Namespace(invoked_by_skill="concept-brief")
+
+    invocation = _invocation_from_args(args, "search-evidence")
+
+    assert invocation == {
+        "kind": "skill",
+        "name": "concept-brief",
+        "expanded_command": "search-evidence",
+    }
+
+
+def test_redact_sensitive_values_handles_nested_auth_data():
+    data = {
+        "account": {"api_key": "og_live_secret", "usage": 2},
+        "access_token": "secret",
+    }
+
+    sanitized = _redact_sensitive_values(data)
+
+    assert sanitized["account"]["api_key"] == "[redacted]"
+    assert sanitized["account"]["usage"] == 2
+    assert sanitized["access_token"] == "[redacted]"

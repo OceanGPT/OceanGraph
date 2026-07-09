@@ -16,6 +16,7 @@ ARTIFACT_FILES = [
     "summary.md",
     "metadata.json",
 ]
+ARTIFACT_CONTRACT_VERSION = "1.0"
 
 
 def new_run_id() -> str:
@@ -42,6 +43,7 @@ def save_run_artifacts(
     status: str,
     http_status: Any = None,
     error: str = "",
+    invocation: Optional[Dict[str, Any]] = None,
 ) -> Path:
     run_id = new_run_id()
     run_dir = Path(runs_dir) / run_id
@@ -51,19 +53,27 @@ def save_run_artifacts(
         "endpoint": endpoint,
         "body": request_body,
     }
+    created_at = utc_now_iso()
+    source_counts = _evidence_counts_by_source(evidence)
     metadata = {
+        "artifact_contract_version": ARTIFACT_CONTRACT_VERSION,
         "run_id": run_id,
         "command": command,
         "query": query,
         "source": source,
         "endpoint": endpoint,
         "base_url": base_url,
-        "created_at": utc_now_iso(),
+        "created_at": created_at,
+        "updated_at": created_at,
         "duration_seconds": round(duration_seconds, 3),
         "status": status,
         "http_status": http_status,
         "error": error,
-        "artifact_files": ARTIFACT_FILES,
+        "evidence_count": sum(source_counts.values()),
+        "evidence_counts_by_source": source_counts,
+        "invocation": invocation or {"kind": "command", "name": command},
+        "artifact_files": list(ARTIFACT_FILES),
+        "derived_artifacts": [],
     }
     summary = render_summary(metadata=metadata, request=request, evidence=evidence)
     _write_json(run_dir / "request.json", request)
@@ -86,6 +96,10 @@ def list_runs(runs_dir: Path) -> List[Dict[str, Any]]:
         if not metadata_path.exists():
             continue
         metadata = read_json(metadata_path)
+        evidence_path = child / "evidence.json"
+        if "evidence_count" not in metadata and evidence_path.exists():
+            evidence = read_json(evidence_path)
+            _refresh_evidence_counts(metadata, evidence)
         metadata["_path"] = str(child)
         runs.append(metadata)
     return sorted(runs, key=lambda item: item.get("created_at", ""), reverse=True)
@@ -102,9 +116,23 @@ def rebuild_report(run_dir: Path) -> Path:
     request = read_json(run_dir / "request.json")
     evidence = read_json(run_dir / "evidence.json")
     metadata = read_json(run_dir / "metadata.json")
+    generated_at = utc_now_iso()
+    metadata["artifact_contract_version"] = metadata.get(
+        "artifact_contract_version",
+        ARTIFACT_CONTRACT_VERSION,
+    )
+    metadata["updated_at"] = generated_at
+    metadata["summary_generated_at"] = generated_at
+    metadata.setdefault(
+        "invocation",
+        {"kind": "command", "name": str(metadata.get("command") or "unknown")},
+    )
+    _refresh_evidence_counts(metadata, evidence)
+    _refresh_artifact_files(run_dir, metadata)
     summary = render_summary(metadata=metadata, request=request, evidence=evidence)
     report_path = run_dir / "summary.md"
     report_path.write_text(summary, encoding="utf-8")
+    _write_json(run_dir / "metadata.json", metadata)
     return report_path
 
 
@@ -121,6 +149,8 @@ def build_workflow_report(run_dir: Path, report_type: str) -> Path:
     )
     report_path = run_dir / f"report-{report_type}.md"
     report_path.write_text(report, encoding="utf-8")
+    _record_derived_report(run_dir, metadata, evidence, report_type, report_path.name)
+    rebuild_report(run_dir)
     return report_path
 
 
@@ -133,3 +163,62 @@ def _write_json(path: Path, data: Any) -> None:
         json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True),
         encoding="utf-8",
     )
+
+
+def _evidence_counts_by_source(evidence: Dict[str, List[Dict[str, Any]]]) -> Dict[str, int]:
+    counts: Dict[str, int] = {}
+    for item in evidence.get("items", []):
+        source = str(item.get("source") or "unknown")
+        counts[source] = counts.get(source, 0) + 1
+    return counts
+
+
+def _refresh_evidence_counts(metadata: Dict[str, Any], evidence: Dict[str, List[Dict[str, Any]]]) -> None:
+    counts = _evidence_counts_by_source(evidence)
+    metadata["evidence_count"] = sum(counts.values())
+    metadata["evidence_counts_by_source"] = counts
+
+
+def _refresh_artifact_files(run_dir: Path, metadata: Dict[str, Any]) -> None:
+    existing = {path.name for path in run_dir.iterdir() if path.is_file()}
+    ordered = [name for name in ARTIFACT_FILES if name in existing or name == "metadata.json"]
+    ordered.extend(sorted(existing.difference(ordered)))
+    metadata["artifact_files"] = ordered
+
+
+def _record_derived_report(
+    run_dir: Path,
+    metadata: Dict[str, Any],
+    evidence: Dict[str, List[Dict[str, Any]]],
+    report_type: str,
+    filename: str,
+) -> None:
+    generated_at = utc_now_iso()
+    derived = [
+        item
+        for item in metadata.get("derived_artifacts", [])
+        if not (item.get("kind") == "report" and item.get("report_type") == report_type)
+    ]
+    derived.append(
+        {
+            "kind": "report",
+            "report_type": report_type,
+            "file": filename,
+            "generated_at": generated_at,
+            "mode": "deterministic",
+            "inputs": ["metadata.json", "response.json", "evidence.json"],
+        }
+    )
+    metadata["artifact_contract_version"] = metadata.get(
+        "artifact_contract_version",
+        ARTIFACT_CONTRACT_VERSION,
+    )
+    metadata["updated_at"] = generated_at
+    metadata["derived_artifacts"] = derived
+    metadata.setdefault(
+        "invocation",
+        {"kind": "command", "name": str(metadata.get("command") or "unknown")},
+    )
+    _refresh_evidence_counts(metadata, evidence)
+    _refresh_artifact_files(run_dir, metadata)
+    _write_json(run_dir / "metadata.json", metadata)

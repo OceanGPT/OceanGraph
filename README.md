@@ -181,9 +181,11 @@ Artifact roles:
 
 - `request.json`: endpoint, method, and JSON body. It never stores the API token.
 - `response.json`: raw API response.
-- `evidence.json`: normalized evidence list with `source`, `type`, `title`, `summary`, `score`, `url`, `graph_path`, and `raw`.
+- `evidence.json`: normalized evidence list with stable fields, source metadata, and the original item under `raw`.
 - `summary.md`: short human- and agent-readable report.
-- `metadata.json`: run id, command, query, endpoint, base URL, status, duration, and artifact file list.
+- `metadata.json`: provenance and artifact index, including evidence counts, invocation type, status, timestamps, and derived reports.
+
+Diagnostic and browsing commands such as `health`, `config`, `auth status`, `run list`, and `run show` print results without creating runs. Commands that perform an evidence search always create the complete five-file run package, including failed searches when an error can be recorded safely.
 
 ## Run Management
 
@@ -218,11 +220,11 @@ oceangraph report trend <run_id>
 
 If both `run_id` and `--query` are provided, the CLI defaults to the saved `run_id` in non-interactive environments and asks for confirmation in interactive terminals.
 
-Generated files are saved inside the run directory, for example `report-literature.md`. These reports are deterministic evidence reports by default; they do not require or call an LLM. A future optional synthesis layer can add LLM-backed narrative generation explicitly.
+Generated files are saved inside the run directory, for example `report-literature.md`, and registered under `derived_artifacts` in `metadata.json`. These reports are deterministic evidence reports by default; they do not require or call an LLM. A future optional synthesis layer can add LLM-backed narrative generation explicitly.
 
 ## Skill Presets
 
-Skill presets are lightweight workflow shortcuts that expand into normal CLI commands.
+Skill presets are lightweight workflow shortcuts that expand into normal CLI commands. Runs started through a preset retain the skill name and expanded command in `metadata.json`.
 
 ```bash
 oceangraph skill list

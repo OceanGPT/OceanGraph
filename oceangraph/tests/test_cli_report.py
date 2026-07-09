@@ -1,7 +1,7 @@
 from argparse import Namespace
 
 from oceangraph import cli
-from oceangraph.artifacts import save_run_artifacts
+from oceangraph.artifacts import read_json, save_run_artifacts
 
 
 def _sample_run(tmp_path, *, query="saved query"):
@@ -42,6 +42,8 @@ def test_report_from_run_id_keeps_existing_workflow(tmp_path, capsys):
 
     assert code == 0
     assert (run_dir / "report-literature.md").exists()
+    metadata = read_json(run_dir / "metadata.json")
+    assert "report-literature.md" in metadata["artifact_files"]
     assert "Generated:" in capsys.readouterr().out
 
 

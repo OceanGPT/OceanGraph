@@ -181,9 +181,11 @@ runs/<run_id>/
 
 - `request.json`：保存 endpoint、method 和 JSON body，不保存 API token。
 - `response.json`：保存 API 原始响应。
-- `evidence.json`：保存 CLI 归一化后的 evidence list，包含 `source`、`type`、`title`、`summary`、`score`、`url`、`graph_path` 和 `raw`。
+- `evidence.json`：保存 CLI 归一化后的稳定 evidence 字段、来源信息，并在 `raw` 中保留原始 item。
 - `summary.md`：面向人类和 Agent 的简短报告。
-- `metadata.json`：保存 run id、命令、query、endpoint、base URL、状态、耗时和 artifact 文件列表。
+- `metadata.json`：作为 provenance 和 artifact 索引，保存 evidence 数量、调用入口、状态、时间及派生报告。
+
+`health`、`config`、`auth status`、`run list`、`run show` 等诊断或浏览命令只打印结果，不创建 run。凡是实际发起 evidence 检索的命令，都创建完整五件套；可以安全记录错误时，失败检索也会留下 run 供排查。
 
 ## Run 管理
 
@@ -218,11 +220,11 @@ oceangraph report trend <run_id>
 
 如果同时提供 `run_id` 和 `--query`，非交互环境会默认使用已有 `run_id`；交互式终端会询问是否使用 `run_id`。
 
-生成文件会保存在对应 run 目录下，例如 `report-literature.md`。当前默认生成的是 deterministic evidence report，不依赖也不会调用 LLM；未来可以再加显式的可选 LLM synthesis 层。
+生成文件会保存在对应 run 目录下，例如 `report-literature.md`，同时登记到 `metadata.json` 的 `derived_artifacts`。当前默认生成的是 deterministic evidence report，不依赖也不会调用 LLM；未来可以再加显式的可选 LLM synthesis 层。
 
 ## Skill Presets
 
-Skill preset 是轻量工作流快捷方式，本质上会展开成普通 CLI 命令。
+Skill preset 是轻量工作流快捷方式，本质上会展开成普通 CLI 命令。通过 preset 发起的 run 会在 `metadata.json` 中保留 skill 名称和实际展开的命令。
 
 ```bash
 oceangraph skill list
