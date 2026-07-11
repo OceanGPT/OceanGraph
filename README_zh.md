@@ -106,7 +106,7 @@ oceangraph auth usage
 
 > 详细说明见 [🧪 环境与认证检查](#-环境与认证检查)。
 
-### 5. 收集 Evidence
+### 5. 第一次检索
 
 ```bash
 oceangraph search-events \
@@ -119,7 +119,7 @@ oceangraph search-events \
 
 > 服务全览可见 [🧩 支持的用户服务](#-支持的用户服务)。
 
-### 6. 生成 Evidence 报告
+### 6. 生成报告
 
 ```bash
 oceangraph report trend \

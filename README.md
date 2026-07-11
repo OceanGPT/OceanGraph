@@ -106,7 +106,7 @@ oceangraph auth usage
 
 > For details, see [🧪 Environment and Auth Test](#-environment-and-auth-test).
 
-### 5. Collect Evidence
+### 5. Run Your First Search
 
 ```bash
 oceangraph search-events \
@@ -119,7 +119,7 @@ The command saves a full artifact package under `runs/<run_id>/`.
 
 > Service overview: [🧩 Supported User Services](#-supported-user-services).
 
-### 6. Build an Evidence Report
+### 6. Generate a Report
 
 ```bash
 oceangraph report trend \
