@@ -1,11 +1,11 @@
-﻿<h1 align="center">OceanGraph CLI</h1>
-
-<p align="center">
-  <b>面向托管 OceanGraph API 的 CLI-first Python 客户端</b>
-</p>
+<h1 align="center">OceanGraph: 面向海洋科学的知识图谱研究工作流</h1>
 
 <p align="center">
   🌐 <a href="./README.md">English</a>
+</p>
+
+<p align="center">
+  一个可通过 pip 安装的 OceanGraph client / CLI，用于基于托管 OceanGraph 知识图谱开展海洋科学研究工作流。
 </p>
 
 <p align="center">
@@ -20,9 +20,6 @@
   <img alt="Artifacts" src="https://img.shields.io/badge/outputs-local%20artifacts-orange">
 </p>
 
-OceanGraph CLI 让用户可以在终端里调用托管 OceanGraph API，保存可复现的本地 run artifacts，并基于 evidence 生成 Markdown 报告，方便人类阅读、Notebook 处理，以及后续 Agent 工作流复用。
-
-它**不是** OceanGraph 后端服务源码，不包含 Docker 服务、前端代码、服务端部署逻辑或共享密钥。
 
 ---
 
@@ -48,7 +45,7 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [🧪 环境与认证检查](#-环境与认证检查)
 - [🧩 支持的用户服务](#-支持的用户服务)
 - [🔎 Evidence 检索命令](#-evidence-检索命令)
-- [🧠 报告命令](#-报告命令)
+- [🧠 Evidence 报告命令](#-evidence-报告命令)
 - [🛠 CLI-First 工作流](#-cli-first-工作流)
 - [📦 输出与 Artifacts](#-输出与-artifacts)
 - [🚨 常见问题](#-常见问题)
@@ -114,7 +111,7 @@ oceangraph auth usage
 
 > 详细说明见 [🧪 环境与认证检查](#-环境与认证检查)。
 
-### 5. 第一次检索
+### 5. 收集 Evidence
 
 ```bash
 oceangraph search-events \
@@ -125,7 +122,9 @@ oceangraph search-events \
 
 命令会把完整 artifact 包保存到 `runs/<run_id>/`。
 
-### 6. 生成报告
+> 服务全览可见 [🧩 支持的用户服务](#-支持的用户服务)。
+
+### 6. 生成 Evidence 报告
 
 ```bash
 oceangraph report trend \
@@ -228,7 +227,7 @@ export OCEANGRAPH_TIMEOUT=300
 | `oceangraph search-events` | 围绕海洋事件和近期公共信号检索 news 证据。 | 带新闻证据的 run artifacts。 |
 | `oceangraph search-evidence` | 围绕同一主题一次性检索论文侧和新闻侧证据。 | 一个 combined evidence run。 |
 
-参数和用例详见 [🔎 Evidence 检索命令](#-evidence-检索命令)。
+> 参数和用例详见 [🔎 Evidence 检索命令](#-evidence-检索命令)。
 
 ### 专题报告
 
@@ -239,7 +238,7 @@ export OCEANGRAPH_TIMEOUT=300
 | `oceangraph report concept` | 围绕明确概念解释定义、相关实体、科学证据和公共信号。 | `report-concept.md`。 |
 | `oceangraph report trend` | 结合长期研究线索和近期事件信号讨论趋势主题。 | `report-trend.md`。 |
 
-参数和用例详见 [🧠 报告命令](#-报告命令)。
+> 参数和用例详见 [🧠 Evidence 报告命令](#-evidence-报告命令)。
 
 ### 现有输出管理
 
@@ -251,7 +250,7 @@ export OCEANGRAPH_TIMEOUT=300
 
 ## 🔎 Evidence 检索命令
 
-检索命令是收集 OceanGraph evidence 并保存本地 artifacts 的最轻量入口。它们只生成基础 `summary.md`；如果需要任务型 Markdown 报告，请使用 [🧠 报告命令](#-报告命令)。
+检索命令是收集 OceanGraph evidence 并保存本地 artifacts 的最轻量入口。它们只生成基础 `summary.md`；如果需要任务型 Markdown 报告，请使用 [🧠 Evidence 报告命令](#-evidence-报告命令)。
 
 ### 检索命令总表
 
@@ -290,7 +289,7 @@ oceangraph search-evidence \
 
 每个 search 命令都会创建完整的 `runs/<run_id>/` 包，包含 `request.json`、`response.json`、`evidence.json`、`summary.md` 和 `metadata.json`。
 
-## 🧠 报告命令
+## 🧠 Evidence 报告命令
 
 ### 报告总表
 

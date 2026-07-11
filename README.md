@@ -1,11 +1,11 @@
-﻿<h1 align="center">OceanGraph CLI</h1>
-
-<p align="center">
-  <b>A CLI-first Python client for the hosted OceanGraph API</b>
-</p>
+<h1 align="center">OceanGraph: Knowledge-Graph Research Workflows for Ocean Science</h1>
 
 <p align="center">
   🌐 <a href="./README_zh.md">简体中文</a>
+</p>
+
+<p align="center">
+  A pip-installable client and CLI for ocean-science research workflows powered by the hosted OceanGraph knowledge graph.
 </p>
 
 <p align="center">
@@ -20,9 +20,6 @@
   <img alt="Artifacts" src="https://img.shields.io/badge/outputs-local%20artifacts-orange">
 </p>
 
-OceanGraph CLI lets users query the hosted OceanGraph API from a terminal, save reproducible local run artifacts, and generate evidence-grounded Markdown reports for humans, notebooks, and future agent workflows.
-
-It is **not** the OceanGraph backend service. It does not ship Docker services, frontend code, server deployment logic, or shared secrets.
 
 ---
 
@@ -48,7 +45,7 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [🧪 Environment and Auth Test](#-environment-and-auth-test)
 - [🧩 Supported User Services](#-supported-user-services)
 - [🔎 Evidence Search Commands](#-evidence-search-commands)
-- [🧠 Reports](#-reports)
+- [🧠 Evidence Report Commands](#-evidence-report-commands)
 - [🛠 CLI-First Workflow](#-cli-first-workflow)
 - [📦 Outputs and Artifacts](#-outputs-and-artifacts)
 - [🚨 Troubleshooting](#-troubleshooting)
@@ -114,7 +111,7 @@ oceangraph auth usage
 
 > For details, see [🧪 Environment and Auth Test](#-environment-and-auth-test).
 
-### 5. Run Your First Search
+### 5. Collect Evidence
 
 ```bash
 oceangraph search-events \
@@ -125,7 +122,9 @@ oceangraph search-events \
 
 The command saves a full artifact package under `runs/<run_id>/`.
 
-### 6. Generate a Report
+> Service overview: [🧩 Supported User Services](#-supported-user-services).
+
+### 6. Build an Evidence Report
 
 ```bash
 oceangraph report trend \
@@ -228,7 +227,7 @@ Run these checks after installation and configuration, especially before your fi
 | `oceangraph search-events` | Search news evidence for marine events and recent public signals. | A run directory with normalized news evidence. |
 | `oceangraph search-evidence` | Search both paper-side and news-side evidence for the same topic. | One combined evidence run. |
 
-For parameters and examples, see [🔎 Evidence Search Commands](#-evidence-search-commands).
+> For parameters and examples, see [🔎 Evidence Search Commands](#-evidence-search-commands).
 
 ### Thematic Reports
 
@@ -239,7 +238,7 @@ For parameters and examples, see [🔎 Evidence Search Commands](#-evidence-sear
 | `oceangraph report concept` | Explain a named concept with graph context, scientific evidence, and public signals. | `report-concept.md`. |
 | `oceangraph report trend` | Discuss long-term research signals and recent event signals for a trend topic. | `report-trend.md`. |
 
-For parameters and examples, see [🧠 Reports](#-reports).
+> For parameters and examples, see [🧠 Evidence Report Commands](#-evidence-report-commands).
 
 ### Existing Output Management
 
@@ -251,7 +250,7 @@ For parameters and examples, see [🧠 Reports](#-reports).
 
 ## 🔎 Evidence Search Commands
 
-Search commands are the lowest-friction way to collect OceanGraph evidence and save it as local artifacts. They do not write reports beyond the base `summary.md`; use [🧠 Reports](#-reports) when you want task-focused Markdown reports.
+Search commands are the lowest-friction way to collect OceanGraph evidence and save it as local artifacts. They do not write reports beyond the base `summary.md`; use [🧠 Evidence Report Commands](#-evidence-report-commands) when you want task-focused Markdown reports.
 
 ### Search Command Matrix
 
@@ -290,7 +289,7 @@ oceangraph search-evidence \
 
 Every search command creates a complete `runs/<run_id>/` package with `request.json`, `response.json`, `evidence.json`, `summary.md`, and `metadata.json`.
 
-## 🧠 Reports
+## 🧠 Evidence Report Commands
 
 ### Report Commands
 
