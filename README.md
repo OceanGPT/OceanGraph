@@ -1,4 +1,4 @@
-# OceanGraph CLI
+﻿# OceanGraph CLI
 
 English | [简体中文](README_zh.md)
 
@@ -71,6 +71,10 @@ set OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 set OCEANGRAPH_API_KEY=og_live_your_token_here
 set OCEANGRAPH_RUNS_DIR=.\runs
 set OCEANGRAPH_TIMEOUT=300
+set OCEANGRAPH_LLM_BASE_URL=https://your-llm-provider.example/v1
+set OCEANGRAPH_LLM_API_KEY=sk_your_llm_key_here
+set OCEANGRAPH_LLM_MODEL=your-llm-model
+set OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
 ### Windows PowerShell
@@ -80,6 +84,10 @@ $env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 $env:OCEANGRAPH_API_KEY="og_live_your_token_here"
 $env:OCEANGRAPH_RUNS_DIR=".\runs"
 $env:OCEANGRAPH_TIMEOUT="300"
+$env:OCEANGRAPH_LLM_BASE_URL="https://your-llm-provider.example/v1"
+$env:OCEANGRAPH_LLM_API_KEY="sk_your_llm_key_here"
+$env:OCEANGRAPH_LLM_MODEL="your-llm-model"
+$env:OCEANGRAPH_LLM_TIMEOUT="120"
 ```
 
 ### Linux / macOS
@@ -89,9 +97,14 @@ export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 export OCEANGRAPH_API_KEY="og_live_your_token_here"
 export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
+export OCEANGRAPH_LLM_BASE_URL="https://your-llm-provider.example/v1"
+export OCEANGRAPH_LLM_API_KEY="sk_your_llm_key_here"
+export OCEANGRAPH_LLM_MODEL="your-llm-model"
+export OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
 `OCEANGRAPH_TIMEOUT` may be increased to `600` seconds if paper/wiki RAG search is slow.
+LLM variables are optional and are used by report commands for evidence-grounded synthesis when configured. OceanGraph CLI does not ship with a shared LLM key. Use your own OpenAI-compatible provider key, and do not commit real LLM API keys.
 
 ## Test Configuration
 
@@ -100,7 +113,7 @@ oceangraph health
 oceangraph config
 ```
 
-`oceangraph config` masks the token, for example `og_live_...abcd`.
+`oceangraph config` masks API and LLM keys, for example `og_live_...abcd` or `sk_you...here`.
 
 ## Run Searches
 
@@ -228,13 +241,11 @@ Most report commands can work in two modes:
 ```bash
 oceangraph report literature --query "How does ocean acidification affect coral reef calcification?" --top-k 5
 oceangraph report event --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
-oceangraph report paper-news --query "marine heatwave impacts on coral bleaching" --top-k 5
 oceangraph report concept --query "ocean acidification" --top-k 5
 oceangraph report trend --query "coral bleaching trends under warming oceans" --top-k 5
 
 oceangraph report literature <run_id>
 oceangraph report event <run_id>
-oceangraph report paper-news <run_id>
 ```
 
 If both `run_id` and `--query` are provided, the CLI defaults to the saved `run_id` in non-interactive environments and asks for confirmation in interactive terminals.
@@ -243,25 +254,9 @@ If both `run_id` and `--query` are provided, the CLI defaults to the saved `run_
 
 `report trend` also supports only `--query`, so the user must state the temporal question explicitly. Its timeline separates paper publication years, inferred or structured study periods, explicit event dates, news publication times, and other contextual year mentions. It does not treat publication time as event time or claim that an evidence timeline is a statistical trend.
 
-`report concept` separates explicit knowledge-graph entities and relations found in saved `wiki_context` from evidence-linked keywords. `report paper-news` keeps paper and news evidence in separate pools and offers only weak exact shared-term alignments; it does not claim semantic or causal alignment.
+`report concept` surfaces explicit knowledge-graph relations found in saved `wiki_context`; paper and news evidence remain visible as source-backed examples and public signals. When `OCEANGRAPH_LLM_API_KEY` is configured, it also attempts an evidence-grounded concept synthesis that explains the working definition, related entities, scientific evidence, and public signals. If synthesis is unavailable, the deterministic concept brief is still generated.
 
-`report concept` separates explicit knowledge-graph entities and relations found in saved `wiki_context` from evidence-linked keywords. `report paper-news` keeps paper and news evidence in separate pools and offers only weak exact shared-term alignments; it does not claim semantic or causal alignment.
-
-Generated files are saved inside the run directory, for example `report-literature.md`, and registered under `derived_artifacts` in `metadata.json`. These reports are deterministic evidence reports by default; they do not require or call an LLM. A future optional synthesis layer can add LLM-backed narrative generation explicitly.
-
-## Skill Presets
-
-Skill presets are lightweight workflow shortcuts that expand into normal CLI commands. Runs started through a preset retain the skill name and expanded command in `metadata.json`.
-
-```bash
-oceangraph skill list
-oceangraph skill show literature-review
-oceangraph skill run --dry-run literature-review --query "ocean acidification and coral reefs"
-oceangraph skill run literature-review --query "ocean acidification and coral reefs"
-oceangraph skill init literature-review
-```
-
-The first built-in presets are `literature-review`, `event-report`, `paper-news-alignment`, and `concept-brief`.
+Generated files are saved inside the run directory, for example `report-literature.md`, and registered under `derived_artifacts` in `metadata.json`. `report literature`, `report event`, `report concept`, and `report trend` always build deterministic evidence reports and attempt LLM synthesis when `OCEANGRAPH_LLM_API_KEY` is configured. If LLM synthesis is unavailable, the deterministic report is still generated and the terminal shows the failure reason without leaking the key. Use `--llm-max-items` to control how many evidence items are packed for synthesis; the default is `12`.
 
 ## Troubleshooting
 
@@ -319,16 +314,13 @@ oceangraph/
     artifacts.py
     evidence.py
     reports.py
-    skills.py
-    builtin_skills.json
   tests/
 ```
 
 ## Roadmap
 
-- Skill presets for common workflows.
-- Agent Skill playbooks that read OceanGraph run artifacts.
-- Richer report commands for literature reviews, event reports, concept briefs, and paper-news alignment.
+- Future Agent/Skill workflows that read OceanGraph run artifacts.
+- Richer report commands for literature reviews, event reports, concept briefs, and trend evidence reports.
 - Optional export formats such as CSV and Markdown bundles.
 
 ## License

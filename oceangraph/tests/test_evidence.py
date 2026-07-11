@@ -1,4 +1,4 @@
-from oceangraph.evidence import NEWS_SOURCE, PAPER_SOURCE, normalize_evidence
+﻿from oceangraph.evidence import NEWS_SOURCE, PAPER_SOURCE, merge_evidence, normalize_evidence
 
 
 def test_normalize_evidence_from_results_list():
@@ -109,6 +109,67 @@ def test_normalize_evidence_extracts_news_metadata_fields():
     assert "paper" not in item
     assert item["url"] == ""
     assert item["graph_path"] == []
+    assert item["type"] == "news_event"
+
+
+def test_normalize_evidence_distinguishes_news_article_from_its_event():
+    response = {
+        "news": [
+            {
+                "id": "news_f5dc095f41a6b23a",
+                "event_id": "event_c58b4e3b8ceecc47",
+                "event_name": "Global coral bleaching event",
+                "title": "Ocean heat is driving mass coral bleaching",
+                "summary": "More than half of reef areas experienced bleaching heat stress.",
+                "date": "2024-04-15T17:45:00",
+                "news_source": "cnn.com",
+                "url": "https://example.test/news/coral-bleaching",
+            }
+        ]
+    }
+
+    item = normalize_evidence(response, NEWS_SOURCE)["items"][0]
+
+    assert item["type"] == "news_article"
+    assert item["news"]["article_id"] == "news_f5dc095f41a6b23a"
+    assert item["news"]["event_id"] == "event_c58b4e3b8ceecc47"
+
+
+def test_normalize_evidence_keeps_event_only_item_as_news_event():
+    response = {
+        "events": [
+            {
+                "id": "event_c58b4e3b8ceecc47",
+                "event_name": "Global coral bleaching event",
+                "event_summary": "Multiple articles describe the same bleaching event.",
+            }
+        ]
+    }
+
+    item = normalize_evidence(response, NEWS_SOURCE)["items"][0]
+
+    assert item["type"] == "news_event"
+    assert "article_id" not in item["news"]
+
+
+def test_merge_evidence_sorts_cross_source_items_by_score():
+    paper = {
+        "schema_version": "2.0",
+        "items": [
+            {"rank": 1, "source": PAPER_SOURCE, "title": "Paper", "score": 0.3},
+        ],
+    }
+    news = {
+        "schema_version": "2.0",
+        "items": [
+            {"rank": 1, "source": NEWS_SOURCE, "title": "News", "score": 0.8},
+        ],
+    }
+
+    merged = merge_evidence(paper, news)
+
+    assert [item["title"] for item in merged["items"]] == ["News", "Paper"]
+    assert [item["rank"] for item in merged["items"]] == [1, 2]
 
 
 def test_normalize_evidence_separates_study_publication_event_and_news_times():

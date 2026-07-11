@@ -22,8 +22,18 @@ def merge_evidence(*evidence_sets: Dict[str, Any]) -> Dict[str, Any]:
     merged: List[Dict[str, Any]] = []
     for evidence in evidence_sets:
         for item in evidence.get("items", []):
-            merged.append({**item, "rank": len(merged) + 1})
+            merged.append(dict(item))
+    merged.sort(key=_evidence_score, reverse=True)
+    for index, item in enumerate(merged, start=1):
+        item["rank"] = index
     return {"schema_version": EVIDENCE_SCHEMA_VERSION, "items": merged}
+
+
+def _evidence_score(item: Dict[str, Any]) -> float:
+    try:
+        return float(item.get("score", 0.0))
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def _candidate_items(value: Any) -> Iterable[Any]:
@@ -105,10 +115,14 @@ def _normalize_item(item: Any, *, rank: int, source: str) -> Dict[str, Any]:
     )
     section_id = _first_text(item, "section_id") or _nested_text(item, ("section", "id"))
     event_id = _first_text(item, "event_id") or _nested_text(item, ("event", "id"))
-    article_id = (
-        _first_text(item, "article_id", "news_id", "raw_id", "id")
-        or _nested_text(item, ("article", "id"))
+    if not event_id and _first_text(item, "id").lower().startswith("event_"):
+        event_id = _first_text(item, "id")
+    article_id = _first_text(item, "article_id", "news_id", "raw_id") or _nested_text(
+        item,
+        ("article", "id"),
     )
+    if not article_id and _looks_like_news_article(item):
+        article_id = _first_text(item, "id")
     keywords = _keywords_for_item(item)
     normalized: Dict[str, Any] = {
         "rank": rank,
@@ -458,16 +472,38 @@ def _infer_type(item: Dict[str, Any], source: str) -> str:
     explicit = _first_text(item, "type", "node_type", "category", "label")
     if explicit:
         return explicit
-    title_like = " ".join(str(item.get(key, "")) for key in item.keys()).lower()
     if source == NEWS_SOURCE:
-        if "article" in title_like:
+        if _looks_like_news_article(item):
             return "news_article"
         return "news_event"
+    title_like = " ".join(str(item.get(key, "")) for key in item.keys()).lower()
     if "section" in title_like:
         return "paper_section"
     if "paper" in title_like:
         return "paper"
     return _fallback_type(source)
+
+
+def _looks_like_news_article(item: Dict[str, Any]) -> bool:
+    if _first_text(item, "article_id", "news_id", "raw_id"):
+        return True
+    if isinstance(item.get("article"), dict):
+        return True
+    item_id = _first_text(item, "id").lower()
+    if item_id.startswith(("news_", "article_")):
+        return True
+    url = _first_text(item, "url", "link", "source_url")
+    article_context = _first_text(
+        item,
+        "news_source",
+        "publisher",
+        "outlet",
+        "published_at",
+        "published_date",
+        "publication_date",
+        "date",
+    )
+    return bool(url and article_context)
 
 
 def _fallback_type(source: str) -> str:

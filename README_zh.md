@@ -1,4 +1,4 @@
-# OceanGraph CLI
+﻿# OceanGraph CLI
 
 [English](README.md) | 简体中文
 
@@ -71,6 +71,10 @@ set OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 set OCEANGRAPH_API_KEY=og_live_your_token_here
 set OCEANGRAPH_RUNS_DIR=.\runs
 set OCEANGRAPH_TIMEOUT=300
+set OCEANGRAPH_LLM_BASE_URL=https://your-llm-provider.example/v1
+set OCEANGRAPH_LLM_API_KEY=sk_your_llm_key_here
+set OCEANGRAPH_LLM_MODEL=your-llm-model
+set OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
 ### Windows PowerShell
@@ -80,6 +84,10 @@ $env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 $env:OCEANGRAPH_API_KEY="og_live_your_token_here"
 $env:OCEANGRAPH_RUNS_DIR=".\runs"
 $env:OCEANGRAPH_TIMEOUT="300"
+$env:OCEANGRAPH_LLM_BASE_URL="https://your-llm-provider.example/v1"
+$env:OCEANGRAPH_LLM_API_KEY="sk_your_llm_key_here"
+$env:OCEANGRAPH_LLM_MODEL="your-llm-model"
+$env:OCEANGRAPH_LLM_TIMEOUT="120"
 ```
 
 ### Linux / macOS
@@ -89,9 +97,14 @@ export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 export OCEANGRAPH_API_KEY="og_live_your_token_here"
 export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
+export OCEANGRAPH_LLM_BASE_URL="https://your-llm-provider.example/v1"
+export OCEANGRAPH_LLM_API_KEY="sk_your_llm_key_here"
+export OCEANGRAPH_LLM_MODEL="your-llm-model"
+export OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
 如果 paper/wiki RAG 检索较慢，可以把 `OCEANGRAPH_TIMEOUT` 调到 `600` 秒。
+LLM 相关变量是可选配置，会被 report 命令用于基于 evidence 的 synthesis。OceanGraph CLI 不会内置共享 LLM key；开源用户需要配置自己的 OpenAI-compatible provider key，并且不要提交真实 LLM API key。
 
 ## 检查配置
 
@@ -100,7 +113,7 @@ oceangraph health
 oceangraph config
 ```
 
-`oceangraph config` 不会打印完整 token，只会显示类似 `og_live_...abcd` 的 masked token。
+`oceangraph config` 不会打印完整 API/LLM token，只会显示类似 `og_live_...abcd` 或 `sk_you...here` 的 masked token。
 
 ## 运行检索
 
@@ -228,13 +241,11 @@ oceangraph run report <run_id>
 ```bash
 oceangraph report literature --query "How does ocean acidification affect coral reef calcification?" --top-k 5
 oceangraph report event --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
-oceangraph report paper-news --query "marine heatwave impacts on coral bleaching" --top-k 5
 oceangraph report concept --query "ocean acidification" --top-k 5
 oceangraph report trend --query "coral bleaching trends under warming oceans" --top-k 5
 
 oceangraph report literature <run_id>
 oceangraph report event <run_id>
-oceangraph report paper-news <run_id>
 ```
 
 如果同时提供 `run_id` 和 `--query`，非交互环境会默认使用已有 `run_id`；交互式终端会询问是否使用 `run_id`。
@@ -243,25 +254,10 @@ oceangraph report paper-news <run_id>
 
 `report trend` 也只支持 `--query`，要求用户明确写出时间问题。时间线会区分论文发表年份、结构化或推断的研究区间、明确事件日期、新闻发布时间以及其他上下文年份；不会把新闻发布时间当成事件日期，也不会把 evidence timeline 宣称为统计趋势。
 
-`report concept` 会区分 `wiki_context` 中明确的知识图谱实体关系与 evidence-linked keywords。`report paper-news` 会分开保留论文和新闻证据，只提供弱的精确共享词对齐，不会把它宣称为语义对齐或因果关系。
+`report concept` 会展示 `wiki_context` 中明确的知识图谱关系；论文和新闻 evidence 会分别作为科学证据与公共信号保留。
 
-`report concept` 会区分 `wiki_context` 中明确的知识图谱实体关系与 evidence-linked keywords。`report paper-news` 会分开保留论文和新闻证据，只提供弱的精确共享词对齐，不会把它宣称为语义对齐或因果关系。
+生成文件会保存在对应 run 目录下，例如 `report-literature.md`，同时登记到 `metadata.json` 的 `derived_artifacts`。`report literature`、`report event`、`report concept` 和 `report trend` 一定会生成 deterministic evidence report；如果配置了 `OCEANGRAPH_LLM_API_KEY`，还会尝试 LLM synthesis。若 LLM 不可用，deterministic 报告仍会生成，终端会显示失败原因且不会泄漏 key。可以用 `--llm-max-items` 控制 synthesis 最多打包多少条 evidence，默认值是 `12`。
 
-生成文件会保存在对应 run 目录下，例如 `report-literature.md`，同时登记到 `metadata.json` 的 `derived_artifacts`。当前默认生成的是 deterministic evidence report，不依赖也不会调用 LLM；未来可以再加显式的可选 LLM synthesis 层。
-
-## Skill Presets
-
-Skill preset 是轻量工作流快捷方式，本质上会展开成普通 CLI 命令。通过 preset 发起的 run 会在 `metadata.json` 中保留 skill 名称和实际展开的命令。
-
-```bash
-oceangraph skill list
-oceangraph skill show literature-review
-oceangraph skill run --dry-run literature-review --query "ocean acidification and coral reefs"
-oceangraph skill run literature-review --query "ocean acidification and coral reefs"
-oceangraph skill init literature-review
-```
-
-第一批内置 preset 包括 `literature-review`、`event-report`、`paper-news-alignment` 和 `concept-brief`。
 
 ## 常见问题
 
@@ -319,16 +315,13 @@ oceangraph/
     artifacts.py
     evidence.py
     reports.py
-    skills.py
-    builtin_skills.json
   tests/
 ```
 
 ## Roadmap
 
-- 常用 workflow 的 skill preset。
-- 能读取 OceanGraph run artifacts 的 Agent Skill playbook。
-- 面向文献综述、事件报告、概念 brief、paper-news alignment 的报告命令。
+- 后续可读取 OceanGraph run artifacts 的 Agent/Skill 工作流。
+- 面向文献综述、事件报告、概念 brief 和趋势 evidence report 的报告命令。
 - 可选 CSV、Markdown bundle 等导出格式。
 
 ## License

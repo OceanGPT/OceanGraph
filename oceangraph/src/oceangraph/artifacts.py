@@ -3,11 +3,33 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
+from .config import OceanGraphConfig
 from .evidence import EVIDENCE_SCHEMA_VERSION
+from .llm import (
+    OpenAICompatibleLLMClient,
+    build_literature_chat_request,
+    extract_chat_message_content,
+)
 from .reports import render_summary, render_workflow_report
+from .synthesis import (
+    build_concept_evidence_pack,
+    build_concept_synthesis_messages,
+    build_event_evidence_pack,
+    build_event_synthesis_messages,
+    build_literature_evidence_pack,
+    build_literature_synthesis_messages,
+    build_trend_evidence_pack,
+    build_trend_synthesis_messages,
+    extract_json_object,
+    normalize_concept_synthesis,
+    normalize_event_synthesis,
+    normalize_literature_synthesis,
+    normalize_trend_synthesis,
+)
 
 
 ARTIFACT_FILES = [
@@ -44,6 +66,8 @@ def save_run_artifacts(
     status: str,
     http_status: Any = None,
     error: str = "",
+    errors_by_source: Optional[Dict[str, str]] = None,
+    durations_by_source: Optional[Dict[str, float]] = None,
     invocation: Optional[Dict[str, Any]] = None,
 ) -> Path:
     run_id = new_run_id()
@@ -77,6 +101,10 @@ def save_run_artifacts(
         "artifact_files": list(ARTIFACT_FILES),
         "derived_artifacts": [],
     }
+    if errors_by_source is not None:
+        metadata["errors_by_source"] = errors_by_source
+    if durations_by_source is not None:
+        metadata["durations_by_source"] = durations_by_source
     summary = render_summary(metadata=metadata, request=request, evidence=evidence)
     _write_json(run_dir / "request.json", request)
     _write_json(run_dir / "response.json", response)
@@ -138,7 +166,13 @@ def rebuild_report(run_dir: Path) -> Path:
     return report_path
 
 
-def build_workflow_report(run_dir: Path, report_type: str) -> Path:
+def build_workflow_report(
+    run_dir: Path,
+    report_type: str,
+    *,
+    config: Optional[OceanGraphConfig] = None,
+    llm_max_items: int = 12,
+) -> Path:
     evidence = read_json(run_dir / "evidence.json")
     if evidence.get("schema_version") != EVIDENCE_SCHEMA_VERSION:
         raise ValueError(
@@ -148,17 +182,520 @@ def build_workflow_report(run_dir: Path, report_type: str) -> Path:
     metadata = read_json(run_dir / "metadata.json")
     response_path = run_dir / "response.json"
     response = read_json(response_path) if response_path.exists() else None
+    synthesis: Optional[Dict[str, Any]] = None
+    synthesis_error = ""
+    if report_type == "literature" and config is not None:
+        synthesis, synthesis_error = _try_literature_synthesis(
+            run_dir,
+            metadata,
+            evidence,
+            config,
+            max_items=llm_max_items,
+        )
+    elif report_type == "event" and config is not None:
+        synthesis, synthesis_error = _try_event_synthesis(
+            run_dir,
+            metadata,
+            evidence,
+            config,
+            max_items=llm_max_items,
+        )
+    elif report_type == "concept" and config is not None:
+        synthesis, synthesis_error = _try_concept_synthesis(
+            run_dir,
+            metadata,
+            evidence,
+            response,
+            config,
+            max_items=llm_max_items,
+        )
+    elif report_type == "trend" and config is not None:
+        synthesis, synthesis_error = _try_trend_synthesis(
+            run_dir,
+            metadata,
+            evidence,
+            config,
+            max_items=llm_max_items,
+        )
     report = render_workflow_report(
         report_type=report_type,
         metadata=metadata,
         evidence=evidence,
         response=response,
+        synthesis=synthesis,
+        synthesis_error=synthesis_error,
     )
     report_path = run_dir / f"report-{report_type}.md"
     report_path.write_text(report, encoding="utf-8")
     _record_derived_report(run_dir, metadata, evidence, report_type, report_path.name)
     rebuild_report(run_dir)
     return report_path
+
+
+def _try_literature_synthesis(
+    run_dir: Path,
+    metadata: Dict[str, Any],
+    evidence: Dict[str, Any],
+    config: OceanGraphConfig,
+    *,
+    max_items: int = 12,
+) -> tuple[Optional[Dict[str, Any]], str]:
+    if not config.has_llm_api_key:
+        return None, ""
+    evidence_pack = build_literature_evidence_pack(
+        metadata=metadata,
+        evidence=evidence,
+        max_items=max_items,
+    )
+    messages = build_literature_synthesis_messages(evidence_pack)
+    request_json = build_literature_chat_request(model=config.llm_model, messages=messages)
+    llm_request = {
+        "method": "POST",
+        "url": f"{config.llm_base_url}/chat/completions",
+        "headers": {
+            "Authorization": f"Bearer {config.llm_api_key}",
+            "Content-Type": "application/json",
+        },
+        "json": request_json,
+    }
+    try:
+        response = OpenAICompatibleLLMClient(config).chat_completion(
+            messages,
+            response_format={"type": "json_object"},
+        )
+        if not (200 <= response.status_code < 300):
+            error = _llm_http_error_message(response.status_code, response.data)
+            save_literature_synthesis_artifacts(
+                run_dir,
+                llm_request=llm_request,
+                llm_response=response.data,
+                synthesis={"error": error},
+                model=config.llm_model,
+                status="error",
+                error=error,
+            )
+            return None, error
+        content = extract_chat_message_content(response.data)
+        raw_synthesis = extract_json_object(content)
+        synthesis = normalize_literature_synthesis(
+            raw_synthesis,
+            allowed_evidence_ids=evidence_pack["evidence_policy"]["allowed_evidence_ids"],
+        )
+        save_literature_synthesis_artifacts(
+            run_dir,
+            llm_request=llm_request,
+            llm_response=response.data,
+            synthesis=synthesis,
+            model=config.llm_model,
+            status="success",
+        )
+        return synthesis, ""
+    except Exception as exc:
+        error = str(exc)
+        save_literature_synthesis_artifacts(
+            run_dir,
+            llm_request=llm_request,
+            llm_response={"error": error},
+            synthesis={"error": error},
+            model=config.llm_model,
+            status="error",
+            error=error,
+        )
+        return None, error
+
+
+def _try_event_synthesis(
+    run_dir: Path,
+    metadata: Dict[str, Any],
+    evidence: Dict[str, Any],
+    config: OceanGraphConfig,
+    *,
+    max_items: int = 12,
+) -> tuple[Optional[Dict[str, Any]], str]:
+    if not config.has_llm_api_key:
+        return None, ""
+    evidence_pack = build_event_evidence_pack(
+        metadata=metadata,
+        evidence=evidence,
+        max_items=max_items,
+    )
+    messages = build_event_synthesis_messages(evidence_pack)
+    request_json = build_literature_chat_request(model=config.llm_model, messages=messages)
+    llm_request = {
+        "method": "POST",
+        "url": f"{config.llm_base_url}/chat/completions",
+        "headers": {
+            "Authorization": f"Bearer {config.llm_api_key}",
+            "Content-Type": "application/json",
+        },
+        "json": request_json,
+    }
+    try:
+        response = OpenAICompatibleLLMClient(config).chat_completion(
+            messages,
+            response_format={"type": "json_object"},
+        )
+        if not (200 <= response.status_code < 300):
+            error = _llm_http_error_message(response.status_code, response.data)
+            save_event_synthesis_artifacts(
+                run_dir,
+                llm_request=llm_request,
+                llm_response=response.data,
+                synthesis={"error": error},
+                model=config.llm_model,
+                status="error",
+                error=error,
+            )
+            return None, error
+        content = extract_chat_message_content(response.data)
+        raw_synthesis = extract_json_object(content)
+        synthesis = normalize_event_synthesis(
+            raw_synthesis,
+            allowed_evidence_ids=evidence_pack["evidence_policy"]["allowed_evidence_ids"],
+        )
+        save_event_synthesis_artifacts(
+            run_dir,
+            llm_request=llm_request,
+            llm_response=response.data,
+            synthesis=synthesis,
+            model=config.llm_model,
+            status="success",
+        )
+        return synthesis, ""
+    except Exception as exc:
+        error = str(exc)
+        save_event_synthesis_artifacts(
+            run_dir,
+            llm_request=llm_request,
+            llm_response={"error": error},
+            synthesis={"error": error},
+            model=config.llm_model,
+            status="error",
+            error=error,
+        )
+        return None, error
+
+
+def _try_concept_synthesis(
+    run_dir: Path,
+    metadata: Dict[str, Any],
+    evidence: Dict[str, Any],
+    response_data: Any,
+    config: OceanGraphConfig,
+    *,
+    max_items: int = 12,
+) -> tuple[Optional[Dict[str, Any]], str]:
+    if not config.has_llm_api_key:
+        return None, ""
+    evidence_pack = build_concept_evidence_pack(
+        metadata=metadata,
+        evidence=evidence,
+        response=response_data,
+        max_items=max_items,
+    )
+    messages = build_concept_synthesis_messages(evidence_pack)
+    request_json = build_literature_chat_request(model=config.llm_model, messages=messages)
+    llm_request = {
+        "method": "POST",
+        "url": f"{config.llm_base_url}/chat/completions",
+        "headers": {
+            "Authorization": f"Bearer {config.llm_api_key}",
+            "Content-Type": "application/json",
+        },
+        "json": request_json,
+    }
+    try:
+        response = OpenAICompatibleLLMClient(config).chat_completion(
+            messages,
+            response_format={"type": "json_object"},
+        )
+        if not (200 <= response.status_code < 300):
+            error = _llm_http_error_message(response.status_code, response.data)
+            save_concept_synthesis_artifacts(
+                run_dir,
+                llm_request=llm_request,
+                llm_response=response.data,
+                synthesis={"error": error},
+                model=config.llm_model,
+                status="error",
+                error=error,
+            )
+            return None, error
+        content = extract_chat_message_content(response.data)
+        raw_synthesis = extract_json_object(content)
+        synthesis = normalize_concept_synthesis(
+            raw_synthesis,
+            allowed_evidence_ids=evidence_pack["evidence_policy"]["allowed_evidence_ids"],
+        )
+        save_concept_synthesis_artifacts(
+            run_dir,
+            llm_request=llm_request,
+            llm_response=response.data,
+            synthesis=synthesis,
+            model=config.llm_model,
+            status="success",
+        )
+        return synthesis, ""
+    except Exception as exc:
+        error = str(exc)
+        save_concept_synthesis_artifacts(
+            run_dir,
+            llm_request=llm_request,
+            llm_response={"error": error},
+            synthesis={"error": error},
+            model=config.llm_model,
+            status="error",
+            error=error,
+        )
+        return None, error
+
+
+def _try_trend_synthesis(
+    run_dir: Path,
+    metadata: Dict[str, Any],
+    evidence: Dict[str, Any],
+    config: OceanGraphConfig,
+    *,
+    max_items: int = 12,
+) -> tuple[Optional[Dict[str, Any]], str]:
+    if not config.has_llm_api_key:
+        return None, ""
+    evidence_pack = build_trend_evidence_pack(
+        metadata=metadata,
+        evidence=evidence,
+        max_items=max_items,
+    )
+    messages = build_trend_synthesis_messages(evidence_pack)
+    request_json = build_literature_chat_request(model=config.llm_model, messages=messages)
+    llm_request = {
+        "method": "POST",
+        "url": f"{config.llm_base_url}/chat/completions",
+        "headers": {
+            "Authorization": f"Bearer {config.llm_api_key}",
+            "Content-Type": "application/json",
+        },
+        "json": request_json,
+    }
+    try:
+        response = OpenAICompatibleLLMClient(config).chat_completion(
+            messages,
+            response_format={"type": "json_object"},
+        )
+        if not (200 <= response.status_code < 300):
+            error = _llm_http_error_message(response.status_code, response.data)
+            save_trend_synthesis_artifacts(
+                run_dir,
+                llm_request=llm_request,
+                llm_response=response.data,
+                synthesis={"error": error},
+                model=config.llm_model,
+                status="error",
+                error=error,
+            )
+            return None, error
+        content = extract_chat_message_content(response.data)
+        raw_synthesis = extract_json_object(content)
+        synthesis = normalize_trend_synthesis(
+            raw_synthesis,
+            allowed_evidence_ids=evidence_pack["evidence_policy"]["allowed_evidence_ids"],
+        )
+        save_trend_synthesis_artifacts(
+            run_dir,
+            llm_request=llm_request,
+            llm_response=response.data,
+            synthesis=synthesis,
+            model=config.llm_model,
+            status="success",
+        )
+        return synthesis, ""
+    except Exception as exc:
+        error = str(exc)
+        save_trend_synthesis_artifacts(
+            run_dir,
+            llm_request=llm_request,
+            llm_response={"error": error},
+            synthesis={"error": error},
+            model=config.llm_model,
+            status="error",
+            error=error,
+        )
+        return None, error
+
+
+def _llm_http_error_message(status_code: int, data: Any) -> str:
+    base = f"LLM HTTP {status_code}"
+    if not isinstance(data, dict):
+        return base
+    error = data.get("error")
+    if not isinstance(error, dict):
+        return base
+    code = str(error.get("code") or error.get("type") or "").strip()
+    message = str(error.get("message") or "").strip()
+    message = re.sub(r"\s*\(request id:.*?\)\s*$", "", message, flags=re.IGNORECASE)
+    if code == "insufficient_user_quota":
+        message = "用户额度不足" if "用户额度不足" in message else "quota exhausted"
+    if code and message:
+        return f"{base}: {code} - {message}"
+    if code:
+        return f"{base}: {code}"
+    if message:
+        return f"{base}: {message}"
+    return base
+
+
+def save_literature_synthesis_artifacts(
+    run_dir: Path,
+    *,
+    llm_request: Dict[str, Any],
+    llm_response: Any,
+    synthesis: Dict[str, Any],
+    model: str,
+    status: str,
+    error: str = "",
+) -> None:
+    metadata = read_json(run_dir / "metadata.json")
+    _write_json(run_dir / "llm-request.json", _without_sensitive_headers(llm_request))
+    _write_json(run_dir / "llm-response.json", llm_response)
+    _write_json(run_dir / "synthesis.json", synthesis)
+    generated_at = utc_now_iso()
+    derived = [
+        item
+        for item in metadata.get("derived_artifacts", [])
+        if not (item.get("kind") == "synthesis" and item.get("report_type") == "literature")
+    ]
+    derived.append(
+        {
+            "kind": "synthesis",
+            "report_type": "literature",
+            "files": ["llm-request.json", "llm-response.json", "synthesis.json"],
+            "generated_at": generated_at,
+            "mode": "llm",
+            "model": model,
+            "status": status,
+            "error": error,
+        }
+    )
+    metadata["updated_at"] = generated_at
+    metadata["derived_artifacts"] = derived
+    _refresh_artifact_files(run_dir, metadata)
+    _write_json(run_dir / "metadata.json", metadata)
+
+
+def save_event_synthesis_artifacts(
+    run_dir: Path,
+    *,
+    llm_request: Dict[str, Any],
+    llm_response: Any,
+    synthesis: Dict[str, Any],
+    model: str,
+    status: str,
+    error: str = "",
+) -> None:
+    _save_synthesis_artifacts(
+        run_dir,
+        report_type="event",
+        llm_request=llm_request,
+        llm_response=llm_response,
+        synthesis=synthesis,
+        model=model,
+        status=status,
+        error=error,
+        request_file="llm-request-event.json",
+        response_file="llm-response-event.json",
+        synthesis_file="synthesis-event.json",
+    )
+
+
+def save_concept_synthesis_artifacts(
+    run_dir: Path,
+    *,
+    llm_request: Dict[str, Any],
+    llm_response: Any,
+    synthesis: Dict[str, Any],
+    model: str,
+    status: str,
+    error: str = "",
+) -> None:
+    _save_synthesis_artifacts(
+        run_dir,
+        report_type="concept",
+        llm_request=llm_request,
+        llm_response=llm_response,
+        synthesis=synthesis,
+        model=model,
+        status=status,
+        error=error,
+        request_file="llm-request-concept.json",
+        response_file="llm-response-concept.json",
+        synthesis_file="synthesis-concept.json",
+    )
+
+
+def save_trend_synthesis_artifacts(
+    run_dir: Path,
+    *,
+    llm_request: Dict[str, Any],
+    llm_response: Any,
+    synthesis: Dict[str, Any],
+    model: str,
+    status: str,
+    error: str = "",
+) -> None:
+    _save_synthesis_artifacts(
+        run_dir,
+        report_type="trend",
+        llm_request=llm_request,
+        llm_response=llm_response,
+        synthesis=synthesis,
+        model=model,
+        status=status,
+        error=error,
+        request_file="llm-request-trend.json",
+        response_file="llm-response-trend.json",
+        synthesis_file="synthesis-trend.json",
+    )
+
+
+def _save_synthesis_artifacts(
+    run_dir: Path,
+    *,
+    report_type: str,
+    llm_request: Dict[str, Any],
+    llm_response: Any,
+    synthesis: Dict[str, Any],
+    model: str,
+    status: str,
+    error: str,
+    request_file: str,
+    response_file: str,
+    synthesis_file: str,
+) -> None:
+    metadata = read_json(run_dir / "metadata.json")
+    _write_json(run_dir / request_file, _without_sensitive_headers(llm_request))
+    _write_json(run_dir / response_file, llm_response)
+    _write_json(run_dir / synthesis_file, synthesis)
+    generated_at = utc_now_iso()
+    derived = [
+        item
+        for item in metadata.get("derived_artifacts", [])
+        if not (item.get("kind") == "synthesis" and item.get("report_type") == report_type)
+    ]
+    derived.append(
+        {
+            "kind": "synthesis",
+            "report_type": report_type,
+            "files": [request_file, response_file, synthesis_file],
+            "generated_at": generated_at,
+            "mode": "llm",
+            "model": model,
+            "status": status,
+            "error": error,
+        }
+    )
+    metadata["updated_at"] = generated_at
+    metadata["derived_artifacts"] = derived
+    _refresh_artifact_files(run_dir, metadata)
+    _write_json(run_dir / "metadata.json", metadata)
 
 
 def read_json(path: Path) -> Any:
@@ -170,6 +707,16 @@ def _write_json(path: Path, data: Any) -> None:
         json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True),
         encoding="utf-8",
     )
+
+
+def _without_sensitive_headers(data: Dict[str, Any]) -> Dict[str, Any]:
+    sanitized = json.loads(json.dumps(data))
+    headers = sanitized.get("headers")
+    if isinstance(headers, dict):
+        for key in list(headers):
+            if str(key).lower() in {"authorization", "api-key", "x-api-key"}:
+                headers[key] = "[redacted]"
+    return sanitized
 
 
 def _evidence_counts_by_source(evidence: Dict[str, Any]) -> Dict[str, int]:
@@ -201,9 +748,13 @@ def _record_derived_report(
     filename: str,
 ) -> None:
     generated_at = utc_now_iso()
+    current_metadata_path = run_dir / "metadata.json"
+    current_derived = metadata.get("derived_artifacts", [])
+    if current_metadata_path.exists():
+        current_derived = read_json(current_metadata_path).get("derived_artifacts", current_derived)
     derived = [
         item
-        for item in metadata.get("derived_artifacts", [])
+        for item in current_derived
         if not (item.get("kind") == "report" and item.get("report_type") == report_type)
     ]
     derived.append(

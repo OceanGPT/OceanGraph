@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 from dataclasses import dataclass
@@ -13,7 +14,6 @@ from .artifacts import build_workflow_report, find_run_dir, list_runs, read_json
 from .client import OceanGraphClient, OceanGraphClientError
 from .config import load_config
 from .evidence import NEWS_SOURCE, PAPER_SOURCE, merge_evidence, normalize_evidence
-from .skills import expand_skill, find_skill, init_skill_file, load_builtin_skills, skill_to_json
 
 
 @dataclass
@@ -55,7 +55,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--api-key", help="Override OCEANGRAPH_API_KEY.")
     parser.add_argument("--runs-dir", help="Override OCEANGRAPH_RUNS_DIR.")
     parser.add_argument("--timeout", type=int, help="Override OCEANGRAPH_TIMEOUT in seconds.")
-    parser.add_argument("--invoked-by-skill", help=argparse.SUPPRESS)
+    parser.add_argument("--llm-base-url", help="Override OCEANGRAPH_LLM_BASE_URL.")
+    parser.add_argument("--llm-api-key", help="Override OCEANGRAPH_LLM_API_KEY.")
+    parser.add_argument("--llm-model", help="Override OCEANGRAPH_LLM_MODEL.")
+    parser.add_argument("--llm-timeout", type=int, help="Override OCEANGRAPH_LLM_TIMEOUT in seconds.")
 
     subparsers = parser.add_subparsers(dest="command_name")
 
@@ -135,25 +138,14 @@ def build_parser() -> argparse.ArgumentParser:
         report_command.add_argument("--start-date", help="Optional start date intent, for example: 2026-01-01.")
         report_command.add_argument("--end-date", help="Optional end date intent, for example: 2026-03-31.")
         report_command.add_argument("--types", help="Optional comma-separated evidence type intent.")
+        report_command.add_argument(
+            "--llm-max-items",
+            type=int,
+            default=12,
+            help="Maximum paper evidence items packed for LLM synthesis when available.",
+        )
         report_command.set_defaults(func=cmd_report)
 
-    skill = subparsers.add_parser("skill", help="Use lightweight workflow presets.")
-    skill_subparsers = skill.add_subparsers(dest="skill_command")
-    skill_list = skill_subparsers.add_parser("list", help="List built-in workflow presets.")
-    skill_list.set_defaults(func=cmd_skill_list)
-    skill_show = skill_subparsers.add_parser("show", help="Show a workflow preset.")
-    skill_show.add_argument("name")
-    skill_show.set_defaults(func=cmd_skill_show)
-    skill_run = skill_subparsers.add_parser("run", help="Run a workflow preset.")
-    skill_run.add_argument("name")
-    skill_run.add_argument("--query", required=True)
-    skill_run.add_argument("--top-k", type=int)
-    skill_run.add_argument("--dry-run", action="store_true")
-    skill_run.set_defaults(func=cmd_skill_run)
-    skill_init = skill_subparsers.add_parser("init", help="Create an editable local preset JSON file.")
-    skill_init.add_argument("name")
-    skill_init.add_argument("--output-dir", default=".oceangraph/skills")
-    skill_init.set_defaults(func=cmd_skill_init)
     return parser
 
 
@@ -179,6 +171,10 @@ def _config_from_args(args: argparse.Namespace):
         api_key=args.api_key,
         runs_dir=args.runs_dir,
         timeout=args.timeout,
+        llm_base_url=args.llm_base_url,
+        llm_api_key=args.llm_api_key,
+        llm_model=args.llm_model,
+        llm_timeout=args.llm_timeout,
     )
 
 
@@ -199,6 +195,11 @@ def cmd_config(args: argparse.Namespace) -> int:
     print(f"OCEANGRAPH_API_KEY masked: {config.masked_api_key or '(empty)'}")
     print(f"OCEANGRAPH_RUNS_DIR: {config.runs_dir}")
     print(f"OCEANGRAPH_TIMEOUT: {config.timeout}")
+    print(f"OCEANGRAPH_LLM_BASE_URL: {config.llm_base_url}")
+    print(f"OCEANGRAPH_LLM_API_KEY configured: {'yes' if config.has_llm_api_key else 'no'}")
+    print(f"OCEANGRAPH_LLM_API_KEY masked: {config.masked_llm_api_key or '(empty)'}")
+    print(f"OCEANGRAPH_LLM_MODEL: {config.llm_model}")
+    print(f"OCEANGRAPH_LLM_TIMEOUT: {config.llm_timeout}")
     return 0
 
 
@@ -257,33 +258,50 @@ def _execute_combined_search(args: argparse.Namespace, *, command: str = "search
         raise OceanGraphClientError("OCEANGRAPH_API_KEY is required for search commands.")
     started = time.perf_counter()
     response_data: Dict[str, Any] = {}
-    http_status: Dict[str, int] = {}
-    status = "success"
-    error = ""
-    try:
-        extra_body = _search_extra_body(args)
-        papers = client.search_papers(args.query, args.top_k, extra_body=extra_body)
-        events = client.search_events(args.query, args.top_k, extra_body=extra_body)
-        response_data = {
-            PAPER_SOURCE: papers.data,
-            NEWS_SOURCE: events.data,
-        }
-        http_status = {
-            PAPER_SOURCE: papers.status_code,
-            NEWS_SOURCE: events.status_code,
-        }
-        paper_evidence = normalize_evidence(papers.data, PAPER_SOURCE)
-        event_evidence = normalize_evidence(events.data, NEWS_SOURCE)
-        evidence = merge_evidence(paper_evidence, event_evidence)
-        if not all(200 <= code < 300 for code in http_status.values()):
-            status = "error"
-    except requests.RequestException as exc:
+    http_status: Dict[str, Any] = {}
+    errors_by_source: Dict[str, str] = {}
+    durations_by_source: Dict[str, float] = {}
+    evidence_sets: List[Dict[str, Any]] = []
+    extra_body = _search_extra_body(args)
+    searches = (
+        (
+            PAPER_SOURCE,
+            lambda: client.search_papers(args.query, args.top_k, extra_body=extra_body),
+        ),
+        (
+            NEWS_SOURCE,
+            lambda: client.search_events(args.query, args.top_k, extra_body=extra_body),
+        ),
+    )
+    for source, search in searches:
+        source_started = time.perf_counter()
+        try:
+            response = search()
+            response_data[source] = response.data
+            http_status[source] = response.status_code
+            if 200 <= response.status_code < 300:
+                evidence_sets.append(normalize_evidence(response.data, source))
+            else:
+                errors_by_source[source] = f"HTTP {response.status_code}"
+        except requests.RequestException as exc:
+            response_data[source] = {"error": str(exc)}
+            http_status[source] = None
+            errors_by_source[source] = str(exc)
+        finally:
+            durations_by_source[source] = round(time.perf_counter() - source_started, 3)
+
+    successful_sources = len(searches) - len(errors_by_source)
+    if successful_sources == len(searches):
+        status = "success"
+    elif successful_sources:
+        status = "partial"
+    else:
         status = "error"
-        error = str(exc)
-        evidence = {"items": []}
-        response_data = {"error": error}
-    finally:
-        duration = time.perf_counter() - started
+    error = "; ".join(
+        f"{source}: {message}" for source, message in errors_by_source.items()
+    )
+    evidence = merge_evidence(*evidence_sets)
+    duration = time.perf_counter() - started
 
     run_dir = save_run_artifacts(
         runs_dir=config.runs_dir,
@@ -299,6 +317,8 @@ def _execute_combined_search(args: argparse.Namespace, *, command: str = "search
         status=status,
         http_status=http_status,
         error=error,
+        errors_by_source=errors_by_source,
+        durations_by_source=durations_by_source,
         invocation=_invocation_from_args(args, command),
     )
     return SearchRunResult(
@@ -376,9 +396,20 @@ def _print_search_result(status: str, evidence: Dict[str, Any], run_dir) -> None
     if source_counts:
         print("By source: " + ", ".join(f"{source}={count}" for source, count in sorted(source_counts.items())))
     for item in items[:5]:
-        print(f"- [{item.get('rank')}] {item.get('title')} ({item.get('source')})")
+        print(
+            f"- [{item.get('rank')}] {_source_badge(item.get('source'))} "
+            f"{item.get('title')} ({item.get('source')})"
+        )
     print(f"Run ID: {Path(run_dir).name}")
     print(f"Run directory: {run_dir}")
+
+
+def _source_badge(source: Any) -> str:
+    if source == PAPER_SOURCE:
+        return "[PAPER]"
+    if source == NEWS_SOURCE:
+        return "[NEWS]"
+    return "[EVIDENCE]"
 
 
 def cmd_run_list(args: argparse.Namespace) -> int:
@@ -419,7 +450,10 @@ def cmd_run_show(args: argparse.Namespace) -> int:
             f"{source}={count}" for source, count in sorted(source_counts.items())
         ))
     for item in evidence.get("items", [])[:5]:
-        print(f"- [{item.get('rank')}] {item.get('title')} ({item.get('source')})")
+        print(
+            f"- [{item.get('rank')}] {_source_badge(item.get('source'))} "
+            f"{item.get('title')} ({item.get('source')})"
+        )
     reports = [
         artifact.get("file")
         for artifact in metadata.get("derived_artifacts", [])
@@ -453,9 +487,14 @@ def cmd_report(args: argparse.Namespace) -> int:
 
     if args.run_id:
         run_dir = find_run_dir(config.runs_dir, args.run_id)
-        report_path = build_workflow_report(run_dir, args.report_type)
+        report_path = build_workflow_report(
+            run_dir,
+            args.report_type,
+            config=config,
+            llm_max_items=args.llm_max_items,
+        )
         print("Input mode: saved run (no API request)")
-        print("Synthesis: deterministic (no LLM)")
+        _print_report_synthesis_status(run_dir, args.report_type)
         print(f"Generated: {report_path}")
         return 0
 
@@ -466,11 +505,47 @@ def cmd_report(args: argparse.Namespace) -> int:
     result = _execute_report_search(args)
     _print_search_result(result.status, result.evidence, result.run_dir)
     run_dir = result.run_dir
-    report_path = build_workflow_report(run_dir, args.report_type)
+    report_path = build_workflow_report(
+        run_dir,
+        args.report_type,
+        config=config,
+        llm_max_items=args.llm_max_items,
+    )
     print("Input mode: query (search run created)")
-    print("Synthesis: deterministic (no LLM)")
+    _print_report_synthesis_status(run_dir, args.report_type)
     print(f"Generated: {report_path}")
     return result.exit_code
+
+
+def _print_report_synthesis_status(run_dir: Path, report_type: str) -> None:
+    if report_type not in {"literature", "event", "concept", "trend"}:
+        return
+    try:
+        metadata = read_json(run_dir / "metadata.json")
+    except (FileNotFoundError, ValueError):
+        print("Synthesis: deterministic")
+        return
+    artifacts = [
+        artifact
+        for artifact in metadata.get("derived_artifacts", [])
+        if artifact.get("kind") == "synthesis" and artifact.get("report_type") == report_type
+    ]
+    if not artifacts:
+        print("Synthesis: deterministic (LLM not configured)")
+        return
+    artifact = artifacts[-1]
+    if artifact.get("status") == "success":
+        model = artifact.get("model") or "configured model"
+        print(f"Synthesis: LLM-assisted ({model})")
+        return
+    error = _terminal_synthesis_error(artifact.get("error", "unavailable"))
+    print(f"Synthesis: unavailable ({error})")
+
+
+def _terminal_synthesis_error(value: Any) -> str:
+    text = re.sub(r"\s+", " ", str(value or "unavailable")).strip()
+    text = re.sub(r"^LLM HTTP \d+:\s*", "", text)
+    return text or "unavailable"
 
 
 def _report_should_use_run_id() -> bool:
@@ -506,41 +581,6 @@ def _execute_combined_search_for_report(args: argparse.Namespace) -> SearchRunRe
     return _execute_combined_search(args, command=f"report {args.report_type}")
 
 
-def cmd_skill_list(args: argparse.Namespace) -> int:
-    for skill in load_builtin_skills():
-        aliases = ", ".join(skill.get("aliases", []))
-        print(f"{skill.get('name')}  command={skill.get('command')}  aliases={aliases}")
-        print(f"  {skill.get('description', '')}")
-    return 0
-
-
-def cmd_skill_show(args: argparse.Namespace) -> int:
-    skill = find_skill(args.name)
-    if skill is None:
-        raise FileNotFoundError(f"Skill preset not found: {args.name}")
-    print(skill_to_json(skill), end="")
-    return 0
-
-
-def cmd_skill_run(args: argparse.Namespace) -> int:
-    skill = find_skill(args.name)
-    if skill is None:
-        raise FileNotFoundError(f"Skill preset not found: {args.name}")
-    expanded = expand_skill(skill, query=args.query, top_k=args.top_k)
-    if args.dry_run:
-        print("oceangraph " + " ".join(_quote_arg(part) for part in expanded))
-        return 0
-    args.invoked_by_skill = str(skill.get("name") or args.name)
-    base_args = _global_args_from_namespace(args)
-    return main(base_args + expanded)
-
-
-def cmd_skill_init(args: argparse.Namespace) -> int:
-    path = init_skill_file(args.name, Path(args.output_dir))
-    print(f"Created: {path}")
-    return 0
-
-
 def _search_request_body(args: argparse.Namespace) -> Dict[str, Any]:
     body = {"query": args.query, "top_k": args.top_k}
     body.update(_search_extra_body(args))
@@ -566,41 +606,13 @@ def _search_extra_body(args: argparse.Namespace) -> Dict[str, Any]:
     return body
 
 
-def _global_args_from_namespace(args: argparse.Namespace) -> List[str]:
-    values: List[str] = []
-    for attr, flag in (
-        ("base_url", "--base-url"),
-        ("api_key", "--api-key"),
-        ("runs_dir", "--runs-dir"),
-        ("timeout", "--timeout"),
-        ("invoked_by_skill", "--invoked-by-skill"),
-    ):
-        value = getattr(args, attr, None)
-        if value is not None:
-            values.extend([flag, str(value)])
-    return values
-
-
 def _invocation_from_args(args: argparse.Namespace, command: str) -> Dict[str, str]:
-    skill_name = getattr(args, "invoked_by_skill", None)
-    if skill_name:
-        return {
-            "kind": "skill",
-            "name": str(skill_name),
-            "expanded_command": command,
-        }
     if command.startswith("report "):
         return {
             "kind": "report",
             "name": command.removeprefix("report "),
         }
     return {"kind": "command", "name": command}
-
-
-def _quote_arg(value: str) -> str:
-    if any(char.isspace() for char in value):
-        return '"' + value.replace('"', '\\"') + '"'
-    return value
 
 
 def _print_compact_json(data: Any) -> None:
@@ -617,7 +629,11 @@ def _redact_sensitive_values(data: Any) -> Any:
         sanitized: Dict[str, Any] = {}
         for key, value in data.items():
             lowered = str(key).lower()
-            if any(term in lowered for term in ("token", "key", "secret", "authorization")):
+            safe_metadata_keys = {"tokentype", "token_type"}
+            if (
+                lowered not in safe_metadata_keys
+                and any(term in lowered for term in ("token", "key", "secret", "authorization"))
+            ):
                 sanitized[key] = "[redacted]"
             else:
                 sanitized[key] = _redact_sensitive_values(value)
