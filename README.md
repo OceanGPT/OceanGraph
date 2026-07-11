@@ -83,7 +83,7 @@ oceangraph -h
 
 Open the [OceanGraph API Access page](http://111.228.56.206:8688/#quick-start), create a personal `og_live_...` token, and keep it private.
 
-For details, see [🔑 API Token](#-api-token).
+> For details, see [🔑 API Token](#-api-token).
 
 ### 3. Configure
 
@@ -100,7 +100,7 @@ export OCEANGRAPH_LLM_MODEL="your-model-name"                     # optional
 export OCEANGRAPH_LLM_TIMEOUT=120                                 # optional
 ```
 
-For details, see [🤖 Optional LLM Synthesis](#-optional-llm-synthesis) and [⚙️ Configuration](#️-configuration).
+> For details, see [🤖 Optional LLM Synthesis](#-optional-llm-synthesis) and [⚙️ Configuration](#️-configuration).
 
 ### 4. Test
 
@@ -111,7 +111,7 @@ oceangraph auth status
 oceangraph auth usage
 ```
 
-For details, see [🧪 Environment and Auth Test](#-environment-and-auth-test).
+> For details, see [🧪 Environment and Auth Test](#-environment-and-auth-test).
 
 ### 5. Run Your First Search
 
