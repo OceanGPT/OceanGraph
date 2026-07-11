@@ -110,9 +110,8 @@ oceangraph auth usage
 
 ```bash
 oceangraph search-events \
-  --query "recent coral bleaching caused by marine heatwaves" \
-  --top-k 5 \
-  --time-range year
+  --query "coral bleaching" \
+  --top-k 5
 ```
 
 The command saves a full artifact package under `runs/<run_id>/`.
@@ -263,9 +262,8 @@ oceangraph search-papers \
   --top-k 5
 
 oceangraph search-events \
-  --query "recent coral bleaching caused by marine heatwaves" \
-  --top-k 5 \
-  --time-range year
+  --query "coral bleaching" \
+  --top-k 5
 
 oceangraph search-evidence \
   --query "marine heatwave impacts on coral bleaching" \
@@ -303,9 +301,8 @@ oceangraph report literature \
   --top-k 5
 
 oceangraph report event \
-  --query "recent coral bleaching caused by marine heatwaves" \
-  --top-k 5 \
-  --time-range year
+  --query "coral bleaching" \
+  --top-k 5
 
 oceangraph report concept \
   --query "ocean acidification" \
@@ -350,7 +347,7 @@ oceangraph config
 oceangraph search-papers --query "How does ocean acidification affect coral reef calcification?" --top-k 5
 
 # 4. Search news event evidence
-oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
+oceangraph search-events --query "coral bleaching" --top-k 5
 
 # 5. Search both sources
 oceangraph search-evidence --query "marine heatwave impacts on coral bleaching" --top-k 5
