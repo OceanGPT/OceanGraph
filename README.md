@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  🔑 <a href="http://111.228.56.206:8688/">Get API Token</a> ·
+  🔑 <a href="http://111.228.56.206:8688/#quick-start">Get API Token</a> ·
   🩺 <a href="http://111.228.56.206:8688/api/health">API Health</a>
 </p>
 
@@ -45,6 +45,7 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [🔑 API Token](#-api-token)
 - [🤖 Optional LLM Synthesis](#-optional-llm-synthesis)
 - [⚙️ Configuration](#️-configuration)
+- [🧪 Environment and Auth Test](#-environment-and-auth-test)
 - [🧩 Supported User Services](#-supported-user-services)
 - [🛠 CLI-First Workflow](#-cli-first-workflow)
 - [🧠 Reports](#-reports)
@@ -78,7 +79,13 @@ You should now have:
 oceangraph -h
 ```
 
-### 2. Configure
+### 2. Get an API Token
+
+Open the [OceanGraph API Access page](http://111.228.56.206:8688/#quick-start), create a personal `og_live_...` token, and keep it private.
+
+For details, see [🔑 API Token](#-api-token).
+
+### 3. Configure
 
 Set your hosted API base URL and personal API token:
 
@@ -87,16 +94,26 @@ export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 export OCEANGRAPH_API_KEY="og_live_your_token_here"
 export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
+export OCEANGRAPH_LLM_BASE_URL="https://your-provider.example/v1"  # optional
+export OCEANGRAPH_LLM_API_KEY="your_llm_api_key_here"              # optional
+export OCEANGRAPH_LLM_MODEL="your-model-name"                     # optional
+export OCEANGRAPH_LLM_TIMEOUT=120                                 # optional
 ```
 
-### 3. Test
+For details, see [🤖 Optional LLM Synthesis](#-optional-llm-synthesis) and [⚙️ Configuration](#️-configuration).
+
+### 4. Test
 
 ```bash
 oceangraph health
 oceangraph config
+oceangraph auth status
+oceangraph auth usage
 ```
 
-### 4. Run Your First Search
+For details, see [🧪 Environment and Auth Test](#-environment-and-auth-test).
+
+### 5. Run Your First Search
 
 ```bash
 oceangraph search-events \
@@ -107,7 +124,7 @@ oceangraph search-events \
 
 The command saves a full artifact package under `runs/<run_id>/`.
 
-### 5. Generate a Report
+### 6. Generate a Report
 
 ```bash
 oceangraph report trend \
@@ -121,7 +138,7 @@ The report is saved as `runs/<run_id>/report-trend.md`.
 
 OceanGraph searches require a personal `og_live_...` API token.
 
-1. Open the [OceanGraph website](http://111.228.56.206:8688/).
+1. Open the [OceanGraph API Access page](http://111.228.56.206:8688/#quick-start).
 2. Go to the **API Access** section.
 3. Complete email verification.
 4. Create a token and copy it when it is shown.
@@ -185,23 +202,45 @@ export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
 ```
 
+## 🧪 Environment and Auth Test
+
+Run these checks after installation and configuration, especially before your first evidence search.
+
+| Command | When to Use It | Expected Result |
+| --- | --- | --- |
+| `oceangraph health` | Check whether the hosted OceanGraph service is reachable. | Prints API status and base URL. |
+| `oceangraph config` | Confirm which local settings the CLI will actually use. | Prints base URL, runs directory, timeout, and masked key status. |
+| `oceangraph auth status` | Verify that your configured `og_live_...` token is accepted by the service. | Prints authenticated token status without revealing the full token. |
+| `oceangraph auth usage` | Inspect token usage when the service returns usage information. | Prints a compact usage summary. |
+
+If `config` says the API key is missing, set `OCEANGRAPH_API_KEY`. If auth commands return `401`, create a fresh token from the API Access page. See [🚨 Troubleshooting](#-troubleshooting) for more fixes.
+
 ## 🧩 Supported User Services
 
-| Layer | User-Facing Service | What It Helps You Do | Typical Output |
-| --- | --- | --- | --- |
-| Setup and account | API availability check | Confirm the hosted OceanGraph service is reachable before searching. | Terminal health status. |
-| Setup and account | Local configuration check | See which base URL, runs directory, timeout, and masked token state the CLI will use. | Safe configuration snapshot. |
-| Setup and account | Token validation and usage check | Confirm your API token is accepted and inspect usage information when available. | Auth status or usage summary. |
-| Evidence search | Paper and section evidence search | Retrieve paper/wiki evidence at the matched-section level for scientific questions. | Run artifacts with paper evidence. |
-| Evidence search | News and event evidence search | Retrieve news/wiki evidence for marine events and recent public signals. | Run artifacts with news evidence. |
-| Evidence search | Combined evidence search | Collect paper-side and news-side evidence for the same topic in one run. | Combined evidence artifacts. |
-| Run management | Run history browsing | Find previous local searches without opening folders manually. | Sorted run list. |
-| Run management | Run inspection | Review the query, status, evidence count, and artifact paths for one run. | Compact run summary. |
-| Run management | Base summary rebuild | Regenerate the base `summary.md` from saved artifacts without searching again. | Updated `summary.md`. |
-| Thematic reports | Literature evidence report | Turn paper/wiki/section evidence into literature-review material. | `report-literature.md`. |
-| Thematic reports | Event analysis report | Turn news/wiki evidence into a marine event analysis report. | `report-event.md`. |
-| Thematic reports | Concept brief | Explain a named concept using graph context, paper evidence, and news signals. | `report-concept.md`. |
-| Thematic reports | Trend evidence report | Discuss long-term research signals and recent event signals for a trend topic. | `report-trend.md`. |
+### Evidence Search
+
+| Command | Scenario | Main Output |
+| --- | --- | --- |
+| `oceangraph search-papers` | Search paper/wiki evidence at matched-section granularity for scientific questions. | A run directory with normalized paper evidence. |
+| `oceangraph search-events` | Search news/wiki evidence for marine events and recent public signals. | A run directory with normalized news evidence. |
+| `oceangraph search-evidence` | Search both paper-side and news-side evidence for the same topic. | One combined evidence run. |
+
+### Thematic Reports
+
+| Command | Scenario | Main Output |
+| --- | --- | --- |
+| `oceangraph report literature` | Build literature-review material from paper/wiki/section evidence. | `report-literature.md`. |
+| `oceangraph report event` | Build a marine event analysis report from news/wiki evidence. | `report-event.md`. |
+| `oceangraph report concept` | Explain a named concept with graph context, scientific evidence, and public signals. | `report-concept.md`. |
+| `oceangraph report trend` | Discuss long-term research signals and recent event signals for a trend topic. | `report-trend.md`. |
+
+### Existing Output Management
+
+| Command | Scenario | Main Output |
+| --- | --- | --- |
+| `oceangraph run list` | Find previous local searches without opening folders manually. | Run list sorted by creation time. |
+| `oceangraph run show <run_id>` | Review the query, status, evidence count, and artifact paths for one run. | Compact run summary. |
+| `oceangraph run report <run_id>` | Regenerate the base `summary.md` from saved artifacts without searching again. | Updated `summary.md`. |
 
 ## 🛠 CLI-First Workflow
 

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  🔑 <a href="http://111.228.56.206:8688/">获取 API Token</a> ·
+  🔑 <a href="http://111.228.56.206:8688/#quick-start">获取 API Token</a> ·
   🩺 <a href="http://111.228.56.206:8688/api/health">API Health</a>
 </p>
 
@@ -45,6 +45,7 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [🔑 API Token](#-api-token)
 - [🤖 可选 LLM Synthesis](#-可选-llm-synthesis)
 - [⚙️ 配置](#️-配置)
+- [🧪 环境与认证检查](#-环境与认证检查)
 - [🧩 支持的用户服务](#-支持的用户服务)
 - [🛠 CLI-First 工作流](#-cli-first-工作流)
 - [🧠 报告命令](#-报告命令)
@@ -78,7 +79,13 @@ python -m pip install -e ./oceangraph
 oceangraph -h
 ```
 
-### 2. 配置
+### 2. 获取 API Token
+
+打开 [OceanGraph API Access 页面](http://111.228.56.206:8688/#quick-start)，创建个人 `og_live_...` token，并妥善保存。
+
+详细说明见 [🔑 API Token](#-api-token)。
+
+### 3. 配置
 
 设置托管 API 地址和个人 token：
 
@@ -87,16 +94,26 @@ export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 export OCEANGRAPH_API_KEY="og_live_your_token_here"
 export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
+export OCEANGRAPH_LLM_BASE_URL="https://your-provider.example/v1"  # optional
+export OCEANGRAPH_LLM_API_KEY="your_llm_api_key_here"              # optional
+export OCEANGRAPH_LLM_MODEL="your-model-name"                     # optional
+export OCEANGRAPH_LLM_TIMEOUT=120                                 # optional
 ```
 
-### 3. 检查
+详细说明见 [🤖 可选 LLM Synthesis](#-可选-llm-synthesis) 和 [⚙️ 配置](#️-配置)。
+
+### 4. 检查
 
 ```bash
 oceangraph health
 oceangraph config
+oceangraph auth status
+oceangraph auth usage
 ```
 
-### 4. 第一次检索
+详细说明见 [🧪 环境与认证检查](#-环境与认证检查)。
+
+### 5. 第一次检索
 
 ```bash
 oceangraph search-events \
@@ -107,7 +124,7 @@ oceangraph search-events \
 
 命令会把完整 artifact 包保存到 `runs/<run_id>/`。
 
-### 5. 生成报告
+### 6. 生成报告
 
 ```bash
 oceangraph report trend \
@@ -121,7 +138,7 @@ oceangraph report trend \
 
 OceanGraph 检索需要个人 `og_live_...` API token。
 
-1. 打开 [OceanGraph 网站](http://111.228.56.206:8688/)。
+1. 打开 [OceanGraph API Access 页面](http://111.228.56.206:8688/#quick-start)。
 2. 进入页面中的 **API Access** 区域。
 3. 完成邮箱验证。
 4. 创建 token，并在展示时复制保存。
@@ -185,23 +202,45 @@ export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
 ```
 
+## 🧪 环境与认证检查
+
+安装和配置后，建议先运行这些检查，尤其是在第一次 evidence 检索前。
+
+| 命令 | 什么时候使用 | 正常结果 |
+| --- | --- | --- |
+| `oceangraph health` | 检查托管 OceanGraph 服务是否可访问。 | 打印 API 状态和 base URL。 |
+| `oceangraph config` | 确认 CLI 实际读取到的本地配置。 | 打印 base URL、runs 目录、timeout 和脱敏 key 状态。 |
+| `oceangraph auth status` | 验证当前 `og_live_...` token 是否被服务端接受。 | 打印认证状态，不暴露完整 token。 |
+| `oceangraph auth usage` | 服务端返回 usage 信息时查看 token 用量。 | 打印紧凑 usage 摘要。 |
+
+如果 `config` 显示 API key 缺失，请设置 `OCEANGRAPH_API_KEY`。如果 auth 命令返回 `401`，请从 API Access 页面重新创建 token。更多修复方式见 [🚨 常见问题](#-常见问题)。
+
 ## 🧩 支持的用户服务
 
-| 层级 | 用户服务 | 解决什么问题 | 典型输出 |
-| --- | --- | --- | --- |
-| 配置与账号 | 服务可用性检查 | 在检索前确认托管 OceanGraph 服务是否可访问。 | 终端 health 状态。 |
-| 配置与账号 | 本地配置检查 | 查看 CLI 实际会使用的 base URL、runs 目录、timeout 和脱敏 token 状态。 | 安全配置快照。 |
-| 配置与账号 | Token 验证与用量查看 | 确认 token 是否可用，并在服务支持时查看 usage。 | Auth 状态或 usage 摘要。 |
-| Evidence 检索 | 论文与 section 证据检索 | 围绕科学问题检索 paper/wiki 证据，并定位到 matched section 粒度。 | 带论文证据的 run artifacts。 |
-| Evidence 检索 | 新闻与事件证据检索 | 围绕海洋事件和近期公共信号检索 news/wiki 证据。 | 带新闻证据的 run artifacts。 |
-| Evidence 检索 | 跨源综合 evidence 检索 | 围绕同一主题一次性收集论文侧和新闻侧证据。 | combined evidence artifacts。 |
-| Run 管理 | 历史 run 浏览 | 不手动打开文件夹，也能找到历史检索。 | 按时间排序的 run 列表。 |
-| Run 管理 | 单次 run 检查 | 查看某次 run 的 query、状态、evidence 数量和 artifact 路径。 | 紧凑 run 摘要。 |
-| Run 管理 | 基础 summary 重建 | 不重新搜索，直接从已有 artifacts 重新生成基础 `summary.md`。 | 更新后的 `summary.md`。 |
-| 专题报告 | 文献 evidence 报告 | 把 paper/wiki/section evidence 组织成文献综述材料。 | `report-literature.md`。 |
-| 专题报告 | 海洋事件分析报告 | 把 news/wiki evidence 组织成事件分析报告。 | `report-event.md`。 |
-| 专题报告 | 概念 brief | 围绕明确概念解释定义、相关实体、论文证据和新闻信号。 | `report-concept.md`。 |
-| 专题报告 | 趋势 evidence 报告 | 结合长期研究线索和近期事件信号讨论趋势主题。 | `report-trend.md`。 |
+### Evidence 检索
+
+| 命令 | 使用场景 | 主要输出 |
+| --- | --- | --- |
+| `oceangraph search-papers` | 围绕科学问题检索 paper/wiki 证据，并定位到 matched section 粒度。 | 带论文证据的 run artifacts。 |
+| `oceangraph search-events` | 围绕海洋事件和近期公共信号检索 news/wiki 证据。 | 带新闻证据的 run artifacts。 |
+| `oceangraph search-evidence` | 围绕同一主题一次性检索论文侧和新闻侧证据。 | 一个 combined evidence run。 |
+
+### 专题报告
+
+| 命令 | 使用场景 | 主要输出 |
+| --- | --- | --- |
+| `oceangraph report literature` | 把 paper/wiki/section evidence 组织成文献综述材料。 | `report-literature.md`。 |
+| `oceangraph report event` | 把 news/wiki evidence 组织成海洋事件分析报告。 | `report-event.md`。 |
+| `oceangraph report concept` | 围绕明确概念解释定义、相关实体、科学证据和公共信号。 | `report-concept.md`。 |
+| `oceangraph report trend` | 结合长期研究线索和近期事件信号讨论趋势主题。 | `report-trend.md`。 |
+
+### 现有输出管理
+
+| 命令 | 使用场景 | 主要输出 |
+| --- | --- | --- |
+| `oceangraph run list` | 不手动打开文件夹，也能找到历史检索。 | 按时间排序的 run 列表。 |
+| `oceangraph run show <run_id>` | 查看某次 run 的 query、状态、evidence 数量和 artifact 路径。 | 紧凑 run 摘要。 |
+| `oceangraph run report <run_id>` | 不重新搜索，直接从已有 artifacts 重新生成基础 `summary.md`。 | 更新后的 `summary.md`。 |
 
 ## 🛠 CLI-First 工作流
 
