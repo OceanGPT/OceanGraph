@@ -407,30 +407,7 @@ runs/<run_id>/
 | `paper_wiki` | Paper and matched section evidence. | Paper search, literature reports, concept/trend reports. |
 | `news_wiki` | News article and event-cluster evidence. | Event search, event reports, concept/trend reports. |
 
-Schema v2 keeps required common fields such as `summary`, `url`, `keywords`, and `graph_path` even when empty. Paper-only metadata is stored under `paper`; news-only metadata is stored under `news`. Non-applicable cross-source fields are not emitted.
-
-```json
-{
-  "schema_version": "2.0",
-  "items": [
-    {
-      "rank": 1,
-      "source": "paper_wiki",
-      "type": "paper_section",
-      "title": "Example paper title",
-      "summary": "Matched section evidence...",
-      "url": "",
-      "paper": {
-        "publication": {"year": 2019, "provenance": "raw.paper.year"},
-        "study_period": {"start_year": 1986, "end_year": 2017, "provenance": "text_inferred"}
-      },
-      "raw": {}
-    }
-  ]
-}
-```
-
-Schema v2 is intentionally not backward-compatible for workflow report regeneration. Run a new query with the current CLI when an older run has no `schema_version: "2.0"`.
+`evidence.json` is designed to be readable by notebooks, scripts, and agent workflows. Most users can start from `summary.md` or `report-*.md`, then open `evidence.json` only when they need structured source records.
 
 ## 🚨 Troubleshooting
 

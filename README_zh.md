@@ -407,30 +407,7 @@ runs/<run_id>/
 | `paper_wiki` | 论文与 matched section evidence。 | 论文检索、文献报告、concept/trend 报告。 |
 | `news_wiki` | 新闻文章与 event cluster evidence。 | 事件检索、事件报告、concept/trend 报告。 |
 
-Schema v2 会固定保留 `summary`、`url`、`keywords`、`graph_path` 等必要公共字段，即使值为空。论文专属 metadata 放在 `paper`，新闻专属 metadata 放在 `news`，不会输出跨来源不适用字段。
-
-```json
-{
-  "schema_version": "2.0",
-  "items": [
-    {
-      "rank": 1,
-      "source": "paper_wiki",
-      "type": "paper_section",
-      "title": "Example paper title",
-      "summary": "Matched section evidence...",
-      "url": "",
-      "paper": {
-        "publication": {"year": 2019, "provenance": "raw.paper.year"},
-        "study_period": {"start_year": 1986, "end_year": 2017, "provenance": "text_inferred"}
-      },
-      "raw": {}
-    }
-  ]
-}
-```
-
-Schema v2 有意不兼容旧 workflow report 重建。旧 run 如果没有 `schema_version: "2.0"`，建议使用当前 CLI 重新运行 query。
+`evidence.json` 主要面向 notebook、脚本和 Agent 工作流读取。普通用户可以优先阅读 `summary.md` 或 `report-*.md`；只有需要结构化 source records 时，再打开 `evidence.json`。
 
 ## 🚨 常见问题
 
