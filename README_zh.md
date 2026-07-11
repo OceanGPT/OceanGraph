@@ -1,68 +1,146 @@
-﻿# OceanGraph CLI
+﻿<h1 align="center">OceanGraph CLI</h1>
 
-[English](README.md) | 简体中文
+<p align="center">
+  <b>面向托管 OceanGraph API 的 CLI-first Python 客户端</b>
+</p>
 
-OceanGraph CLI 是面向托管OceanGraph的命令行客户端。普通用户可以在终端里调用 paper/wiki 和 news/wiki 证据检索，并把每次运行保存成本地 artifacts，方便人类复盘、Notebook 读取或后续 Agent 继续使用。
+<p align="center">
+  <a href="./README.md">English</a> ·
+  <a href="#-快速开始">快速开始</a> ·
+  <a href="#-api-token">API Token</a> ·
+  <a href="#-支持的命令">支持命令</a> ·
+  <a href="#-输出与-artifacts">Artifacts</a>
+</p>
 
-## 快速开始
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.9-blue">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
+  <img alt="Interface" src="https://img.shields.io/badge/interface-CLI--first-purple">
+  <img alt="Artifacts" src="https://img.shields.io/badge/outputs-local%20artifacts-orange">
+</p>
 
-```bash
-git clone https://github.com/OceanGPT/OceanGraph.git
-cd OceanGraph/oceangraph
-pip install -e .
-oceangraph -h
-```
+OceanGraph CLI 让用户可以在终端里调用托管 OceanGraph API，保存可复现的本地 run artifacts，并基于 evidence 生成 Markdown 报告，方便人类阅读、Notebook 处理，以及后续 Agent 工作流复用。
 
-从 OceanGraph 网站的 API Access 页面获取 API token，配置环境变量，然后运行：
+它**不是** OceanGraph 后端服务源码，不包含 Docker 服务、前端代码、服务端部署逻辑或共享密钥。
 
-```bash
-oceangraph health
-oceangraph config
-oceangraph search-papers --query "How does salinity affect upper-ocean stratification?" --top-k 5
-oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5
-```
+---
 
-检索命令会把产物保存到 `runs/<run_id>/`。
+## ✨ 总览
 
-## 安装
+OceanGraph CLI 关注一条清晰的用户路径：
 
-### 本地开发安装
+1. 安装 `oceangraph` 命令。
+2. 配置 OceanGraph API token。
+3. 检查 API health 和本地配置。
+4. 检索 paper/wiki 或 news/wiki evidence。
+5. 把每次检索保存为 `runs/<run_id>/` 本地 artifact 包。
+6. 基于已保存 evidence 生成 literature、event、concept 或 trend 报告。
 
-```bash
-cd oceangraph
-pip install -e .
-```
+报告一定会包含 deterministic、可核验的 evidence 部分。如果用户配置了自己的 OpenAI-compatible LLM provider，部分报告还会尝试生成基于 evidence 的 LLM synthesis。
 
-### 从 GitHub 安装
+## 📑 目录
+
+- [🚀 快速开始](#-快速开始)
+- [🔑 API Token](#-api-token)
+- [⚙️ 配置](#️-配置)
+- [🧩 支持的命令](#-支持的命令)
+- [🛠 CLI-First 工作流](#-cli-first-工作流)
+- [🧠 报告命令](#-报告命令)
+- [📦 输出与 Artifacts](#-输出与-artifacts)
+- [🤖 可选 LLM Synthesis](#-可选-llm-synthesis)
+- [🚨 常见问题](#-常见问题)
+- [🗂 仓库结构](#-仓库结构)
+- [🧭 Roadmap](#-roadmap)
+- [📄 License](#-license)
+
+## 🚀 快速开始
+
+### 1. 安装
+
+从 GitHub 安装：
 
 ```bash
 pip install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangraph"
 ```
 
-如果希望隔离安装 CLI，也可以使用：
+本地开发安装：
 
 ```bash
-pipx install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangraph"
+git clone https://github.com/OceanGPT/OceanGraph.git
+cd OceanGraph
+python -m pip install -e ./oceangraph
 ```
 
-## API Token
+安装后应能运行：
+
+```bash
+oceangraph -h
+```
+
+### 2. 配置
+
+设置托管 API 地址和个人 token：
+
+```bash
+export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
+export OCEANGRAPH_API_KEY="og_live_your_token_here"
+export OCEANGRAPH_RUNS_DIR="./runs"
+export OCEANGRAPH_TIMEOUT=300
+```
+
+### 3. 检查
+
+```bash
+oceangraph health
+oceangraph config
+```
+
+### 4. 第一次检索
+
+```bash
+oceangraph search-events \
+  --query "recent coral bleaching caused by marine heatwaves" \
+  --top-k 5 \
+  --time-range year
+```
+
+命令会把完整 artifact 包保存到 `runs/<run_id>/`。
+
+### 5. 生成报告
+
+```bash
+oceangraph report trend \
+  --query "coral bleaching trends under warming oceans" \
+  --top-k 5
+```
+
+报告会保存为 `runs/<run_id>/report-trend.md`。
+
+## 🔑 API Token
 
 OceanGraph 检索接口需要个人 `og_live_...` API token。
 
 1. 打开 OceanGraph 网站。
 2. 进入 API Access 页面。
-3. 完成邮箱验证码验证。
-4. 创建 token 后复制保存。
+3. 完成邮箱验证。
+4. 创建 token，并在展示时复制保存。
 
 token 明文只展示一次。不要把真实 token 提交到 git、写进 README 示例，或保存进运行产物。
 
-## 配置环境变量
+## ⚙️ 配置
 
-默认 API base URL：
+### 运行时环境变量
 
-```text
-http://111.228.56.206:8688
-```
+| 变量 | 是否必需 | 默认值 | 含义 |
+| --- | --- | --- | --- |
+| `OCEANGRAPH_API_BASE_URL` | 否 | `http://111.228.56.206:8688` | 托管 OceanGraph API 地址。 |
+| `OCEANGRAPH_API_KEY` | 检索、报告、auth 需要 | 空 | 个人 `og_live_...` token。 |
+| `OCEANGRAPH_RUNS_DIR` | 否 | `./runs` | 本地 run artifacts 保存目录。 |
+| `OCEANGRAPH_TIMEOUT` | 否 | `300` | HTTP 超时时间，单位秒；paper/wiki RAG 慢时可调大。 |
+| `OCEANGRAPH_LLM_BASE_URL` | 可选 | 空 | 用于 synthesis 的 OpenAI-compatible LLM base URL。 |
+| `OCEANGRAPH_LLM_API_KEY` | 可选 | 空 | 用户自己的 LLM provider key。 |
+| `OCEANGRAPH_LLM_MODEL` | 可选 | 空 | provider 中的模型名。 |
+| `OCEANGRAPH_LLM_TIMEOUT` | 可选 | `120` | LLM 请求超时时间，单位秒。 |
 
 ### Windows CMD
 
@@ -71,10 +149,6 @@ set OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 set OCEANGRAPH_API_KEY=og_live_your_token_here
 set OCEANGRAPH_RUNS_DIR=.\runs
 set OCEANGRAPH_TIMEOUT=300
-set OCEANGRAPH_LLM_BASE_URL=https://your-llm-provider.example/v1
-set OCEANGRAPH_LLM_API_KEY=sk_your_llm_key_here
-set OCEANGRAPH_LLM_MODEL=your-llm-model
-set OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
 ### Windows PowerShell
@@ -84,10 +158,6 @@ $env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 $env:OCEANGRAPH_API_KEY="og_live_your_token_here"
 $env:OCEANGRAPH_RUNS_DIR=".\runs"
 $env:OCEANGRAPH_TIMEOUT="300"
-$env:OCEANGRAPH_LLM_BASE_URL="https://your-llm-provider.example/v1"
-$env:OCEANGRAPH_LLM_API_KEY="sk_your_llm_key_here"
-$env:OCEANGRAPH_LLM_MODEL="your-llm-model"
-$env:OCEANGRAPH_LLM_TIMEOUT="120"
 ```
 
 ### Linux / macOS
@@ -97,89 +167,108 @@ export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 export OCEANGRAPH_API_KEY="og_live_your_token_here"
 export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
-export OCEANGRAPH_LLM_BASE_URL="https://your-llm-provider.example/v1"
-export OCEANGRAPH_LLM_API_KEY="sk_your_llm_key_here"
-export OCEANGRAPH_LLM_MODEL="your-llm-model"
-export OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
-如果 paper/wiki RAG 检索较慢，可以把 `OCEANGRAPH_TIMEOUT` 调到 `600` 秒。
-LLM 相关变量是可选配置，会被 report 命令用于基于 evidence 的 synthesis。OceanGraph CLI 不会内置共享 LLM key；开源用户需要配置自己的 OpenAI-compatible provider key，并且不要提交真实 LLM API key。
+## 🧩 支持的命令
 
-## 检查配置
+| 命令 | 使用场景 | API 调用 | 主要输出 |
+| --- | --- | --- | --- |
+| `oceangraph health` | 检查托管 API 是否可用。 | `GET /api/health` | 终端状态。 |
+| `oceangraph config` | 安全查看本地配置。 | 无 | 脱敏 token 状态和路径。 |
+| `oceangraph auth status` | 检查当前 token 状态。 | auth endpoint | 终端状态，不打印完整 token。 |
+| `oceangraph auth usage` | 查询 usage 信息。 | auth endpoint | 终端 usage 摘要。 |
+| `oceangraph search-papers` | 检索 paper/wiki section evidence。 | `POST /v1/search` | 带论文证据的 `runs/<run_id>/`。 |
+| `oceangraph search-events` | 检索 news/wiki event evidence。 | `POST /v1/search/news` | 带新闻证据的 `runs/<run_id>/`。 |
+| `oceangraph search-evidence` | 同时检索论文和新闻证据。 | 两个 search endpoint | combined evidence run。 |
+| `oceangraph run list` | 浏览历史 run。 | 无 | 按时间排序的 run 列表。 |
+| `oceangraph run show <run_id>` | 查看某个 run。 | 无 | 紧凑 run 摘要。 |
+| `oceangraph run report <run_id>` | 重新生成 `summary.md`。 | 无 | 更新后的基础 summary。 |
+| `oceangraph report literature` | 生成文献综述材料。 | paper search 或已有 run | `report-literature.md`。 |
+| `oceangraph report event` | 生成海洋事件分析材料。 | news search 或已有 run | `report-event.md`。 |
+| `oceangraph report concept` | 解释一个概念及其论文/新闻证据。 | combined search | `report-concept.md`。 |
+| `oceangraph report trend` | 讨论论文和新闻中的趋势信号。 | combined search | `report-trend.md`。 |
+
+## 🛠 CLI-First 工作流
 
 ```bash
+# 1. 检查托管 API
 oceangraph health
+
+# 2. 检查本地配置，不泄漏 token
 oceangraph config
+
+# 3. 检索 paper/wiki section evidence
+oceangraph search-papers --query "How does ocean acidification affect coral reef calcification?" --top-k 5
+
+# 4. 检索 news/wiki event evidence
+oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
+
+# 5. 同时检索两类来源
+oceangraph search-evidence --query "marine heatwave impacts on coral bleaching" --top-k 5
+
+# 6. 浏览本地 artifacts
+oceangraph run list
+oceangraph run show <run_id>
 ```
 
-`oceangraph config` 不会打印完整 API/LLM token，只会显示类似 `og_live_...abcd` 或 `sk_you...here` 的 masked token。
+检索命令始终保存本地 run 包。后续命令读取这些 artifacts，而不是把所有结果只留在终端输出里。
 
-## 运行检索
+## 🧠 报告命令
 
-### Paper + Wiki 证据检索
+### 报告总表
+
+| 报告 | 输入方式 | 检索策略 | 主要内容 | 输出 |
+| --- | --- | --- | --- | --- |
+| `report literature` | `--query` 或已有 `run_id` | Paper/wiki evidence | evidence map、核心论文、matched sections、source links、可选 synthesis | `report-literature.md` |
+| `report event` | `--query` 或已有 `run_id` | News/wiki evidence | coverage、event clusters、source articles、timeline、可选 synthesis | `report-event.md` |
+| `report concept` | 仅 `--query` | Paper + news evidence | working definition、相关实体、科学证据、公共信号、可选 synthesis | `report-concept.md` |
+| `report trend` | 仅 `--query` | Paper + news evidence | 时间语义、长期研究信号、近期事件信号、变化方向判断、证据缺口 | `report-trend.md` |
+
+### 报告示例
 
 ```bash
-oceangraph search-papers \
-  --query "How does salinity affect upper-ocean stratification?" \
+oceangraph report literature \
+  --query "How does ocean acidification affect coral reef calcification?" \
   --top-k 5
-```
 
-调用接口：
-
-```text
-POST /v1/search
-```
-
-### News + Wiki 事件证据检索
-
-```bash
-oceangraph search-events \
+oceangraph report event \
   --query "recent coral bleaching caused by marine heatwaves" \
   --top-k 5 \
   --time-range year
-```
 
-调用接口：
+oceangraph report concept \
+  --query "ocean acidification" \
+  --top-k 5
 
-```text
-POST /v1/search/news
-```
-
-### 跨源综合证据检索
-
-```bash
-oceangraph search-evidence \
-  --query "marine heatwave impacts on coral bleaching" \
+oceangraph report trend \
+  --query "coral bleaching trends under warming oceans" \
   --top-k 5
 ```
 
-该命令会顺序调用两个检索接口，并保存到同一个 run 目录。
-
-搜索命令也支持保存用户意图字段。这些字段会写入 `request.json`，并在提供时传给 API：
+`report literature` 和 `report event` 也可以从已有 run 重新生成：
 
 ```bash
-oceangraph search-events \
-  --query "coral bleaching" \
-  --top-k 5 \
-  --time-range year \
-  --start-date 2026-01-01 \
-  --end-date 2026-12-31 \
-  --types news_event,wiki_entity
+oceangraph report literature <run_id>
+oceangraph report event <run_id>
 ```
 
-## Auth 命令
+`report concept` 和 `report trend` 有意只接受 `--query`。已有 search query 不一定是一个干净概念或明确时间问题，因此需要用户显式写出概念或趋势主题。
 
-```bash
-oceangraph auth status
-oceangraph auth usage
-```
+### 常用参数
 
-这两个命令使用当前配置的 bearer token，不会打印完整 token。
+| 参数 | 适用命令 | 含义 |
+| --- | --- | --- |
+| `--query` | 所有 report 命令 | 用户主题或问题。 |
+| `run_id` | literature、event | 读取已有 run，不重新请求 API。 |
+| `--top-k` | query 入口 | 每个 search endpoint 请求的 evidence 数量。 |
+| `--time-range` | event/trend/news search | 传给 API 的可选时间意图。 |
+| `--start-date`, `--end-date` | event/trend/news search | 传给 API 的可选日期边界。 |
+| `--types` | search 命令 | 传给 API 的可选 evidence type hints。 |
+| `--llm-max-items` | report 命令 | 打包给可选 LLM synthesis 的 evidence 上限，默认 `12`。 |
 
-## 输出与 Artifacts
+## 📦 输出与 Artifacts
 
-每次检索命令都会创建：
+每次 evidence search 会创建：
 
 ```text
 runs/<run_id>/
@@ -190,113 +279,90 @@ runs/<run_id>/
   metadata.json
 ```
 
-文件说明：
+报告命令会新增派生文件：
 
-- `request.json`：保存 endpoint、method 和 JSON body，不保存 API token。
-- `response.json`：保存 API 原始响应。
-- `evidence.json`：使用 normalized evidence schema v2，保存稳定公共字段、`paper` 或 `news` 专属 metadata，并在 `raw` 中保留原始 item。
-- `summary.md`：面向人类和 Agent 的简短报告。
-- `metadata.json`：作为 provenance 和 artifact 索引，保存 evidence 数量、调用入口、状态、时间及派生报告。
+```text
+runs/<run_id>/
+  report-literature.md
+  report-event.md
+  report-concept.md
+  report-trend.md
+  synthesis*.json              # 仅在 LLM synthesis 成功时出现
+  llm-request*.json            # 已脱敏的请求 provenance
+  llm-response*.json           # provider 原始响应
+```
 
-`health`、`config`、`auth status`、`run list`、`run show` 等诊断或浏览命令只打印结果，不创建 run。凡是实际发起 evidence 检索的命令，都创建完整五件套；可以安全记录错误时，失败检索也会留下 run 供排查。
+### Artifact 文件说明
 
-Evidence schema v2 会固定保留 `summary`、`url`、`keywords`、`graph_path` 等必要公共字段，即使值为空。论文专属 metadata 放在 `paper` 中，新闻专属 metadata 放在 `news` 中，不再输出跨来源不适用字段。
+| 文件 | 作用 |
+| --- | --- |
+| `request.json` | endpoint、HTTP method 和 JSON body；不保存 bearer token。 |
+| `response.json` | API 原始响应，便于复现和排查。 |
+| `evidence.json` | normalized evidence schema v2，包含公共字段和 `paper`/`news` 专属 metadata。 |
+| `summary.md` | base search 的人类/Agent 可读简短报告。 |
+| `metadata.json` | run provenance、状态、时间戳、evidence 数量和派生 artifact 索引。 |
+| `report-*.md` | 面向具体任务的 Markdown 报告。 |
+| `synthesis*.json` | LLM synthesis 成功时保存的结构化生成结果。 |
+
+### Evidence 来源
+
+| Source | Endpoint | Evidence 粒度 |
+| --- | --- | --- |
+| `paper_wiki` | `POST /v1/search` | 论文与 matched section evidence。 |
+| `news_wiki` | `POST /v1/search/news` | 新闻文章与 event cluster evidence。 |
+
+Schema v2 会固定保留 `summary`、`url`、`keywords`、`graph_path` 等必要公共字段，即使值为空。论文专属 metadata 放在 `paper`，新闻专属 metadata 放在 `news`，不会输出跨来源不适用字段。
 
 ```json
 {
   "schema_version": "2.0",
   "items": [
     {
+      "rank": 1,
       "source": "paper_wiki",
+      "type": "paper_section",
+      "title": "Example paper title",
+      "summary": "Matched section evidence...",
       "url": "",
-      "graph_path": [],
       "paper": {
         "publication": {"year": 2019, "provenance": "raw.paper.year"},
         "study_period": {"start_year": 1986, "end_year": 2017, "provenance": "text_inferred"}
-      }
+      },
+      "raw": {}
     }
   ]
 }
 ```
 
-Schema v2 有意不兼容旧 workflow report 重建。旧 run 如果没有 `schema_version: "2.0"`，需要使用当前 CLI 重新运行 query。
+Schema v2 有意不兼容旧 workflow report 重建。旧 run 如果没有 `schema_version: "2.0"`，建议使用当前 CLI 重新运行 query。
 
-## Run 管理
+## 🤖 可选 LLM Synthesis
 
-```bash
-oceangraph run list
-oceangraph run show <run_id>
-oceangraph run report <run_id>
-```
+OceanGraph CLI **不会**内置共享 LLM key。希望使用 LLM-assisted synthesis 的用户，需要配置自己的 OpenAI-compatible provider。
 
-`run report` 会基于已有本地产物重新生成 `summary.md`，不会重新请求 API。
-
-## 报告命令
-
-大多数报告命令支持两种入口：
-
-- 传入 `--query`：CLI 会先运行匹配的检索流程，再在新 run 目录里生成 Markdown 报告。
-- 传入已有 `run_id`：CLI 只读取本地 artifacts 重新生成报告，不会重新请求 API。
+如果只需要 deterministic evidence report，可以保持这些变量为空。
 
 ```bash
-oceangraph report literature --query "How does ocean acidification affect coral reef calcification?" --top-k 5
-oceangraph report event --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
-oceangraph report concept --query "ocean acidification" --top-k 5
-oceangraph report trend --query "coral bleaching trends under warming oceans" --top-k 5
-
-oceangraph report literature <run_id>
-oceangraph report event <run_id>
+export OCEANGRAPH_LLM_BASE_URL="https://your-provider.example/v1"
+export OCEANGRAPH_LLM_API_KEY="your_llm_api_key_here"
+export OCEANGRAPH_LLM_MODEL="your-model-name"
+export OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
-如果同时提供 `run_id` 和 `--query`，非交互环境会默认使用已有 `run_id`；交互式终端会询问是否使用 `run_id`。
+配置后，report 命令会尝试基于 evidence 生成 synthesis，并保存已脱敏的 LLM provenance 文件。如果 provider 不可用，deterministic 报告仍会生成，终端会显示简短失败原因。
 
-`report concept` 有意只支持 `--query`。已有 search 的 query 不一定是一个明确概念，因此必须由用户显式写出概念，CLI 再为它创建一次 concept-focused combined search run。
+## 🚨 常见问题
 
-`report trend` 也只支持 `--query`，要求用户明确写出时间问题。时间线会区分论文发表年份、结构化或推断的研究区间、明确事件日期、新闻发布时间以及其他上下文年份；不会把新闻发布时间当成事件日期，也不会把 evidence timeline 宣称为统计趋势。
+| 现象 | 检查方式 |
+| --- | --- |
+| `oceangraph: command not found` | 用 `python -m pip install -e ./oceangraph` 重新安装，并确认 Python Scripts 目录在 `PATH` 中。 |
+| `OCEANGRAPH_API_KEY configured: no` | 设置 `OCEANGRAPH_API_KEY` 为个人 `og_live_...` token。 |
+| `401 Unauthorized` | token 缺失、过期或复制错误；从 API Access 页面重新创建 token。 |
+| search timeout | 增大 `OCEANGRAPH_TIMEOUT`，例如 `600`。 |
+| LLM synthesis unavailable | 配置 `OCEANGRAPH_LLM_BASE_URL`、`OCEANGRAPH_LLM_API_KEY`、`OCEANGRAPH_LLM_MODEL`，或直接使用无 LLM 的 deterministic report。 |
+| 旧 run 无法重建新报告 | 用当前 CLI 重新运行 query，使 `evidence.json` 使用 schema v2。 |
 
-`report concept` 会展示 `wiki_context` 中明确的知识图谱关系；论文和新闻 evidence 会分别作为科学证据与公共信号保留。
-
-生成文件会保存在对应 run 目录下，例如 `report-literature.md`，同时登记到 `metadata.json` 的 `derived_artifacts`。`report literature`、`report event`、`report concept` 和 `report trend` 一定会生成 deterministic evidence report；如果配置了 `OCEANGRAPH_LLM_API_KEY`，还会尝试 LLM synthesis。若 LLM 不可用，deterministic 报告仍会生成，终端会显示失败原因且不会泄漏 key。可以用 `--llm-max-items` 控制 synthesis 最多打包多少条 evidence，默认值是 `12`。
-
-
-## 常见问题
-
-### 缺少 token 或 401
-
-先运行：
-
-```bash
-oceangraph config
-```
-
-确认 `OCEANGRAPH_API_KEY configured` 是 `yes`。如果 API 返回 401，请从 OceanGraph API Access 页面重新创建 token，并更新环境变量。
-
-### 请求超时
-
-Paper/wiki 检索可能比较慢。可以增大：
-
-```bash
-export OCEANGRAPH_TIMEOUT=600
-```
-
-Windows PowerShell：
-
-```powershell
-$env:OCEANGRAPH_TIMEOUT="600"
-```
-
-### Windows 上 command not found
-
-可以先用：
-
-```powershell
-python -m pip install -e .\oceangraph
-python .\run_oceangraph.py -h
-```
-
-如果仍然找不到 `oceangraph`，检查 Python Scripts 目录是否已经加入 `PATH`。
-
-## 仓库结构
+## 🗂 仓库结构
 
 ```text
 README.md
@@ -318,13 +384,12 @@ oceangraph/
   tests/
 ```
 
-## Roadmap
+## 🧭 Roadmap
 
+- 更丰富的 report export，例如 Markdown bundle 和 CSV evidence index。
 - 后续可读取 OceanGraph run artifacts 的 Agent/Skill 工作流。
-- 面向文献综述、事件报告、概念 brief 和趋势 evidence report 的报告命令。
-- 可选 CSV、Markdown bundle 等导出格式。
+- 当托管 API 暴露更多结构化 graph/entity metadata 后，进一步强化相关实体和图谱解释。
 
-## License
+## 📄 License
 
 MIT
-

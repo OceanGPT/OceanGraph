@@ -1,68 +1,146 @@
-﻿# OceanGraph CLI
+﻿<h1 align="center">OceanGraph CLI</h1>
 
-English | [简体中文](README_zh.md)
+<p align="center">
+  <b>A CLI-first Python client for the hosted OceanGraph API</b>
+</p>
 
-OceanGraph CLI is a command-line client for the hosted OceanGraph. It lets users run paper/wiki and news/wiki evidence search from a terminal, then saves reproducible local artifacts for later review by humans, notebooks, or agents.
+<p align="center">
+  <a href="./README_zh.md">简体中文</a> ·
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-api-token">API Token</a> ·
+  <a href="#-supported-commands">Commands</a> ·
+  <a href="#-outputs-and-artifacts">Artifacts</a>
+</p>
 
-## Quick Start
+<p align="center">
+  <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.9-blue">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
+  <img alt="Interface" src="https://img.shields.io/badge/interface-CLI--first-purple">
+  <img alt="Artifacts" src="https://img.shields.io/badge/outputs-local%20artifacts-orange">
+</p>
 
-```bash
-git clone https://github.com/OceanGPT/OceanGraph.git
-cd OceanGraph/oceangraph
-pip install -e .
-oceangraph -h
-```
+OceanGraph CLI lets users query the hosted OceanGraph API from a terminal, save reproducible local run artifacts, and generate evidence-grounded Markdown reports for humans, notebooks, and future agent workflows.
 
-Get an API token from the OceanGraph website API Access page, configure your environment, then run:
+It is **not** the OceanGraph backend service. It does not ship Docker services, frontend code, server deployment logic, or shared secrets.
 
-```bash
-oceangraph health
-oceangraph config
-oceangraph search-papers --query "How does salinity affect upper-ocean stratification?" --top-k 5
-oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5
-```
+---
 
-Search commands save artifacts under `runs/<run_id>/`.
+## ✨ Overview
 
-## Install
+OceanGraph CLI focuses on a simple user path:
 
-### Local Development
+1. Install the `oceangraph` command.
+2. Configure an OceanGraph API token.
+3. Check API health and local configuration.
+4. Search paper/wiki or news/wiki evidence.
+5. Save every search as a local `runs/<run_id>/` artifact package.
+6. Generate literature, event, concept, or trend reports from saved evidence.
 
-```bash
-cd oceangraph
-pip install -e .
-```
+Reports always include deterministic, source-backed evidence sections. If you configure your own OpenAI-compatible LLM provider, selected report sections can also include LLM-assisted synthesis grounded in the saved evidence.
 
-### From GitHub
+## 📑 Table of Contents
+
+- [🚀 Quick Start](#-quick-start)
+- [🔑 API Token](#-api-token)
+- [⚙️ Configuration](#️-configuration)
+- [🧩 Supported Commands](#-supported-commands)
+- [🛠 CLI-First Workflow](#-cli-first-workflow)
+- [🧠 Reports](#-reports)
+- [📦 Outputs and Artifacts](#-outputs-and-artifacts)
+- [🤖 Optional LLM Synthesis](#-optional-llm-synthesis)
+- [🚨 Troubleshooting](#-troubleshooting)
+- [🗂 Repository Layout](#-repository-layout)
+- [🧭 Roadmap](#-roadmap)
+- [📄 License](#-license)
+
+## 🚀 Quick Start
+
+### 1. Install
+
+From GitHub:
 
 ```bash
 pip install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangraph"
 ```
 
-For isolated CLI usage, you can also use `pipx`:
+For local development:
 
 ```bash
-pipx install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangraph"
+git clone https://github.com/OceanGPT/OceanGraph.git
+cd OceanGraph
+python -m pip install -e ./oceangraph
 ```
 
-## API Token
+You should now have:
+
+```bash
+oceangraph -h
+```
+
+### 2. Configure
+
+Set your hosted API base URL and personal API token:
+
+```bash
+export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
+export OCEANGRAPH_API_KEY="og_live_your_token_here"
+export OCEANGRAPH_RUNS_DIR="./runs"
+export OCEANGRAPH_TIMEOUT=300
+```
+
+### 3. Test
+
+```bash
+oceangraph health
+oceangraph config
+```
+
+### 4. Run Your First Search
+
+```bash
+oceangraph search-events \
+  --query "recent coral bleaching caused by marine heatwaves" \
+  --top-k 5 \
+  --time-range year
+```
+
+The command saves a full artifact package under `runs/<run_id>/`.
+
+### 5. Generate a Report
+
+```bash
+oceangraph report trend \
+  --query "coral bleaching trends under warming oceans" \
+  --top-k 5
+```
+
+The report is saved as `runs/<run_id>/report-trend.md`.
+
+## 🔑 API Token
 
 OceanGraph search endpoints require a personal `og_live_...` API token.
 
 1. Open the OceanGraph website.
 2. Go to the API Access page.
 3. Complete email verification.
-4. Copy the token when it is created.
+4. Create a token and copy it when it is shown.
 
 The token is shown only once. Do not commit it to git, paste it into README examples, or save it in run artifacts.
 
-## Configure
+## ⚙️ Configuration
 
-Default API base URL:
+### Runtime Variables
 
-```text
-http://111.228.56.206:8688
-```
+| Variable | Required | Default | Meaning |
+| --- | --- | --- | --- |
+| `OCEANGRAPH_API_BASE_URL` | No | `http://111.228.56.206:8688` | Hosted OceanGraph API base URL. |
+| `OCEANGRAPH_API_KEY` | Yes for search/report/auth | empty | Personal `og_live_...` token. |
+| `OCEANGRAPH_RUNS_DIR` | No | `./runs` | Local directory for run artifacts. |
+| `OCEANGRAPH_TIMEOUT` | No | `300` | HTTP timeout in seconds. Increase for slow paper/wiki RAG. |
+| `OCEANGRAPH_LLM_BASE_URL` | Optional | empty | OpenAI-compatible LLM base URL for synthesis. |
+| `OCEANGRAPH_LLM_API_KEY` | Optional | empty | Your own LLM provider key. |
+| `OCEANGRAPH_LLM_MODEL` | Optional | empty | LLM model name from your provider. |
+| `OCEANGRAPH_LLM_TIMEOUT` | Optional | `120` | LLM request timeout in seconds. |
 
 ### Windows CMD
 
@@ -71,10 +149,6 @@ set OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 set OCEANGRAPH_API_KEY=og_live_your_token_here
 set OCEANGRAPH_RUNS_DIR=.\runs
 set OCEANGRAPH_TIMEOUT=300
-set OCEANGRAPH_LLM_BASE_URL=https://your-llm-provider.example/v1
-set OCEANGRAPH_LLM_API_KEY=sk_your_llm_key_here
-set OCEANGRAPH_LLM_MODEL=your-llm-model
-set OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
 ### Windows PowerShell
@@ -84,10 +158,6 @@ $env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 $env:OCEANGRAPH_API_KEY="og_live_your_token_here"
 $env:OCEANGRAPH_RUNS_DIR=".\runs"
 $env:OCEANGRAPH_TIMEOUT="300"
-$env:OCEANGRAPH_LLM_BASE_URL="https://your-llm-provider.example/v1"
-$env:OCEANGRAPH_LLM_API_KEY="sk_your_llm_key_here"
-$env:OCEANGRAPH_LLM_MODEL="your-llm-model"
-$env:OCEANGRAPH_LLM_TIMEOUT="120"
 ```
 
 ### Linux / macOS
@@ -97,89 +167,108 @@ export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 export OCEANGRAPH_API_KEY="og_live_your_token_here"
 export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
-export OCEANGRAPH_LLM_BASE_URL="https://your-llm-provider.example/v1"
-export OCEANGRAPH_LLM_API_KEY="sk_your_llm_key_here"
-export OCEANGRAPH_LLM_MODEL="your-llm-model"
-export OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
-`OCEANGRAPH_TIMEOUT` may be increased to `600` seconds if paper/wiki RAG search is slow.
-LLM variables are optional and are used by report commands for evidence-grounded synthesis when configured. OceanGraph CLI does not ship with a shared LLM key. Use your own OpenAI-compatible provider key, and do not commit real LLM API keys.
+## 🧩 Supported Commands
 
-## Test Configuration
+| Command | Scenario | API Call | Main Output |
+| --- | --- | --- | --- |
+| `oceangraph health` | Check hosted API availability. | `GET /api/health` | Terminal status. |
+| `oceangraph config` | Inspect local configuration safely. | none | Masked token status and paths. |
+| `oceangraph auth status` | Check current token status. | auth endpoint | Terminal status, no full token. |
+| `oceangraph auth usage` | Check usage information when supported. | auth endpoint | Terminal usage summary. |
+| `oceangraph search-papers` | Search paper/wiki section evidence. | `POST /v1/search` | `runs/<run_id>/` with paper evidence. |
+| `oceangraph search-events` | Search news/wiki event evidence. | `POST /v1/search/news` | `runs/<run_id>/` with news evidence. |
+| `oceangraph search-evidence` | Search both paper and news evidence. | both search endpoints | Combined evidence run. |
+| `oceangraph run list` | Browse saved runs. | none | Run table sorted by creation time. |
+| `oceangraph run show <run_id>` | Inspect one saved run. | none | Compact run summary. |
+| `oceangraph run report <run_id>` | Regenerate `summary.md`. | none | Updated base summary. |
+| `oceangraph report literature` | Build literature review material. | paper search or saved run | `report-literature.md`. |
+| `oceangraph report event` | Build marine event analysis material. | news search or saved run | `report-event.md`. |
+| `oceangraph report concept` | Explain a concept with paper and news evidence. | combined search | `report-concept.md`. |
+| `oceangraph report trend` | Discuss trend signals across papers and news. | combined search | `report-trend.md`. |
+
+## 🛠 CLI-First Workflow
 
 ```bash
+# 1. Check the hosted API
 oceangraph health
+
+# 2. Verify local configuration without leaking tokens
 oceangraph config
+
+# 3. Search paper/wiki section evidence
+oceangraph search-papers --query "How does ocean acidification affect coral reef calcification?" --top-k 5
+
+# 4. Search news/wiki event evidence
+oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
+
+# 5. Search both sources
+oceangraph search-evidence --query "marine heatwave impacts on coral bleaching" --top-k 5
+
+# 6. Browse local artifacts
+oceangraph run list
+oceangraph run show <run_id>
 ```
 
-`oceangraph config` masks API and LLM keys, for example `og_live_...abcd` or `sk_you...here`.
+Search commands always save a local run package. Later commands read those artifacts instead of hiding everything inside terminal output.
 
-## Run Searches
+## 🧠 Reports
 
-### Paper and Wiki Evidence
+### Report Commands
+
+| Report | Input Mode | Search Strategy | Main Sections | Output |
+| --- | --- | --- | --- | --- |
+| `report literature` | `--query` or saved `run_id` | Paper/wiki evidence | evidence map, key papers, matched sections, source links, optional synthesis | `report-literature.md` |
+| `report event` | `--query` or saved `run_id` | News/wiki evidence | coverage, event clusters, source articles, timeline, optional synthesis | `report-event.md` |
+| `report concept` | `--query` only | Paper + news evidence | working definition, related entities, scientific evidence, public signals, optional synthesis | `report-concept.md` |
+| `report trend` | `--query` only | Paper + news evidence | time semantics, long-term research signals, recent event signals, direction-of-change assessment, evidence gaps | `report-trend.md` |
+
+### Report Examples
 
 ```bash
-oceangraph search-papers \
-  --query "How does salinity affect upper-ocean stratification?" \
+oceangraph report literature \
+  --query "How does ocean acidification affect coral reef calcification?" \
   --top-k 5
-```
 
-This calls:
-
-```text
-POST /v1/search
-```
-
-### News and Wiki Event Evidence
-
-```bash
-oceangraph search-events \
+oceangraph report event \
   --query "recent coral bleaching caused by marine heatwaves" \
   --top-k 5 \
   --time-range year
-```
 
-This calls:
+oceangraph report concept \
+  --query "ocean acidification" \
+  --top-k 5
 
-```text
-POST /v1/search/news
-```
-
-### Combined Evidence
-
-```bash
-oceangraph search-evidence \
-  --query "marine heatwave impacts on coral bleaching" \
+oceangraph report trend \
+  --query "coral bleaching trends under warming oceans" \
   --top-k 5
 ```
 
-This runs both search endpoints and saves a single combined run.
-
-Optional search intent fields are preserved in `request.json` and passed to the API when provided:
+`report literature` and `report event` can also regenerate from existing runs:
 
 ```bash
-oceangraph search-events \
-  --query "coral bleaching" \
-  --top-k 5 \
-  --time-range year \
-  --start-date 2026-01-01 \
-  --end-date 2026-12-31 \
-  --types news_event,wiki_entity
+oceangraph report literature <run_id>
+oceangraph report event <run_id>
 ```
 
-## Auth Commands
+`report concept` and `report trend` intentionally require `--query`. A saved search query is not always a clean concept or a temporal question, so these commands ask the user to state the concept or trend topic explicitly.
 
-```bash
-oceangraph auth status
-oceangraph auth usage
-```
+### Report Parameters
 
-These commands use the configured bearer token. They do not print the full token.
+| Parameter | Used By | Meaning |
+| --- | --- | --- |
+| `--query` | all report commands | User topic or question. |
+| `run_id` | literature, event | Read an existing run instead of calling the API. |
+| `--top-k` | query mode | Number of evidence items requested from each search endpoint. |
+| `--time-range` | event/trend/news search | Optional time intent passed to the API. |
+| `--start-date`, `--end-date` | event/trend/news search | Optional date boundaries passed to the API. |
+| `--types` | search commands | Optional evidence type hints passed to the API. |
+| `--llm-max-items` | report commands | Maximum evidence items packed into optional LLM synthesis. Default: `12`. |
 
-## Outputs and Artifacts
+## 📦 Outputs and Artifacts
 
-Each search command creates:
+Each evidence search creates:
 
 ```text
 runs/<run_id>/
@@ -190,30 +279,56 @@ runs/<run_id>/
   metadata.json
 ```
 
-Artifact roles:
+Reports add derived files:
 
-- `request.json`: endpoint, method, and JSON body. It never stores the API token.
-- `response.json`: raw API response.
-- `evidence.json`: normalized evidence schema v2 with stable common fields, source-specific `paper` or `news` metadata, and the original item under `raw`.
-- `summary.md`: short human- and agent-readable report.
-- `metadata.json`: provenance and artifact index, including evidence counts, invocation type, status, timestamps, and derived reports.
+```text
+runs/<run_id>/
+  report-literature.md
+  report-event.md
+  report-concept.md
+  report-trend.md
+  synthesis*.json              # only when LLM synthesis succeeds
+  llm-request*.json            # redacted request provenance
+  llm-response*.json           # raw provider response
+```
 
-Diagnostic and browsing commands such as `health`, `config`, `auth status`, `run list`, and `run show` print results without creating runs. Commands that perform an evidence search always create the complete five-file run package, including failed searches when an error can be recorded safely.
+### Artifact Roles
 
-Evidence schema v2 keeps required common fields such as `summary`, `url`, `keywords`, and `graph_path` even when empty. Paper-only metadata is stored under `paper`; news-only metadata is stored under `news`. Non-applicable cross-source fields are not emitted.
+| File | Role |
+| --- | --- |
+| `request.json` | Endpoint, HTTP method, and JSON body. It never stores bearer tokens. |
+| `response.json` | Raw API response for reproducibility. |
+| `evidence.json` | Normalized evidence schema v2 with stable common fields plus `paper` or `news` metadata. |
+| `summary.md` | Short human- and agent-readable summary for the base search. |
+| `metadata.json` | Run provenance, status, timestamps, evidence counts, and derived artifact index. |
+| `report-*.md` | Markdown reports generated for each report command. |
+| `synthesis*.json` | Structured LLM synthesis output when configured and successful. |
+
+### Evidence Sources
+
+| Source | Endpoint | Evidence Grain |
+| --- | --- | --- |
+| `paper_wiki` | `POST /v1/search` | Paper and matched section evidence. |
+| `news_wiki` | `POST /v1/search/news` | News article and event-cluster evidence. |
+
+Schema v2 keeps required common fields such as `summary`, `url`, `keywords`, and `graph_path` even when empty. Paper-only metadata is stored under `paper`; news-only metadata is stored under `news`. Non-applicable cross-source fields are not emitted.
 
 ```json
 {
   "schema_version": "2.0",
   "items": [
     {
+      "rank": 1,
       "source": "paper_wiki",
+      "type": "paper_section",
+      "title": "Example paper title",
+      "summary": "Matched section evidence...",
       "url": "",
-      "graph_path": [],
       "paper": {
         "publication": {"year": 2019, "provenance": "raw.paper.year"},
         "study_period": {"start_year": 1986, "end_year": 2017, "provenance": "text_inferred"}
-      }
+      },
+      "raw": {}
     }
   ]
 }
@@ -221,81 +336,33 @@ Evidence schema v2 keeps required common fields such as `summary`, `url`, `keywo
 
 Schema v2 is intentionally not backward-compatible for workflow report regeneration. Run a new query with the current CLI when an older run has no `schema_version: "2.0"`.
 
-## Run Management
+## 🤖 Optional LLM Synthesis
+
+OceanGraph CLI does **not** ship with a shared LLM key. Users who want LLM-assisted synthesis should configure their own OpenAI-compatible provider.
+
+Leave these variables empty if you only want deterministic evidence reports.
 
 ```bash
-oceangraph run list
-oceangraph run show <run_id>
-oceangraph run report <run_id>
+export OCEANGRAPH_LLM_BASE_URL="https://your-provider.example/v1"
+export OCEANGRAPH_LLM_API_KEY="your_llm_api_key_here"
+export OCEANGRAPH_LLM_MODEL="your-model-name"
+export OCEANGRAPH_LLM_TIMEOUT=120
 ```
 
-`run report` regenerates `summary.md` from existing local artifacts without calling the API again.
+When configured, report commands attempt evidence-grounded synthesis and save redacted LLM provenance files. If the provider is unavailable, the deterministic report is still generated and the terminal prints a short failure reason.
 
-## Reports
+## 🚨 Troubleshooting
 
-Most report commands can work in two modes:
+| Symptom | What to Check |
+| --- | --- |
+| `oceangraph: command not found` | Reinstall with `python -m pip install -e ./oceangraph` and confirm your Python Scripts directory is on `PATH`. |
+| `OCEANGRAPH_API_KEY configured: no` | Set `OCEANGRAPH_API_KEY` to your personal `og_live_...` token. |
+| `401 Unauthorized` | The token is missing, expired, or copied incorrectly. Create a fresh token from the API Access page. |
+| Search timeout | Increase `OCEANGRAPH_TIMEOUT`, for example `600`. |
+| LLM synthesis unavailable | Configure `OCEANGRAPH_LLM_BASE_URL`, `OCEANGRAPH_LLM_API_KEY`, and `OCEANGRAPH_LLM_MODEL`, or use deterministic reports without LLM. |
+| Old run cannot regenerate a new report | Re-run the query with the current CLI so `evidence.json` uses schema v2. |
 
-- Pass `--query` to run the matching search first and then generate a Markdown report in the new run directory.
-- Pass a saved `run_id` to regenerate a report from existing local artifacts without calling the API again.
-
-```bash
-oceangraph report literature --query "How does ocean acidification affect coral reef calcification?" --top-k 5
-oceangraph report event --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
-oceangraph report concept --query "ocean acidification" --top-k 5
-oceangraph report trend --query "coral bleaching trends under warming oceans" --top-k 5
-
-oceangraph report literature <run_id>
-oceangraph report event <run_id>
-```
-
-If both `run_id` and `--query` are provided, the CLI defaults to the saved `run_id` in non-interactive environments and asks for confirmation in interactive terminals.
-
-`report concept` intentionally supports only `--query`. A saved search query is not always a well-defined concept, so the user must name the concept explicitly and the CLI creates a concept-focused combined search run.
-
-`report trend` also supports only `--query`, so the user must state the temporal question explicitly. Its timeline separates paper publication years, inferred or structured study periods, explicit event dates, news publication times, and other contextual year mentions. It does not treat publication time as event time or claim that an evidence timeline is a statistical trend.
-
-`report concept` surfaces explicit knowledge-graph relations found in saved `wiki_context`; paper and news evidence remain visible as source-backed examples and public signals. When `OCEANGRAPH_LLM_API_KEY` is configured, it also attempts an evidence-grounded concept synthesis that explains the working definition, related entities, scientific evidence, and public signals. If synthesis is unavailable, the deterministic concept brief is still generated.
-
-Generated files are saved inside the run directory, for example `report-literature.md`, and registered under `derived_artifacts` in `metadata.json`. `report literature`, `report event`, `report concept`, and `report trend` always build deterministic evidence reports and attempt LLM synthesis when `OCEANGRAPH_LLM_API_KEY` is configured. If LLM synthesis is unavailable, the deterministic report is still generated and the terminal shows the failure reason without leaking the key. Use `--llm-max-items` to control how many evidence items are packed for synthesis; the default is `12`.
-
-## Troubleshooting
-
-### Missing Token or 401
-
-Run:
-
-```bash
-oceangraph config
-```
-
-Confirm that `OCEANGRAPH_API_KEY configured` is `yes`. If the API returns 401, create a fresh token from the OceanGraph API Access page and update the environment variable.
-
-### Timeout
-
-Paper/wiki search can be slow. Increase:
-
-```bash
-export OCEANGRAPH_TIMEOUT=600
-```
-
-Windows PowerShell:
-
-```powershell
-$env:OCEANGRAPH_TIMEOUT="600"
-```
-
-### Command Not Found on Windows
-
-Use:
-
-```powershell
-python -m pip install -e .\oceangraph
-python .\run_oceangraph.py -h
-```
-
-If `oceangraph` is still not available, check that the Python Scripts directory is on `PATH`.
-
-## Repository Layout
+## 🗂 Repository Layout
 
 ```text
 README.md
@@ -317,13 +384,12 @@ oceangraph/
   tests/
 ```
 
-## Roadmap
+## 🧭 Roadmap
 
+- Richer report exports such as Markdown bundles and CSV evidence indexes.
 - Future Agent/Skill workflows that read OceanGraph run artifacts.
-- Richer report commands for literature reviews, event reports, concept briefs, and trend evidence reports.
-- Optional export formats such as CSV and Markdown bundles.
+- More structured graph/entity metadata when the hosted API exposes it.
 
-## License
+## 📄 License
 
 MIT
-
