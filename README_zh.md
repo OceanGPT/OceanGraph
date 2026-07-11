@@ -83,7 +83,7 @@ oceangraph -h
 
 打开 [OceanGraph API Access 页面](http://111.228.56.206:8688/#quick-start)，创建个人 `og_live_...` token，并妥善保存。
 
-详细说明见 [🔑 API Token](#-api-token)。
+> 详细说明见 [🔑 API Token](#-api-token)。
 
 ### 3. 配置
 
@@ -100,7 +100,7 @@ export OCEANGRAPH_LLM_MODEL="your-model-name"                     # optional
 export OCEANGRAPH_LLM_TIMEOUT=120                                 # optional
 ```
 
-详细说明见 [🤖 可选 LLM Synthesis](#-可选-llm-synthesis) 和 [⚙️ 配置](#️-配置)。
+> 详细说明见 [🤖 可选 LLM Synthesis](#-可选-llm-synthesis) 和 [⚙️ 配置](#️-配置)。
 
 ### 4. 检查
 
@@ -111,7 +111,7 @@ oceangraph auth status
 oceangraph auth usage
 ```
 
-详细说明见 [🧪 环境与认证检查](#-环境与认证检查)。
+> 详细说明见 [🧪 环境与认证检查](#-环境与认证检查)。
 
 ### 5. 第一次检索
 
@@ -213,7 +213,9 @@ export OCEANGRAPH_TIMEOUT=300
 | `oceangraph auth status` | 验证当前 `og_live_...` token 是否被服务端接受。 | 打印认证状态，不暴露完整 token。 |
 | `oceangraph auth usage` | 服务端返回 usage 信息时查看 token 用量。 | 打印紧凑 usage 摘要。 |
 
-如果 `config` 显示 API key 缺失，请设置 `OCEANGRAPH_API_KEY`。如果 auth 命令返回 `401`，请从 API Access 页面重新创建 token。更多修复方式见 [🚨 常见问题](#-常见问题)。
++ 如果 `config` 显示 API key 缺失，请设置 `OCEANGRAPH_API_KEY`。
++ 如果 auth 命令返回 `401`，请从 API Access 页面重新创建 token。
+> 更多修复方式见 [🚨 常见问题](#-常见问题)。
 
 ## 🧩 支持的用户服务
 

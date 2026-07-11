@@ -213,7 +213,9 @@ Run these checks after installation and configuration, especially before your fi
 | `oceangraph auth status` | Verify that your configured `og_live_...` token is accepted by the service. | Prints authenticated token status without revealing the full token. |
 | `oceangraph auth usage` | Inspect token usage when the service returns usage information. | Prints a compact usage summary. |
 
-If `config` says the API key is missing, set `OCEANGRAPH_API_KEY`. If auth commands return `401`, create a fresh token from the API Access page. See [🚨 Troubleshooting](#-troubleshooting) for more fixes.
++ If `config` says the API key is missing, set `OCEANGRAPH_API_KEY`. 
++ If auth commands return `401`, create a fresh token from the API Access page. 
+> See [🚨 Troubleshooting](#-troubleshooting) for more fixes.
 
 ## 🧩 Supported User Services
 
