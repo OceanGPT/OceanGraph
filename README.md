@@ -5,11 +5,12 @@
 </p>
 
 <p align="center">
-  <a href="./README_zh.md">简体中文</a> ·
-  <a href="#-quick-start">Quick Start</a> ·
-  <a href="#-api-token">API Token</a> ·
-  <a href="#-supported-commands">Commands</a> ·
-  <a href="#-outputs-and-artifacts">Artifacts</a>
+  🌐 <a href="./README_zh.md">简体中文</a>
+</p>
+
+<p align="center">
+  🔑 <a href="http://111.228.56.206:8688/">Get API Token</a> ·
+  🩺 <a href="http://111.228.56.206:8688/api/health">API Health</a>
 </p>
 
 <p align="center">
@@ -42,12 +43,12 @@ Reports always include deterministic, source-backed evidence sections. If you co
 
 - [🚀 Quick Start](#-quick-start)
 - [🔑 API Token](#-api-token)
+- [🤖 Optional LLM Synthesis](#-optional-llm-synthesis)
 - [⚙️ Configuration](#️-configuration)
-- [🧩 Supported Commands](#-supported-commands)
+- [🧩 Supported User Services](#-supported-user-services)
 - [🛠 CLI-First Workflow](#-cli-first-workflow)
 - [🧠 Reports](#-reports)
 - [📦 Outputs and Artifacts](#-outputs-and-artifacts)
-- [🤖 Optional LLM Synthesis](#-optional-llm-synthesis)
 - [🚨 Troubleshooting](#-troubleshooting)
 - [🗂 Repository Layout](#-repository-layout)
 - [🧭 Roadmap](#-roadmap)
@@ -118,14 +119,29 @@ The report is saved as `runs/<run_id>/report-trend.md`.
 
 ## 🔑 API Token
 
-OceanGraph search endpoints require a personal `og_live_...` API token.
+OceanGraph searches require a personal `og_live_...` API token.
 
-1. Open the OceanGraph website.
-2. Go to the API Access page.
+1. Open the [OceanGraph website](http://111.228.56.206:8688/).
+2. Go to the **API Access** section.
 3. Complete email verification.
 4. Create a token and copy it when it is shown.
 
 The token is shown only once. Do not commit it to git, paste it into README examples, or save it in run artifacts.
+
+## 🤖 Optional LLM Synthesis
+
+OceanGraph CLI does **not** ship with a shared LLM key. Users who want LLM-assisted synthesis should configure their own OpenAI-compatible provider.
+
+Leave these variables empty if you only want deterministic evidence reports.
+
+```bash
+export OCEANGRAPH_LLM_BASE_URL="https://your-provider.example/v1"
+export OCEANGRAPH_LLM_API_KEY="your_llm_api_key_here"
+export OCEANGRAPH_LLM_MODEL="your-model-name"
+export OCEANGRAPH_LLM_TIMEOUT=120
+```
+
+When configured, report commands attempt evidence-grounded synthesis and save redacted LLM provenance files. If the provider is unavailable, the deterministic report is still generated and the terminal prints a short failure reason.
 
 ## ⚙️ Configuration
 
@@ -169,24 +185,23 @@ export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
 ```
 
-## 🧩 Supported Commands
+## 🧩 Supported User Services
 
-| Command | Scenario | API Call | Main Output |
+| Layer | User-Facing Service | What It Helps You Do | Typical Output |
 | --- | --- | --- | --- |
-| `oceangraph health` | Check hosted API availability. | `GET /api/health` | Terminal status. |
-| `oceangraph config` | Inspect local configuration safely. | none | Masked token status and paths. |
-| `oceangraph auth status` | Check current token status. | auth endpoint | Terminal status, no full token. |
-| `oceangraph auth usage` | Check usage information when supported. | auth endpoint | Terminal usage summary. |
-| `oceangraph search-papers` | Search paper/wiki section evidence. | `POST /v1/search` | `runs/<run_id>/` with paper evidence. |
-| `oceangraph search-events` | Search news/wiki event evidence. | `POST /v1/search/news` | `runs/<run_id>/` with news evidence. |
-| `oceangraph search-evidence` | Search both paper and news evidence. | both search endpoints | Combined evidence run. |
-| `oceangraph run list` | Browse saved runs. | none | Run table sorted by creation time. |
-| `oceangraph run show <run_id>` | Inspect one saved run. | none | Compact run summary. |
-| `oceangraph run report <run_id>` | Regenerate `summary.md`. | none | Updated base summary. |
-| `oceangraph report literature` | Build literature review material. | paper search or saved run | `report-literature.md`. |
-| `oceangraph report event` | Build marine event analysis material. | news search or saved run | `report-event.md`. |
-| `oceangraph report concept` | Explain a concept with paper and news evidence. | combined search | `report-concept.md`. |
-| `oceangraph report trend` | Discuss trend signals across papers and news. | combined search | `report-trend.md`. |
+| Setup and account | API availability check | Confirm the hosted OceanGraph service is reachable before searching. | Terminal health status. |
+| Setup and account | Local configuration check | See which base URL, runs directory, timeout, and masked token state the CLI will use. | Safe configuration snapshot. |
+| Setup and account | Token validation and usage check | Confirm your API token is accepted and inspect usage information when available. | Auth status or usage summary. |
+| Evidence search | Paper and section evidence search | Retrieve paper/wiki evidence at the matched-section level for scientific questions. | Run artifacts with paper evidence. |
+| Evidence search | News and event evidence search | Retrieve news/wiki evidence for marine events and recent public signals. | Run artifacts with news evidence. |
+| Evidence search | Combined evidence search | Collect paper-side and news-side evidence for the same topic in one run. | Combined evidence artifacts. |
+| Run management | Run history browsing | Find previous local searches without opening folders manually. | Sorted run list. |
+| Run management | Run inspection | Review the query, status, evidence count, and artifact paths for one run. | Compact run summary. |
+| Run management | Base summary rebuild | Regenerate the base `summary.md` from saved artifacts without searching again. | Updated `summary.md`. |
+| Thematic reports | Literature evidence report | Turn paper/wiki/section evidence into literature-review material. | `report-literature.md`. |
+| Thematic reports | Event analysis report | Turn news/wiki evidence into a marine event analysis report. | `report-event.md`. |
+| Thematic reports | Concept brief | Explain a named concept using graph context, paper evidence, and news signals. | `report-concept.md`. |
+| Thematic reports | Trend evidence report | Discuss long-term research signals and recent event signals for a trend topic. | `report-trend.md`. |
 
 ## 🛠 CLI-First Workflow
 
@@ -296,7 +311,7 @@ runs/<run_id>/
 
 | File | Role |
 | --- | --- |
-| `request.json` | Endpoint, HTTP method, and JSON body. It never stores bearer tokens. |
+| `request.json` | User input and request metadata for reproducing the run. It never stores bearer tokens. |
 | `response.json` | Raw API response for reproducibility. |
 | `evidence.json` | Normalized evidence schema v2 with stable common fields plus `paper` or `news` metadata. |
 | `summary.md` | Short human- and agent-readable summary for the base search. |
@@ -306,10 +321,10 @@ runs/<run_id>/
 
 ### Evidence Sources
 
-| Source | Endpoint | Evidence Grain |
+| Source | User-Facing Evidence | Used By |
 | --- | --- | --- |
-| `paper_wiki` | `POST /v1/search` | Paper and matched section evidence. |
-| `news_wiki` | `POST /v1/search/news` | News article and event-cluster evidence. |
+| `paper_wiki` | Paper and matched section evidence. | Paper search, literature reports, concept/trend reports. |
+| `news_wiki` | News article and event-cluster evidence. | Event search, event reports, concept/trend reports. |
 
 Schema v2 keeps required common fields such as `summary`, `url`, `keywords`, and `graph_path` even when empty. Paper-only metadata is stored under `paper`; news-only metadata is stored under `news`. Non-applicable cross-source fields are not emitted.
 
@@ -335,21 +350,6 @@ Schema v2 keeps required common fields such as `summary`, `url`, `keywords`, and
 ```
 
 Schema v2 is intentionally not backward-compatible for workflow report regeneration. Run a new query with the current CLI when an older run has no `schema_version: "2.0"`.
-
-## 🤖 Optional LLM Synthesis
-
-OceanGraph CLI does **not** ship with a shared LLM key. Users who want LLM-assisted synthesis should configure their own OpenAI-compatible provider.
-
-Leave these variables empty if you only want deterministic evidence reports.
-
-```bash
-export OCEANGRAPH_LLM_BASE_URL="https://your-provider.example/v1"
-export OCEANGRAPH_LLM_API_KEY="your_llm_api_key_here"
-export OCEANGRAPH_LLM_MODEL="your-model-name"
-export OCEANGRAPH_LLM_TIMEOUT=120
-```
-
-When configured, report commands attempt evidence-grounded synthesis and save redacted LLM provenance files. If the provider is unavailable, the deterministic report is still generated and the terminal prints a short failure reason.
 
 ## 🚨 Troubleshooting
 
