@@ -9,11 +9,6 @@
 </p>
 
 <p align="center">
-  🔑 <a href="http://111.228.56.206:8688/#quick-start">获取 API Token</a> ·
-  🩺 <a href="http://111.228.56.206:8688/api/health">API Health</a>
-</p>
-
-<p align="center">
   <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.9-blue">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Interface" src="https://img.shields.io/badge/interface-CLI--first-purple">
