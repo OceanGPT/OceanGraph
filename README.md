@@ -5,12 +5,12 @@
 </p>
 
 <p align="center">
-  🔑 <a href="http://111.228.56.206:8688/#quick-start">Get API Token</a> ·
-  🩺 <a href="http://111.228.56.206:8688/api/health">API Health</a>
+  A pip-installable client and CLI for ocean-science research workflows powered by the hosted\nOceanGraph knowledge graph.
 </p>
 
 <p align="center">
-  A pip-installable client and CLI for ocean-science research workflows powered by the hosted OceanGraph knowledge graph.
+  🔑 <a href="http://111.228.56.206:8688/#quick-start">Get API Token</a> ·
+  🩺 <a href="http://111.228.56.206:8688/api/health">API Health</a>
 </p>
 
 <p align="center">
