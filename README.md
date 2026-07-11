@@ -33,7 +33,7 @@ OceanGraph CLI focuses on a simple user path:
 1. Install the `oceangraph` command.
 2. Configure an OceanGraph API token.
 3. Check API health and local configuration.
-4. Search paper/wiki or news/wiki evidence.
+4. Search paper or news evidence.
 5. Save every search as a local `runs/<run_id>/` artifact package.
 6. Generate literature, event, concept, or trend reports from saved evidence.
 
@@ -47,8 +47,9 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [⚙️ Configuration](#️-configuration)
 - [🧪 Environment and Auth Test](#-environment-and-auth-test)
 - [🧩 Supported User Services](#-supported-user-services)
-- [🛠 CLI-First Workflow](#-cli-first-workflow)
+- [🔎 Evidence Search Commands](#-evidence-search-commands)
 - [🧠 Reports](#-reports)
+- [🛠 CLI-First Workflow](#-cli-first-workflow)
 - [📦 Outputs and Artifacts](#-outputs-and-artifacts)
 - [🚨 Troubleshooting](#-troubleshooting)
 - [🗂 Repository Layout](#-repository-layout)
@@ -169,7 +170,7 @@ When configured, report commands attempt evidence-grounded synthesis and save re
 | `OCEANGRAPH_API_BASE_URL` | No | `http://111.228.56.206:8688` | Hosted OceanGraph API base URL. |
 | `OCEANGRAPH_API_KEY` | Yes for search/report/auth | empty | Personal `og_live_...` token. |
 | `OCEANGRAPH_RUNS_DIR` | No | `./runs` | Local directory for run artifacts. |
-| `OCEANGRAPH_TIMEOUT` | No | `300` | HTTP timeout in seconds. Increase for slow paper/wiki RAG. |
+| `OCEANGRAPH_TIMEOUT` | No | `300` | HTTP timeout in seconds. Increase for slow paper RAG. |
 | `OCEANGRAPH_LLM_BASE_URL` | Optional | empty | OpenAI-compatible LLM base URL for synthesis. |
 | `OCEANGRAPH_LLM_API_KEY` | Optional | empty | Your own LLM provider key. |
 | `OCEANGRAPH_LLM_MODEL` | Optional | empty | LLM model name from your provider. |
@@ -223,18 +224,22 @@ Run these checks after installation and configuration, especially before your fi
 
 | Command | Scenario | Main Output |
 | --- | --- | --- |
-| `oceangraph search-papers` | Search paper/wiki evidence at matched-section granularity for scientific questions. | A run directory with normalized paper evidence. |
-| `oceangraph search-events` | Search news/wiki evidence for marine events and recent public signals. | A run directory with normalized news evidence. |
+| `oceangraph search-papers` | Search paper evidence at matched-section granularity for scientific questions. | A run directory with normalized paper evidence. |
+| `oceangraph search-events` | Search news evidence for marine events and recent public signals. | A run directory with normalized news evidence. |
 | `oceangraph search-evidence` | Search both paper-side and news-side evidence for the same topic. | One combined evidence run. |
+
+For parameters and examples, see [🔎 Evidence Search Commands](#-evidence-search-commands).
 
 ### Thematic Reports
 
 | Command | Scenario | Main Output |
 | --- | --- | --- |
-| `oceangraph report literature` | Build literature-review material from paper/wiki/section evidence. | `report-literature.md`. |
-| `oceangraph report event` | Build a marine event analysis report from news/wiki evidence. | `report-event.md`. |
+| `oceangraph report literature` | Build literature-review material from paper section evidence. | `report-literature.md`. |
+| `oceangraph report event` | Build a marine event analysis report from news evidence. | `report-event.md`. |
 | `oceangraph report concept` | Explain a named concept with graph context, scientific evidence, and public signals. | `report-concept.md`. |
 | `oceangraph report trend` | Discuss long-term research signals and recent event signals for a trend topic. | `report-trend.md`. |
+
+For parameters and examples, see [🧠 Reports](#-reports).
 
 ### Existing Output Management
 
@@ -244,30 +249,46 @@ Run these checks after installation and configuration, especially before your fi
 | `oceangraph run show <run_id>` | Review the query, status, evidence count, and artifact paths for one run. | Compact run summary. |
 | `oceangraph run report <run_id>` | Regenerate the base `summary.md` from saved artifacts without searching again. | Updated `summary.md`. |
 
-## 🛠 CLI-First Workflow
+## 🔎 Evidence Search Commands
+
+Search commands are the lowest-friction way to collect OceanGraph evidence and save it as local artifacts. They do not write reports beyond the base `summary.md`; use [🧠 Reports](#-reports) when you want task-focused Markdown reports.
+
+### Search Command Matrix
+
+| Command | Best For | Saved Evidence |
+| --- | --- | --- |
+| `oceangraph search-papers` | Scientific questions that need paper evidence and matched sections. | Paper evidence in `evidence.json`. |
+| `oceangraph search-events` | Recent marine events, news coverage, and public signals. | News evidence in `evidence.json`. |
+| `oceangraph search-evidence` | Topics where you want paper-side and news-side evidence together. | Combined paper and news evidence in one run. |
+
+### Search Examples
 
 ```bash
-# 1. Check the hosted API
-oceangraph health
+oceangraph search-papers \
+  --query "How does ocean acidification affect coral reef calcification?" \
+  --top-k 5
 
-# 2. Verify local configuration without leaking tokens
-oceangraph config
+oceangraph search-events \
+  --query "recent coral bleaching caused by marine heatwaves" \
+  --top-k 5 \
+  --time-range year
 
-# 3. Search paper/wiki section evidence
-oceangraph search-papers --query "How does ocean acidification affect coral reef calcification?" --top-k 5
-
-# 4. Search news/wiki event evidence
-oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
-
-# 5. Search both sources
-oceangraph search-evidence --query "marine heatwave impacts on coral bleaching" --top-k 5
-
-# 6. Browse local artifacts
-oceangraph run list
-oceangraph run show <run_id>
+oceangraph search-evidence \
+  --query "marine heatwave impacts on coral bleaching" \
+  --top-k 5
 ```
 
-Search commands always save a local run package. Later commands read those artifacts instead of hiding everything inside terminal output.
+### Search Parameters
+
+| Parameter | Used By | Meaning |
+| --- | --- | --- |
+| `--query` | all search commands | User topic or question. |
+| `--top-k` | all search commands | Number of evidence items requested from each source. |
+| `--time-range` | news and combined search | Optional time intent, such as `year`, when supported by the hosted API. |
+| `--start-date`, `--end-date` | news and combined search | Optional date boundaries. |
+| `--types` | search commands | Optional evidence type hints. |
+
+Every search command creates a complete `runs/<run_id>/` package with `request.json`, `response.json`, `evidence.json`, `summary.md`, and `metadata.json`.
 
 ## 🧠 Reports
 
@@ -275,8 +296,8 @@ Search commands always save a local run package. Later commands read those artif
 
 | Report | Input Mode | Search Strategy | Main Sections | Output |
 | --- | --- | --- | --- | --- |
-| `report literature` | `--query` or saved `run_id` | Paper/wiki evidence | evidence map, key papers, matched sections, source links, optional synthesis | `report-literature.md` |
-| `report event` | `--query` or saved `run_id` | News/wiki evidence | coverage, event clusters, source articles, timeline, optional synthesis | `report-event.md` |
+| `report literature` | `--query` or saved `run_id` | Paper evidence | evidence map, key papers, matched sections, source links, optional synthesis | `report-literature.md` |
+| `report event` | `--query` or saved `run_id` | News evidence | coverage, event clusters, source articles, timeline, optional synthesis | `report-event.md` |
 | `report concept` | `--query` only | Paper + news evidence | working definition, related entities, scientific evidence, public signals, optional synthesis | `report-concept.md` |
 | `report trend` | `--query` only | Paper + news evidence | time semantics, long-term research signals, recent event signals, direction-of-change assessment, evidence gaps | `report-trend.md` |
 
@@ -321,6 +342,31 @@ oceangraph report event <run_id>
 | `--start-date`, `--end-date` | event/trend/news search | Optional date boundaries passed to the API. |
 | `--types` | search commands | Optional evidence type hints passed to the API. |
 | `--llm-max-items` | report commands | Maximum evidence items packed into optional LLM synthesis. Default: `12`. |
+
+## 🛠 CLI-First Workflow
+
+```bash
+# 1. Check the hosted API
+oceangraph health
+
+# 2. Verify local configuration without leaking tokens
+oceangraph config
+
+# 3. Search paper section evidence
+oceangraph search-papers --query "How does ocean acidification affect coral reef calcification?" --top-k 5
+
+# 4. Search news event evidence
+oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
+
+# 5. Search both sources
+oceangraph search-evidence --query "marine heatwave impacts on coral bleaching" --top-k 5
+
+# 6. Browse local artifacts
+oceangraph run list
+oceangraph run show <run_id>
+```
+
+Search commands always save a local run package. Later commands read those artifacts instead of hiding everything inside terminal output.
 
 ## 📦 Outputs and Artifacts
 
@@ -433,4 +479,4 @@ oceangraph/
 
 ## 📄 License
 
-MIT
+This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.

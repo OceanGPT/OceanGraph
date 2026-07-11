@@ -33,7 +33,7 @@ OceanGraph CLI 关注一条清晰的用户路径：
 1. 安装 `oceangraph` 命令。
 2. 配置 OceanGraph API token。
 3. 检查 API health 和本地配置。
-4. 检索 paper/wiki 或 news/wiki evidence。
+4. 检索 paper 或 news evidence。
 5. 把每次检索保存为 `runs/<run_id>/` 本地 artifact 包。
 6. 基于已保存 evidence 生成 literature、event、concept 或 trend 报告。
 
@@ -47,8 +47,9 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [⚙️ 配置](#️-配置)
 - [🧪 环境与认证检查](#-环境与认证检查)
 - [🧩 支持的用户服务](#-支持的用户服务)
-- [🛠 CLI-First 工作流](#-cli-first-工作流)
+- [🔎 Evidence 检索命令](#-evidence-检索命令)
 - [🧠 报告命令](#-报告命令)
+- [🛠 CLI-First 工作流](#-cli-first-工作流)
 - [📦 输出与 Artifacts](#-输出与-artifacts)
 - [🚨 常见问题](#-常见问题)
 - [🗂 仓库结构](#-仓库结构)
@@ -169,7 +170,7 @@ export OCEANGRAPH_LLM_TIMEOUT=120
 | `OCEANGRAPH_API_BASE_URL` | 否 | `http://111.228.56.206:8688` | 托管 OceanGraph API 地址。 |
 | `OCEANGRAPH_API_KEY` | 检索、报告、auth 需要 | 空 | 个人 `og_live_...` token。 |
 | `OCEANGRAPH_RUNS_DIR` | 否 | `./runs` | 本地 run artifacts 保存目录。 |
-| `OCEANGRAPH_TIMEOUT` | 否 | `300` | HTTP 超时时间，单位秒；paper/wiki RAG 慢时可调大。 |
+| `OCEANGRAPH_TIMEOUT` | 否 | `300` | HTTP 超时时间，单位秒；paper RAG 慢时可调大。 |
 | `OCEANGRAPH_LLM_BASE_URL` | 可选 | 空 | 用于 synthesis 的 OpenAI-compatible LLM base URL。 |
 | `OCEANGRAPH_LLM_API_KEY` | 可选 | 空 | 用户自己的 LLM provider key。 |
 | `OCEANGRAPH_LLM_MODEL` | 可选 | 空 | provider 中的模型名。 |
@@ -223,18 +224,22 @@ export OCEANGRAPH_TIMEOUT=300
 
 | 命令 | 使用场景 | 主要输出 |
 | --- | --- | --- |
-| `oceangraph search-papers` | 围绕科学问题检索 paper/wiki 证据，并定位到 matched section 粒度。 | 带论文证据的 run artifacts。 |
-| `oceangraph search-events` | 围绕海洋事件和近期公共信号检索 news/wiki 证据。 | 带新闻证据的 run artifacts。 |
+| `oceangraph search-papers` | 围绕科学问题检索 paper 证据，并定位到 matched section 粒度。 | 带论文证据的 run artifacts。 |
+| `oceangraph search-events` | 围绕海洋事件和近期公共信号检索 news 证据。 | 带新闻证据的 run artifacts。 |
 | `oceangraph search-evidence` | 围绕同一主题一次性检索论文侧和新闻侧证据。 | 一个 combined evidence run。 |
+
+参数和用例详见 [🔎 Evidence 检索命令](#-evidence-检索命令)。
 
 ### 专题报告
 
 | 命令 | 使用场景 | 主要输出 |
 | --- | --- | --- |
-| `oceangraph report literature` | 把 paper/wiki/section evidence 组织成文献综述材料。 | `report-literature.md`。 |
-| `oceangraph report event` | 把 news/wiki evidence 组织成海洋事件分析报告。 | `report-event.md`。 |
+| `oceangraph report literature` | 把 paper section evidence 组织成文献综述材料。 | `report-literature.md`。 |
+| `oceangraph report event` | 把 news evidence 组织成海洋事件分析报告。 | `report-event.md`。 |
 | `oceangraph report concept` | 围绕明确概念解释定义、相关实体、科学证据和公共信号。 | `report-concept.md`。 |
 | `oceangraph report trend` | 结合长期研究线索和近期事件信号讨论趋势主题。 | `report-trend.md`。 |
+
+参数和用例详见 [🧠 报告命令](#-报告命令)。
 
 ### 现有输出管理
 
@@ -244,30 +249,46 @@ export OCEANGRAPH_TIMEOUT=300
 | `oceangraph run show <run_id>` | 查看某次 run 的 query、状态、evidence 数量和 artifact 路径。 | 紧凑 run 摘要。 |
 | `oceangraph run report <run_id>` | 不重新搜索，直接从已有 artifacts 重新生成基础 `summary.md`。 | 更新后的 `summary.md`。 |
 
-## 🛠 CLI-First 工作流
+## 🔎 Evidence 检索命令
+
+检索命令是收集 OceanGraph evidence 并保存本地 artifacts 的最轻量入口。它们只生成基础 `summary.md`；如果需要任务型 Markdown 报告，请使用 [🧠 报告命令](#-报告命令)。
+
+### 检索命令总表
+
+| 命令 | 适合场景 | 保存的 evidence |
+| --- | --- | --- |
+| `oceangraph search-papers` | 需要论文证据和 matched sections 的科学问题。 | `evidence.json` 中的 paper evidence。 |
+| `oceangraph search-events` | 近期海洋事件、新闻报道和公共信号。 | `evidence.json` 中的 news evidence。 |
+| `oceangraph search-evidence` | 同一主题下同时需要论文侧和新闻侧证据。 | 一个 run 中的 combined paper + news evidence。 |
+
+### 检索示例
 
 ```bash
-# 1. 检查托管 API
-oceangraph health
+oceangraph search-papers \
+  --query "How does ocean acidification affect coral reef calcification?" \
+  --top-k 5
 
-# 2. 检查本地配置，不泄漏 token
-oceangraph config
+oceangraph search-events \
+  --query "recent coral bleaching caused by marine heatwaves" \
+  --top-k 5 \
+  --time-range year
 
-# 3. 检索 paper/wiki section evidence
-oceangraph search-papers --query "How does ocean acidification affect coral reef calcification?" --top-k 5
-
-# 4. 检索 news/wiki event evidence
-oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
-
-# 5. 同时检索两类来源
-oceangraph search-evidence --query "marine heatwave impacts on coral bleaching" --top-k 5
-
-# 6. 浏览本地 artifacts
-oceangraph run list
-oceangraph run show <run_id>
+oceangraph search-evidence \
+  --query "marine heatwave impacts on coral bleaching" \
+  --top-k 5
 ```
 
-检索命令始终保存本地 run 包。后续命令读取这些 artifacts，而不是把所有结果只留在终端输出里。
+### 检索参数
+
+| 参数 | 适用命令 | 含义 |
+| --- | --- | --- |
+| `--query` | 所有 search 命令 | 用户主题或问题。 |
+| `--top-k` | 所有 search 命令 | 每类来源请求的 evidence 数量。 |
+| `--time-range` | news 和 combined search | 可选时间意图，例如服务支持时使用 `year`。 |
+| `--start-date`, `--end-date` | news 和 combined search | 可选日期边界。 |
+| `--types` | search 命令 | 可选 evidence type hints。 |
+
+每个 search 命令都会创建完整的 `runs/<run_id>/` 包，包含 `request.json`、`response.json`、`evidence.json`、`summary.md` 和 `metadata.json`。
 
 ## 🧠 报告命令
 
@@ -275,8 +296,8 @@ oceangraph run show <run_id>
 
 | 报告 | 输入方式 | 检索策略 | 主要内容 | 输出 |
 | --- | --- | --- | --- | --- |
-| `report literature` | `--query` 或已有 `run_id` | Paper/wiki evidence | evidence map、核心论文、matched sections、source links、可选 synthesis | `report-literature.md` |
-| `report event` | `--query` 或已有 `run_id` | News/wiki evidence | coverage、event clusters、source articles、timeline、可选 synthesis | `report-event.md` |
+| `report literature` | `--query` 或已有 `run_id` | Paper evidence | evidence map、核心论文、matched sections、source links、可选 synthesis | `report-literature.md` |
+| `report event` | `--query` 或已有 `run_id` | News evidence | coverage、event clusters、source articles、timeline、可选 synthesis | `report-event.md` |
 | `report concept` | 仅 `--query` | Paper + news evidence | working definition、相关实体、科学证据、公共信号、可选 synthesis | `report-concept.md` |
 | `report trend` | 仅 `--query` | Paper + news evidence | 时间语义、长期研究信号、近期事件信号、变化方向判断、证据缺口 | `report-trend.md` |
 
@@ -321,6 +342,31 @@ oceangraph report event <run_id>
 | `--start-date`, `--end-date` | event/trend/news search | 传给 API 的可选日期边界。 |
 | `--types` | search 命令 | 传给 API 的可选 evidence type hints。 |
 | `--llm-max-items` | report 命令 | 打包给可选 LLM synthesis 的 evidence 上限，默认 `12`。 |
+
+## 🛠 CLI-First 工作流
+
+```bash
+# 1. 检查托管 API
+oceangraph health
+
+# 2. 检查本地配置，不泄漏 token
+oceangraph config
+
+# 3. 检索 paper section evidence
+oceangraph search-papers --query "How does ocean acidification affect coral reef calcification?" --top-k 5
+
+# 4. 检索 news event evidence
+oceangraph search-events --query "recent coral bleaching caused by marine heatwaves" --top-k 5 --time-range year
+
+# 5. 同时检索两类来源
+oceangraph search-evidence --query "marine heatwave impacts on coral bleaching" --top-k 5
+
+# 6. 浏览本地 artifacts
+oceangraph run list
+oceangraph run show <run_id>
+```
+
+检索命令始终保存本地 run 包。后续命令读取这些 artifacts，而不是把所有结果只留在终端输出里。
 
 ## 📦 输出与 Artifacts
 
@@ -433,4 +479,4 @@ oceangraph/
 
 ## 📄 License
 
-MIT
+This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
