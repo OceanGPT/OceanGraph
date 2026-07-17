@@ -441,8 +441,6 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
 Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research" "$env:USERPROFILE\.codex\skills\oceangraph-research"
 ```
 
-The Skill is not installed automatically by `pip install`; it is an optional Codex integration on top of the CLI.
-
 ### 🟨 Use It in the Codex Desktop App
 
 For the desktop app, prefer user-level environment variables so the app can read your OceanGraph configuration after restart:
