@@ -466,7 +466,7 @@ Write a concept brief for ocean acidification for marine-science graduate studen
 
 ### 🟩 Use It in Codex CLI
 
-For a one-off terminal session, temporary PowerShell variables are enough because Codex CLI is launched from the same shell:
+For a one-off terminal session, temporary PowerShell variables are enough:
 
 ```powershell
 cd D:\oceangraph-test

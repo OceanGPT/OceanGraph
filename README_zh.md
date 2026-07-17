@@ -441,9 +441,7 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
 Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research" "$env:USERPROFILE\.codex\skills\oceangraph-research"
 ```
 
-`pip install` 只安装 OceanGraph CLI，不会自动安装 Codex Skill。Skill 是 CLI 之上的可选 Agent 集成。
-
-### 在 Codex 桌面端使用
+### 🟨 在 Codex 桌面端使用
 
 桌面端建议使用 Windows 用户级环境变量，这样重启 app 后 Codex 就能读取 OceanGraph 配置：
 
@@ -466,7 +464,7 @@ Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research" "$env:USERP
 请围绕 ocean acidification 写一份面向海洋方向研究生的概念说明。需要解释概念、列出论文证据和新闻信号、说明证据局限，并保存一份 Agent 加强版报告。
 ```
 
-### 在 Codex CLI 中使用
+### 🟩 在 Codex CLI 中使用
 
 如果是在终端里临时测试，可以在同一个 PowerShell 窗口里设置临时变量，再启动 Codex CLI：
 
@@ -483,7 +481,7 @@ codex -C D:\oceangraph-test
 
 ### Skill 输出
 
-当 Skill 处理报告类任务时，run 目录里可能会出现：
+> 当 Skill 处理报告类任务时，run 目录里可能会出现：
 
 ```text
 runs/<run_id>/
