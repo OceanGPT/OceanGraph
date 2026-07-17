@@ -444,29 +444,11 @@ agent-skills/
   claude/oceangraph-research/
 ```
 
-### Install for Codex
+### Setup
 
-First install the CLI and configure `OCEANGRAPH_API_KEY` as described above. Then copy the Codex entrypoint and shared references into your local Codex skills directory:
+Codex and Claude Code use the same OceanGraph CLI configuration. First install the CLI, get an `og_live_...` token, and make sure `oceangraph config`, `oceangraph health`, and `oceangraph auth status` work.
 
-```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills\oceangraph-research\references" | Out-Null
-Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research\*" "$env:USERPROFILE\.codex\skills\oceangraph-research"
-Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" "$env:USERPROFILE\.codex\skills\oceangraph-research\references"
-```
-
-### Install for Claude Code
-
-For project-local Claude Code usage, copy the Claude entrypoint and shared references into `.claude/skills`:
-
-```powershell
-New-Item -ItemType Directory -Force ".\.claude\skills\oceangraph-research\references" | Out-Null
-Copy-Item -Force ".\agent-skills\claude\oceangraph-research\skill.md" ".\.claude\skills\oceangraph-research\skill.md"
-Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" ".\.claude\skills\oceangraph-research\references"
-```
-
-### 🟨 Use It in the Codex Desktop App
-
-For the desktop app, prefer user-level environment variables so the app can read your OceanGraph configuration after restart:
+For desktop or long-lived Agent clients, set Windows user-level environment variables once, then restart Codex Desktop, Claude Code, terminals, or IDE windows:
 
 ```powershell
 [Environment]::SetEnvironmentVariable("OCEANGRAPH_API_BASE_URL", "http://111.228.56.206:8688", "User")
@@ -475,7 +457,25 @@ For the desktop app, prefer user-level environment variables so the app can read
 [Environment]::SetEnvironmentVariable("OCEANGRAPH_TIMEOUT", "300", "User")
 ```
 
-Restart the Codex desktop app, open your project folder, and ask:
+Install the Agent Skill entrypoint you need:
+
+```powershell
+# Codex
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills\oceangraph-research\references" | Out-Null
+Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research\*" "$env:USERPROFILE\.codex\skills\oceangraph-research"
+Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" "$env:USERPROFILE\.codex\skills\oceangraph-research\references"
+
+# Claude Code project-local skill
+New-Item -ItemType Directory -Force ".\.claude\skills\oceangraph-research\references" | Out-Null
+Copy-Item -Force ".\agent-skills\claude\oceangraph-research\skill.md" ".\.claude\skills\oceangraph-research\skill.md"
+Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" ".\.claude\skills\oceangraph-research\references"
+```
+
+For one-off terminal sessions, temporary `$env:...` variables are also fine as long as you launch Codex CLI or Claude Code from the same PowerShell window.
+
+### Use
+
+Open the project in Codex Desktop, Codex CLI, or Claude Code. First ask:
 
 ```text
 Please check my OceanGraph CLI setup. Run oceangraph config, oceangraph health, and oceangraph auth status. Do not search yet.
@@ -487,29 +487,6 @@ If configuration is valid, ask a research task:
 Write a concept brief for ocean acidification for marine-science graduate students. Separate paper evidence, news signals, evidence limits, and next search suggestions. Save an Agent-enhanced report.
 ```
 
-### 🟩 Use It in Codex CLI
-
-For a one-off terminal session, temporary PowerShell variables are enough:
-
-```powershell
-cd D:\oceangraph-test
-$env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
-$env:OCEANGRAPH_API_KEY="og_live_your_token_here"
-$env:OCEANGRAPH_RUNS_DIR="D:\oceangraph-test\runs"
-$env:OCEANGRAPH_TIMEOUT="300"
-codex -C D:\oceangraph-test
-```
-
-Then ask the same natural-language research tasks inside the terminal Codex session.
-
-### 🟦 Use It in Claude Code
-
-After installing the Claude Code skill and configuring `OCEANGRAPH_API_KEY`, ask Claude Code a natural-language task:
-
-```text
-Use OceanGraph to write a concept brief on ocean acidification. Separate paper evidence, news signals, evidence limits, and next search suggestions. Save an Agent-enhanced report.
-```
-
 ### Skill Outputs
 
 When the Skill handles a report-like request, the run directory may include:
@@ -517,7 +494,7 @@ When the Skill handles a report-like request, the run directory may include:
 ```text
 runs/<run_id>/
   report-concept.md             # deterministic CLI report
-  report-concept.agent.md       # Codex Agent-enhanced report
+  report-concept.agent.md       # Agent-enhanced report
   agent-synthesis.json          # machine-readable Agent provenance
 ```
 

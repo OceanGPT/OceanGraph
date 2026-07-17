@@ -444,29 +444,11 @@ agent-skills/
   claude/oceangraph-research/
 ```
 
-### 安装到 Codex
+### 设置
 
-先按前文安装 CLI，并配置好 `OCEANGRAPH_API_KEY`。然后把 Codex 入口和 shared references 复制到本机 Codex skills 目录：
+Codex 和 Claude Code 使用同一套 OceanGraph CLI 配置。先安装 CLI、获取 `og_live_...` token，并确认 `oceangraph config`、`oceangraph health`、`oceangraph auth status` 都能正常运行。
 
-```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills\oceangraph-research\references" | Out-Null
-Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research\*" "$env:USERPROFILE\.codex\skills\oceangraph-research"
-Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" "$env:USERPROFILE\.codex\skills\oceangraph-research\references"
-```
-
-### 安装到 Claude Code
-
-如果使用项目级 Claude Code Skill，可以把 Claude 入口和 shared references 复制到 `.claude/skills`：
-
-```powershell
-New-Item -ItemType Directory -Force ".\.claude\skills\oceangraph-research\references" | Out-Null
-Copy-Item -Force ".\agent-skills\claude\oceangraph-research\skill.md" ".\.claude\skills\oceangraph-research\skill.md"
-Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" ".\.claude\skills\oceangraph-research\references"
-```
-
-### 🟨 在 Codex 桌面端使用
-
-桌面端建议使用 Windows 用户级环境变量，这样重启 app 后 Codex 就能读取 OceanGraph 配置：
+对于桌面端或长期使用的 Agent client，建议一次性设置 Windows 用户级环境变量，然后重启 Codex Desktop、Claude Code、终端或 IDE：
 
 ```powershell
 [Environment]::SetEnvironmentVariable("OCEANGRAPH_API_BASE_URL", "http://111.228.56.206:8688", "User")
@@ -475,7 +457,25 @@ Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\
 [Environment]::SetEnvironmentVariable("OCEANGRAPH_TIMEOUT", "300", "User")
 ```
 
-然后重启 Codex 桌面端，打开项目目录，先让 Codex 检查配置：
+安装需要的 Agent Skill 入口：
+
+```powershell
+# Codex
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills\oceangraph-research\references" | Out-Null
+Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research\*" "$env:USERPROFILE\.codex\skills\oceangraph-research"
+Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" "$env:USERPROFILE\.codex\skills\oceangraph-research\references"
+
+# Claude Code 项目级 skill
+New-Item -ItemType Directory -Force ".\.claude\skills\oceangraph-research\references" | Out-Null
+Copy-Item -Force ".\agent-skills\claude\oceangraph-research\skill.md" ".\.claude\skills\oceangraph-research\skill.md"
+Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" ".\.claude\skills\oceangraph-research\references"
+```
+
+如果只是一次性终端测试，也可以使用临时 `$env:...`，但需要从同一个 PowerShell 窗口启动 Codex CLI 或 Claude Code。
+
+### 使用
+
+在 Codex Desktop、Codex CLI 或 Claude Code 中打开项目后，先检查配置：
 
 ```text
 请检查当前项目里的 OceanGraph CLI 配置。请运行 oceangraph config、oceangraph health、oceangraph auth status，不要做检索，不要生成报告。
@@ -487,29 +487,6 @@ Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\
 请围绕 ocean acidification 写一份面向海洋方向研究生的概念说明。需要解释概念、列出论文证据和新闻信号、说明证据局限，并保存一份 Agent 加强版报告。
 ```
 
-### 🟩 在 Codex CLI 中使用
-
-如果是在终端里临时测试，可以在同一个 PowerShell 窗口里设置临时变量，再启动 Codex CLI：
-
-```powershell
-cd D:\oceangraph-test
-$env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
-$env:OCEANGRAPH_API_KEY="og_live_your_token_here"
-$env:OCEANGRAPH_RUNS_DIR="D:\oceangraph-test\runs"
-$env:OCEANGRAPH_TIMEOUT="300"
-codex -C D:\oceangraph-test
-```
-
-进入终端 Codex 交互界面后，也可以直接输入自然语言研究任务。
-
-### 🟦 在 Claude Code 中使用
-
-安装 Claude Code Skill 并配置 `OCEANGRAPH_API_KEY` 后，可以直接输入自然语言任务：
-
-```text
-Use OceanGraph to write a concept brief on ocean acidification. Separate paper evidence, news signals, evidence limits, and next search suggestions. Save an Agent-enhanced report.
-```
-
 ### Skill 输出
 
 当 Skill 处理报告类任务时，run 目录里可能会出现：
@@ -517,7 +494,7 @@ Use OceanGraph to write a concept brief on ocean acidification. Separate paper e
 ```text
 runs/<run_id>/
   report-concept.md             # CLI deterministic 报告
-  report-concept.agent.md       # Codex Agent 增强报告
+  report-concept.agent.md       # Agent 增强报告
   agent-synthesis.json          # Agent 使用了哪些 artifacts 的机器可读记录
 ```
 
