@@ -43,7 +43,7 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [🧠 Evidence Report Commands](#-evidence-report-commands)
 - [🛠 CLI-First Workflow](#-cli-first-workflow)
 - [📦 Outputs and Artifacts](#-outputs-and-artifacts)
-- [🧑‍💻 Codex Skill](#-codex-skill)
+- [🧑‍💻 Codex Skill](#codex-skill)
 - [🚨 Troubleshooting](#-troubleshooting)
 - [🗂 Repository Layout](#-repository-layout)
 - [🧭 Roadmap](#-roadmap)
@@ -418,18 +418,19 @@ runs/<run_id>/
 
 `evidence.json` is designed to be readable by notebooks, scripts, and agent workflows. Most users can start from `summary.md` or `report-*.md`, then open `evidence.json` only when they need structured source records.
 
+<a id="codex-skill"></a>
+
 ## 🧑‍💻 Codex Skill
 
-OceanGraph also ships a Codex Skill for users who want an agent to run the CLI for them. The CLI remains the evidence layer: it searches OceanGraph, saves `runs/<run_id>/` artifacts, and creates deterministic reports. The Skill lets Codex read those artifacts, adapt the report structure to your natural-language request, and save an Agent-enhanced report next to the CLI output.
+OceanGraph also ships a Codex Skill for users who want an agent to run the CLI from natural-language research requests. The Skill still relies on the same `oceangraph` commands and local `runs/<run_id>/` artifacts.
 
-### Why Use the Skill?
+### CLI with LLM vs Agent Skill
 
-| CLI Only | Codex Skill |
+| CLI with LLM API | Agent Skill |
 | --- | --- |
-| You type exact `oceangraph ...` commands. | You describe the research task in natural language. |
-| The CLI creates deterministic `report-*.md` files. | Codex reads the artifacts and writes `report-*.agent.md`. |
-| Optional CLI LLM synthesis requires `OCEANGRAPH_LLM_*`. | The Skill uses Codex's own reasoning and does not require `OCEANGRAPH_LLM_*`. |
-| Best for reproducible command-line workflows. | Best for research-assistant workflows, rewriting, comparison, and follow-up planning. |
+| User enters exact CLI commands. | Agent decides when to use the Skill, which commands to run, and how to order them. |
+| Report structure is mostly fixed by the CLI workflow. | Agent can adjust report structure and detail level to the user's request. |
+| Programmatic and reproducible. | Flexible and convenient for research-assistant workflows. |
 
 ### Install the Skill
 

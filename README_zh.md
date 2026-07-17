@@ -43,7 +43,7 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [🧠 Evidence 报告命令](#-evidence-报告命令)
 - [🛠 CLI-First 工作流](#-cli-first-工作流)
 - [📦 输出与 Artifacts](#-输出与-artifacts)
-- [🧑‍💻 Codex Skill](#-codex-skill)
+- [🧑‍💻 Codex Skill](#codex-skill)
 - [🚨 常见问题](#-常见问题)
 - [🗂 仓库结构](#-仓库结构)
 - [🧭 Roadmap](#-roadmap)
@@ -418,18 +418,19 @@ runs/<run_id>/
 
 `evidence.json` 主要面向 notebook、脚本和 Agent 工作流读取。普通用户可以优先阅读 `summary.md` 或 `report-*.md`；只有需要结构化 source records 时，再打开 `evidence.json`。
 
+<a id="codex-skill"></a>
+
 ## 🧑‍💻 Codex Skill
 
-OceanGraph 也提供一个 Codex Skill，适合希望让 Codex 像研究助理一样自动编排 CLI 的用户。CLI 仍然是 evidence 获取底座：负责请求 OceanGraph API、保存 `runs/<run_id>/` artifacts、生成 deterministic 报告。Skill 则让 Codex 读取这些 artifacts，根据你的自然语言需求调整报告结构，并在同一个 run 目录下保存 Agent 增强版报告。
+OceanGraph 也提供一个 Codex Skill，适合希望让 Agent 根据自然语言研究任务自动调用 CLI 的用户。Skill 仍然依赖同一套 `oceangraph` 命令和本地 `runs/<run_id>/` artifacts。
 
-### 为什么使用 Skill？
+### CLI with LLM API vs Agent Skill
 
-| 只使用 CLI | 使用 Codex Skill |
+| CLI with LLM API | Agent Skill |
 | --- | --- |
-| 用户自己输入精确的 `oceangraph ...` 命令。 | 用户用自然语言描述研究任务。 |
-| CLI 生成 deterministic 的 `report-*.md`。 | Codex 读取 artifacts 后生成 `report-*.agent.md`。 |
-| CLI 内置 LLM synthesis 需要配置 `OCEANGRAPH_LLM_*`。 | Skill 使用 Codex 自身推理，不需要额外配置 `OCEANGRAPH_LLM_*`。 |
-| 更适合可复现的命令行流程。 | 更适合研究助理式的解释、改写、比较和下一步规划。 |
+| 用户输入精确命令。 | Agent 可根据用户自然语言判断何时使用 Skill、调用哪些命令、如何编排顺序。 |
+| report 编排结构固定。 | Agent 可根据用户具体要求，灵活调整 report 结构和内容。 |
+| 程序化。 | 灵活便捷。 |
 
 ### 安装 Skill
 
