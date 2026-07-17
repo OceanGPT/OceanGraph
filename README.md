@@ -446,7 +446,7 @@ agent-skills/
 
 ### Setup
 
-Codex and Claude Code use the same OceanGraph CLI configuration. First install the CLI, get an `og_live_...` token, and make sure `oceangraph config`, `oceangraph health`, and `oceangraph auth status` work.
+Codex and Claude Code use the same OceanGraph CLI configuration. First install the CLI following the above steps.
 
 For desktop or long-lived Agent clients, set Windows user-level environment variables once, then restart Codex Desktop, Claude Code, terminals, or IDE windows:
 
