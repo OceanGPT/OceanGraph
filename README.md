@@ -490,7 +490,7 @@ runs/<run_id>/
   agent-synthesis.json          # machine-readable Agent provenance
 ```
 
-Agent reports should keep normalized evidence and Agent synthesis visibly separate, and cite evidence IDs such as `P1`, `P2`, or `N1` when making claims.
+> Agent reports should keep normalized evidence and Agent synthesis visibly separate, and cite evidence IDs such as `P1`, `P2`, or `N1` when making claims.
 
 ## 🚨 Troubleshooting
 
