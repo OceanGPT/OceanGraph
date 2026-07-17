@@ -446,7 +446,7 @@ agent-skills/
 
 ### 设置
 
-Codex 和 Claude Code 使用同一套 OceanGraph CLI 配置。先按照上面的步骤安装 CLI。
+Codex 和 Claude Code 使用同一套 OceanGraph CLI 配置。先按照 [🚀 快速开始](#-快速开始) 中的步骤安装 CLI。
 
 对于桌面端或长期使用的 Agent client，建议一次性设置 Windows 用户级环境变量，然后重启 Codex Desktop、Claude Code、终端或 IDE：
 
