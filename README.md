@@ -443,7 +443,7 @@ Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research" "$env:USERP
 
 The Skill is not installed automatically by `pip install`; it is an optional Codex integration on top of the CLI.
 
-### Use It in the Codex Desktop App
+### 🟨 Use It in the Codex Desktop App
 
 For the desktop app, prefer user-level environment variables so the app can read your OceanGraph configuration after restart:
 
@@ -466,7 +466,7 @@ If configuration is valid, ask a research task:
 Write a concept brief for ocean acidification for marine-science graduate students. Separate paper evidence, news signals, evidence limits, and next search suggestions. Save an Agent-enhanced report.
 ```
 
-### Use It in Codex CLI
+### 🟩 Use It in Codex CLI
 
 For a one-off terminal session, temporary PowerShell variables are enough because Codex CLI is launched from the same shell:
 
