@@ -481,7 +481,7 @@ codex -C D:\oceangraph-test
 
 ### Skill 输出
 
-> 当 Skill 处理报告类任务时，run 目录里可能会出现：
+当 Skill 处理报告类任务时，run 目录里可能会出现：
 
 ```text
 runs/<run_id>/
@@ -490,7 +490,7 @@ runs/<run_id>/
   agent-synthesis.json          # Agent 使用了哪些 artifacts 的机器可读记录
 ```
 
-Agent 增强报告应明确区分 normalized evidence 和 Agent synthesis，并在关键判断旁标注 `P1`、`P2`、`N1` 等 evidence ID，方便用户核验。
+> Agent 增强报告应明确区分 normalized evidence 和 Agent synthesis，并在关键判断旁标注 `P1`、`P2`、`N1` 等 evidence ID，方便用户核验。
 
 ## 🚨 常见问题
 
