@@ -43,7 +43,7 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [🧠 Evidence Report Commands](#-evidence-report-commands)
 - [🛠 CLI-First Workflow](#-cli-first-workflow)
 - [📦 Outputs and Artifacts](#-outputs-and-artifacts)
-- [🧑‍💻 Codex Skill](#codex-skill)
+- [🧑‍💻 Agent Skills](#agent-skills)
 - [🚨 Troubleshooting](#-troubleshooting)
 - [🗂 Repository Layout](#-repository-layout)
 - [🧭 Roadmap](#-roadmap)
@@ -419,10 +419,11 @@ runs/<run_id>/
 `evidence.json` is designed to be readable by notebooks, scripts, and agent workflows. Most users can start from `summary.md` or `report-*.md`, then open `evidence.json` only when they need structured source records.
 
 <a id="codex-skill"></a>
+<a id="agent-skills"></a>
 
-## 🧑‍💻 Codex Skill
+## 🧑‍💻 Agent Skills
 
-OceanGraph also ships a Codex Skill for users who want an agent to run the CLI from natural-language research requests. The Skill still relies on the same `oceangraph` commands and local `runs/<run_id>/` artifacts.
+OceanGraph also ships Agent Skill entrypoints for users who want Codex or Claude Code to run the CLI from natural-language research requests. These skills still rely on the same `oceangraph` commands and local `runs/<run_id>/` artifacts.
 
 ### CLI with LLM vs Agent Skill
 
@@ -432,13 +433,35 @@ OceanGraph also ships a Codex Skill for users who want an agent to run the CLI f
 | Report structure is mostly fixed by the CLI workflow. | Agent can adjust report structure and detail level to the user's request. |
 | Programmatic and reproducible. | Flexible and convenient for research-assistant workflows. |
 
-### Install the Skill
+### Skill Layout
 
-First install the CLI and configure `OCEANGRAPH_API_KEY` as described above. Then copy the Skill into your local Codex skills directory:
+Platform entrypoints are thin wrappers. Shared workflow rules are maintained once:
+
+```text
+agent-skills/
+  shared/oceangraph-research/references/
+  codex/oceangraph-research/
+  claude/oceangraph-research/
+```
+
+### Install for Codex
+
+First install the CLI and configure `OCEANGRAPH_API_KEY` as described above. Then copy the Codex entrypoint and shared references into your local Codex skills directory:
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
-Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research" "$env:USERPROFILE\.codex\skills\oceangraph-research"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills\oceangraph-research\references" | Out-Null
+Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research\*" "$env:USERPROFILE\.codex\skills\oceangraph-research"
+Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" "$env:USERPROFILE\.codex\skills\oceangraph-research\references"
+```
+
+### Install for Claude Code
+
+For project-local Claude Code usage, copy the Claude entrypoint and shared references into `.claude/skills`:
+
+```powershell
+New-Item -ItemType Directory -Force ".\.claude\skills\oceangraph-research\references" | Out-Null
+Copy-Item -Force ".\agent-skills\claude\oceangraph-research\skill.md" ".\.claude\skills\oceangraph-research\skill.md"
+Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" ".\.claude\skills\oceangraph-research\references"
 ```
 
 ### 🟨 Use It in the Codex Desktop App
@@ -479,6 +502,14 @@ codex -C D:\oceangraph-test
 
 Then ask the same natural-language research tasks inside the terminal Codex session.
 
+### 🟦 Use It in Claude Code
+
+After installing the Claude Code skill and configuring `OCEANGRAPH_API_KEY`, ask Claude Code a natural-language task:
+
+```text
+Use OceanGraph to write a concept brief on ocean acidification. Separate paper evidence, news signals, evidence limits, and next search suggestions. Save an Agent-enhanced report.
+```
+
 ### Skill Outputs
 
 When the Skill handles a report-like request, the run directory may include:
@@ -513,7 +544,9 @@ README_zh.md
 LICENSE
 run_oceangraph.py
 agent-skills/
+  shared/oceangraph-research/references/
   codex/oceangraph-research/
+  claude/oceangraph-research/
 oceangraph/
   pyproject.toml
   README.md

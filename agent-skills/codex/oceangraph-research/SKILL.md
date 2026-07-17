@@ -7,14 +7,30 @@ description: "Use when Codex needs OceanGraph CLI for ocean and marine-science r
 
 Use OceanGraph CLI as the evidence acquisition layer. Do not reimplement the OceanGraph API client inside this skill. Prefer running `oceangraph` commands, then read the generated artifacts under `runs/<run_id>/`.
 
-Default Skill behavior: use the Agent's own reasoning to synthesize from OceanGraph artifacts. Do not require `OCEANGRAPH_LLM_*`. If CLI-generated `synthesis.json` or `llm-response*.json` already exists, treat it as optional supporting material, not as primary evidence.
+Default Skill behavior: use Codex's own reasoning to synthesize from OceanGraph artifacts. Do not require `OCEANGRAPH_LLM_*`. If CLI-generated `synthesis.json` or `llm-response*.json` already exists, treat it as optional supporting material, not as primary evidence.
 
-When the user asks for a report, review, brief, synthesis, or deliverable, produce two outputs:
+## Shared References
 
-1. A concise chat answer.
-2. A saved Agent-enhanced Markdown report in the run directory.
+This Codex entrypoint is intentionally thin. The shared OceanGraph workflow rules live in:
 
-Do not overwrite deterministic CLI files such as `report-concept.md` or `report-literature.md`. Save Agent-enhanced reports as `report-<type>.agent.md` and write a companion `agent-synthesis.json` describing what artifacts were used.
+```text
+../../shared/oceangraph-research/references/
+```
+
+When this skill is installed as a standalone directory, copy those shared files into:
+
+```text
+references/
+```
+
+Use local `references/` first when it exists; otherwise read the shared repository references above.
+
+Required references:
+
+- `commands.md` for command selection and aliases.
+- `artifacts.md` for evidence schema and Agent report writeback.
+- `workflows.md` for literature, event, concept, and trend report workflows.
+- `safety.md` for token handling, failure modes, and boundaries.
 
 ## Core Workflow
 
@@ -36,26 +52,8 @@ Do not overwrite deterministic CLI files such as `report-concept.md` or `report-
    - "Normalized evidence" comes from `evidence.json`.
    - "CLI report" comes from `report-*.md` or `summary.md`.
    - "CLI LLM synthesis" comes from saved synthesis artifacts if present.
-   - "Agent synthesis" is your own interpretation of the artifacts.
+   - "Agent synthesis" is Codex's interpretation of the artifacts.
 8. Include artifact paths and evidence IDs when useful for verification.
-
-## Command Selection
-
-Use these defaults:
-
-- Service check: `oceangraph health`
-- Local configuration: `oceangraph config`
-- Token check: `oceangraph auth status`
-- Usage check: `oceangraph auth usage`
-- Paper evidence: `oceangraph search-papers --query "<topic>" --top-k 5`
-- News/event evidence: `oceangraph search-events --query "<topic>" --top-k 5`
-- Combined paper + news evidence: `oceangraph search-evidence --query "<topic>" --top-k 5`
-- Literature material: `oceangraph report literature --query "<topic>" --top-k 5`
-- Event analysis: `oceangraph report event --query "<topic>" --top-k 5`
-- Concept brief: `oceangraph report concept --query "<concept>" --top-k 5`
-- Trend report: `oceangraph report trend --query "<topic>" --top-k 5`
-
-For detailed command behavior and aliases, read `references/commands.md`.
 
 ## Evidence Rules
 
@@ -65,16 +63,6 @@ For detailed command behavior and aliases, read `references/commands.md`.
 - Do not present paper-news alignment as verified unless a backend response provides explicit relation type, direction, IDs, and provenance.
 - Do not present wiki relation text as a multi-hop subgraph traversal unless explicit graph nodes/edges are available.
 
-For artifact schemas and evidence reading rules, read `references/artifacts.md`.
-
-## Report Workflows
-
-For literature, event, concept, and trend tasks, read `references/workflows.md` when the user asks for a report, brief, review, explanation, synthesis, or next-step research plan.
-
-Adapt section order and detail level to the user request. The reference workflows are defaults, not rigid templates. The saved Agent report should reflect both the default workflow and the user's specific requested audience, focus, order, and depth.
-
 ## Safety
 
 Never print full API keys. Never commit `.env`, `.oceangraph/secrets`, `runs/`, `runs-smoke/`, or raw tokens. If configuration is missing, tell the user which environment variable is needed without asking them to paste secrets into public text.
-
-For failure handling, old schema handling, and secret rules, read `references/safety.md`.

@@ -43,7 +43,7 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [🧠 Evidence 报告命令](#-evidence-报告命令)
 - [🛠 CLI-First 工作流](#-cli-first-工作流)
 - [📦 输出与 Artifacts](#-输出与-artifacts)
-- [🧑‍💻 Codex Skill](#codex-skill)
+- [🧑‍💻 Agent Skills](#agent-skills)
 - [🚨 常见问题](#-常见问题)
 - [🗂 仓库结构](#-仓库结构)
 - [🧭 Roadmap](#-roadmap)
@@ -419,10 +419,11 @@ runs/<run_id>/
 `evidence.json` 主要面向 notebook、脚本和 Agent 工作流读取。普通用户可以优先阅读 `summary.md` 或 `report-*.md`；只有需要结构化 source records 时，再打开 `evidence.json`。
 
 <a id="codex-skill"></a>
+<a id="agent-skills"></a>
 
-## 🧑‍💻 Codex Skill
+## 🧑‍💻 Agent Skills
 
-OceanGraph 也提供一个 Codex Skill，适合希望让 Agent 根据自然语言研究任务自动调用 CLI 的用户。Skill 仍然依赖同一套 `oceangraph` 命令和本地 `runs/<run_id>/` artifacts。
+OceanGraph 也提供 Agent Skill 入口，适合希望 Codex 或 Claude Code 根据自然语言研究任务自动调用 CLI 的用户。Skill 仍然依赖同一套 `oceangraph` 命令和本地 `runs/<run_id>/` artifacts。
 
 ### CLI with LLM API vs Agent Skill
 
@@ -432,13 +433,35 @@ OceanGraph 也提供一个 Codex Skill，适合希望让 Agent 根据自然语�
 | report 编排结构固定。 | Agent 可根据用户具体要求，灵活调整 report 结构和内容。 |
 | 程序化。 | 灵活便捷。 |
 
-### 安装 Skill
+### Skill 目录结构
 
-先按前文安装 CLI，并配置好 `OCEANGRAPH_API_KEY`。然后把 Skill 复制到本机 Codex skills 目录：
+平台入口很薄，真正的 OceanGraph 工作流规则只维护一份：
+
+```text
+agent-skills/
+  shared/oceangraph-research/references/
+  codex/oceangraph-research/
+  claude/oceangraph-research/
+```
+
+### 安装到 Codex
+
+先按前文安装 CLI，并配置好 `OCEANGRAPH_API_KEY`。然后把 Codex 入口和 shared references 复制到本机 Codex skills 目录：
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
-Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research" "$env:USERPROFILE\.codex\skills\oceangraph-research"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills\oceangraph-research\references" | Out-Null
+Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research\*" "$env:USERPROFILE\.codex\skills\oceangraph-research"
+Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" "$env:USERPROFILE\.codex\skills\oceangraph-research\references"
+```
+
+### 安装到 Claude Code
+
+如果使用项目级 Claude Code Skill，可以把 Claude 入口和 shared references 复制到 `.claude/skills`：
+
+```powershell
+New-Item -ItemType Directory -Force ".\.claude\skills\oceangraph-research\references" | Out-Null
+Copy-Item -Force ".\agent-skills\claude\oceangraph-research\skill.md" ".\.claude\skills\oceangraph-research\skill.md"
+Copy-Item -Recurse -Force ".\agent-skills\shared\oceangraph-research\references\*" ".\.claude\skills\oceangraph-research\references"
 ```
 
 ### 🟨 在 Codex 桌面端使用
@@ -479,6 +502,14 @@ codex -C D:\oceangraph-test
 
 进入终端 Codex 交互界面后，也可以直接输入自然语言研究任务。
 
+### 🟦 在 Claude Code 中使用
+
+安装 Claude Code Skill 并配置 `OCEANGRAPH_API_KEY` 后，可以直接输入自然语言任务：
+
+```text
+Use OceanGraph to write a concept brief on ocean acidification. Separate paper evidence, news signals, evidence limits, and next search suggestions. Save an Agent-enhanced report.
+```
+
 ### Skill 输出
 
 当 Skill 处理报告类任务时，run 目录里可能会出现：
@@ -513,7 +544,9 @@ README_zh.md
 LICENSE
 run_oceangraph.py
 agent-skills/
+  shared/oceangraph-research/references/
   codex/oceangraph-research/
+  claude/oceangraph-research/
 oceangraph/
   pyproject.toml
   README.md
