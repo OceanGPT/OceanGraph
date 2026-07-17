@@ -1,0 +1,4 @@
+display_name: OceanGraph Research
+short_description: OceanGraph evidence workflows
+default_prompt: Use OceanGraph to research a marine-science topic and produce an evidence-grounded answer with artifact paths.
+

@@ -21,10 +21,12 @@ class OceanGraphResponse:
 class OceanGraphClient:
     def __init__(self, config: OceanGraphConfig):
         self.config = config
+        self._session = requests.Session()
+        self._session.trust_env = False
 
     def health(self) -> OceanGraphResponse:
         url = f"{self.config.api_base_url}/api/health"
-        response = requests.get(url, timeout=self.config.timeout)
+        response = self._session.get(url, timeout=self.config.timeout)
         return OceanGraphResponse(response.status_code, _decode_response(response))
 
     def auth_status(self) -> OceanGraphResponse:
@@ -55,7 +57,7 @@ class OceanGraphClient:
                 "OCEANGRAPH_API_KEY is required for authenticated commands."
             )
         url = f"{self.config.api_base_url}{endpoint}"
-        response = requests.get(url, headers=self._auth_headers(), timeout=self.config.timeout)
+        response = self._session.get(url, headers=self._auth_headers(), timeout=self.config.timeout)
         return OceanGraphResponse(response.status_code, _decode_response(response))
 
     def _post_search(
@@ -75,7 +77,7 @@ class OceanGraphClient:
         if extra_body:
             body.update({key: value for key, value in extra_body.items() if value not in (None, "", [])})
         headers = self._auth_headers()
-        response = requests.post(url, json=body, headers=headers, timeout=self.config.timeout)
+        response = self._session.post(url, json=body, headers=headers, timeout=self.config.timeout)
         return OceanGraphResponse(response.status_code, _decode_response(response))
 
     def _auth_headers(self) -> Dict[str, str]:

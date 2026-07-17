@@ -43,6 +43,7 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [🧠 Evidence Report Commands](#-evidence-report-commands)
 - [🛠 CLI-First Workflow](#-cli-first-workflow)
 - [📦 Outputs and Artifacts](#-outputs-and-artifacts)
+- [🧑‍💻 Codex Skill](#-codex-skill)
 - [🚨 Troubleshooting](#-troubleshooting)
 - [🗂 Repository Layout](#-repository-layout)
 - [🧭 Roadmap](#-roadmap)
@@ -186,6 +187,17 @@ $env:OCEANGRAPH_API_KEY="og_live_your_token_here"
 $env:OCEANGRAPH_RUNS_DIR=".\runs"
 $env:OCEANGRAPH_TIMEOUT="300"
 ```
+
+The `$env:...` form is temporary for the current PowerShell window. To use OceanGraph CLI or the Codex desktop app across future sessions, set user-level variables once:
+
+```powershell
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_API_BASE_URL", "http://111.228.56.206:8688", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_API_KEY", "og_live_your_token_here", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_RUNS_DIR", "D:\oceangraph-test\runs", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_TIMEOUT", "300", "User")
+```
+
+Restart new terminals or the Codex desktop app after changing user-level variables.
 
 ### Linux / macOS
 
@@ -406,6 +418,81 @@ runs/<run_id>/
 
 `evidence.json` is designed to be readable by notebooks, scripts, and agent workflows. Most users can start from `summary.md` or `report-*.md`, then open `evidence.json` only when they need structured source records.
 
+## 🧑‍💻 Codex Skill
+
+OceanGraph also ships a Codex Skill for users who want an agent to run the CLI for them. The CLI remains the evidence layer: it searches OceanGraph, saves `runs/<run_id>/` artifacts, and creates deterministic reports. The Skill lets Codex read those artifacts, adapt the report structure to your natural-language request, and save an Agent-enhanced report next to the CLI output.
+
+### Why Use the Skill?
+
+| CLI Only | Codex Skill |
+| --- | --- |
+| You type exact `oceangraph ...` commands. | You describe the research task in natural language. |
+| The CLI creates deterministic `report-*.md` files. | Codex reads the artifacts and writes `report-*.agent.md`. |
+| Optional CLI LLM synthesis requires `OCEANGRAPH_LLM_*`. | The Skill uses Codex's own reasoning and does not require `OCEANGRAPH_LLM_*`. |
+| Best for reproducible command-line workflows. | Best for research-assistant workflows, rewriting, comparison, and follow-up planning. |
+
+### Install the Skill
+
+First install the CLI and configure `OCEANGRAPH_API_KEY` as described above. Then copy the Skill into your local Codex skills directory:
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
+Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research" "$env:USERPROFILE\.codex\skills\oceangraph-research"
+```
+
+The Skill is not installed automatically by `pip install`; it is an optional Codex integration on top of the CLI.
+
+### Use It in the Codex Desktop App
+
+For the desktop app, prefer user-level environment variables so the app can read your OceanGraph configuration after restart:
+
+```powershell
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_API_BASE_URL", "http://111.228.56.206:8688", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_API_KEY", "og_live_your_token_here", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_RUNS_DIR", "D:\oceangraph-test\runs", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_TIMEOUT", "300", "User")
+```
+
+Restart the Codex desktop app, open your project folder, and ask:
+
+```text
+Please check my OceanGraph CLI setup. Run oceangraph config, oceangraph health, and oceangraph auth status. Do not search yet.
+```
+
+If configuration is valid, ask a research task:
+
+```text
+Write a concept brief for ocean acidification for marine-science graduate students. Separate paper evidence, news signals, evidence limits, and next search suggestions. Save an Agent-enhanced report.
+```
+
+### Use It in Codex CLI
+
+For a one-off terminal session, temporary PowerShell variables are enough because Codex CLI is launched from the same shell:
+
+```powershell
+cd D:\oceangraph-test
+$env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
+$env:OCEANGRAPH_API_KEY="og_live_your_token_here"
+$env:OCEANGRAPH_RUNS_DIR="D:\oceangraph-test\runs"
+$env:OCEANGRAPH_TIMEOUT="300"
+codex -C D:\oceangraph-test
+```
+
+Then ask the same natural-language research tasks inside the terminal Codex session.
+
+### Skill Outputs
+
+When the Skill handles a report-like request, the run directory may include:
+
+```text
+runs/<run_id>/
+  report-concept.md             # deterministic CLI report
+  report-concept.agent.md       # Codex Agent-enhanced report
+  agent-synthesis.json          # machine-readable Agent provenance
+```
+
+Agent reports should keep normalized evidence and Agent synthesis visibly separate, and cite evidence IDs such as `P1`, `P2`, or `N1` when making claims.
+
 ## 🚨 Troubleshooting
 
 | Symptom | What to Check |
@@ -426,6 +513,8 @@ README_zh.md
 .gitignore
 LICENSE
 run_oceangraph.py
+agent-skills/
+  codex/oceangraph-research/
 oceangraph/
   pyproject.toml
   README.md

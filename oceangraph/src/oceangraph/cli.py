@@ -16,6 +16,19 @@ from .config import load_config
 from .evidence import NEWS_SOURCE, PAPER_SOURCE, merge_evidence, normalize_evidence
 
 
+def print(*values: Any, sep: str = " ", end: str = "\n", file: Any = None, flush: bool = False) -> None:
+    stream = file or sys.stdout
+    text = sep.join(str(value) for value in values) + end
+    try:
+        stream.write(text)
+    except UnicodeEncodeError:
+        encoding = getattr(stream, "encoding", None) or "utf-8"
+        safe_text = text.encode(encoding, errors="replace").decode(encoding, errors="replace")
+        stream.write(safe_text)
+    if flush:
+        stream.flush()
+
+
 @dataclass
 class SearchRunResult:
     status: str

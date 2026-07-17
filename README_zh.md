@@ -43,6 +43,7 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [🧠 Evidence 报告命令](#-evidence-报告命令)
 - [🛠 CLI-First 工作流](#-cli-first-工作流)
 - [📦 输出与 Artifacts](#-输出与-artifacts)
+- [🧑‍💻 Codex Skill](#-codex-skill)
 - [🚨 常见问题](#-常见问题)
 - [🗂 仓库结构](#-仓库结构)
 - [🧭 Roadmap](#-roadmap)
@@ -186,6 +187,17 @@ $env:OCEANGRAPH_API_KEY="og_live_your_token_here"
 $env:OCEANGRAPH_RUNS_DIR=".\runs"
 $env:OCEANGRAPH_TIMEOUT="300"
 ```
+
+`$env:...` 只在当前 PowerShell 窗口临时生效。若希望以后每次打开终端或 Codex 桌面端都能直接使用 OceanGraph，可以一次性设置 Windows 用户级环境变量：
+
+```powershell
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_API_BASE_URL", "http://111.228.56.206:8688", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_API_KEY", "og_live_your_token_here", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_RUNS_DIR", "D:\oceangraph-test\runs", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_TIMEOUT", "300", "User")
+```
+
+修改用户级环境变量后，需要重新打开终端或重启 Codex 桌面端。
 
 ### Linux / macOS
 
@@ -406,6 +418,81 @@ runs/<run_id>/
 
 `evidence.json` 主要面向 notebook、脚本和 Agent 工作流读取。普通用户可以优先阅读 `summary.md` 或 `report-*.md`；只有需要结构化 source records 时，再打开 `evidence.json`。
 
+## 🧑‍💻 Codex Skill
+
+OceanGraph 也提供一个 Codex Skill，适合希望让 Codex 像研究助理一样自动编排 CLI 的用户。CLI 仍然是 evidence 获取底座：负责请求 OceanGraph API、保存 `runs/<run_id>/` artifacts、生成 deterministic 报告。Skill 则让 Codex 读取这些 artifacts，根据你的自然语言需求调整报告结构，并在同一个 run 目录下保存 Agent 增强版报告。
+
+### 为什么使用 Skill？
+
+| 只使用 CLI | 使用 Codex Skill |
+| --- | --- |
+| 用户自己输入精确的 `oceangraph ...` 命令。 | 用户用自然语言描述研究任务。 |
+| CLI 生成 deterministic 的 `report-*.md`。 | Codex 读取 artifacts 后生成 `report-*.agent.md`。 |
+| CLI 内置 LLM synthesis 需要配置 `OCEANGRAPH_LLM_*`。 | Skill 使用 Codex 自身推理，不需要额外配置 `OCEANGRAPH_LLM_*`。 |
+| 更适合可复现的命令行流程。 | 更适合研究助理式的解释、改写、比较和下一步规划。 |
+
+### 安装 Skill
+
+先按前文安装 CLI，并配置好 `OCEANGRAPH_API_KEY`。然后把 Skill 复制到本机 Codex skills 目录：
+
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codex\skills" | Out-Null
+Copy-Item -Recurse -Force ".\agent-skills\codex\oceangraph-research" "$env:USERPROFILE\.codex\skills\oceangraph-research"
+```
+
+`pip install` 只安装 OceanGraph CLI，不会自动安装 Codex Skill。Skill 是 CLI 之上的可选 Agent 集成。
+
+### 在 Codex 桌面端使用
+
+桌面端建议使用 Windows 用户级环境变量，这样重启 app 后 Codex 就能读取 OceanGraph 配置：
+
+```powershell
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_API_BASE_URL", "http://111.228.56.206:8688", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_API_KEY", "og_live_your_token_here", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_RUNS_DIR", "D:\oceangraph-test\runs", "User")
+[Environment]::SetEnvironmentVariable("OCEANGRAPH_TIMEOUT", "300", "User")
+```
+
+然后重启 Codex 桌面端，打开项目目录，先让 Codex 检查配置：
+
+```text
+请检查当前项目里的 OceanGraph CLI 配置。请运行 oceangraph config、oceangraph health、oceangraph auth status，不要做检索，不要生成报告。
+```
+
+确认通过后，就可以直接提出研究任务：
+
+```text
+请围绕 ocean acidification 写一份面向海洋方向研究生的概念说明。需要解释概念、列出论文证据和新闻信号、说明证据局限，并保存一份 Agent 加强版报告。
+```
+
+### 在 Codex CLI 中使用
+
+如果是在终端里临时测试，可以在同一个 PowerShell 窗口里设置临时变量，再启动 Codex CLI：
+
+```powershell
+cd D:\oceangraph-test
+$env:OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
+$env:OCEANGRAPH_API_KEY="og_live_your_token_here"
+$env:OCEANGRAPH_RUNS_DIR="D:\oceangraph-test\runs"
+$env:OCEANGRAPH_TIMEOUT="300"
+codex -C D:\oceangraph-test
+```
+
+进入终端 Codex 交互界面后，也可以直接输入自然语言研究任务。
+
+### Skill 输出
+
+当 Skill 处理报告类任务时，run 目录里可能会出现：
+
+```text
+runs/<run_id>/
+  report-concept.md             # CLI deterministic 报告
+  report-concept.agent.md       # Codex Agent 增强报告
+  agent-synthesis.json          # Agent 使用了哪些 artifacts 的机器可读记录
+```
+
+Agent 增强报告应明确区分 normalized evidence 和 Agent synthesis，并在关键判断旁标注 `P1`、`P2`、`N1` 等 evidence ID，方便用户核验。
+
 ## 🚨 常见问题
 
 | 现象 | 检查方式 |
@@ -426,6 +513,8 @@ README_zh.md
 .gitignore
 LICENSE
 run_oceangraph.py
+agent-skills/
+  codex/oceangraph-research/
 oceangraph/
   pyproject.toml
   README.md
