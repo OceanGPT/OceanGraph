@@ -28,7 +28,12 @@ class OpenAICompatibleLLMClient:
         *,
         temperature: float = 0.2,
         response_format: Optional[Dict[str, str]] = None,
+        max_tokens: Optional[int] = None,
     ) -> LLMResponse:
+        if not self.config.allows_network:
+            raise OceanGraphLLMError(
+                "Network access is disabled by the OceanGraph offline policy."
+            )
         if not self.config.has_llm_api_key:
             raise OceanGraphLLMError(
                 "OCEANGRAPH_LLM_API_KEY is required for LLM synthesis."
@@ -48,6 +53,8 @@ class OpenAICompatibleLLMClient:
         }
         if response_format:
             body["response_format"] = response_format
+        if max_tokens is not None:
+            body["max_tokens"] = int(max_tokens)
         response = requests.post(
             f"{self.config.llm_base_url}/chat/completions",
             json=body,

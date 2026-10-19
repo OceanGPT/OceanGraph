@@ -42,12 +42,14 @@ def test_llm_client_posts_openai_compatible_request(monkeypatch):
     response = client.chat_completion(
         [{"role": "user", "content": "Return JSON."}],
         response_format={"type": "json_object"},
+        max_tokens=1200,
     )
 
     assert response.status_code == 200
     assert calls[0]["url"] == "https://llm.example.test/v1/chat/completions"
     assert calls[0]["json"]["model"] == "test-model"
     assert calls[0]["json"]["response_format"] == {"type": "json_object"}
+    assert calls[0]["json"]["max_tokens"] == 1200
     assert calls[0]["headers"]["Authorization"] == f"Bearer {llm_key}"
     assert calls[0]["timeout"] == 45
     assert llm_key not in str(calls[0]["json"])

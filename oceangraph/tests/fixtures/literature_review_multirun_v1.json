@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "description": "Five raw paper-search rounds covering mechanism, regional evidence, long-term monitoring, conflict signals, repeated sections, and missing method/region metadata.",
+  "goal": "How do marine heatwaves affect coral bleaching?",
+  "constraints": {
+    "after_year": 2015,
+    "region": "Great Barrier Reef",
+    "object": "coral"
+  },
+  "runs": [
+    {
+      "run_id": "RUN-LR-01",
+      "action_id": "QA-0001",
+      "response": {
+        "evidence": [
+          {
+            "type": "paper_section",
+            "score": 0.98,
+            "paper": {"id": "P-MECH", "title": "Physiological mechanisms of heat-driven coral bleaching", "year": 2021, "venue": "Fixture Marine Science", "doi": "https://doi.org/10.0000/mech"},
+            "section": {"id": "P-MECH#overview", "title": "Overview", "summary": "Thermal stress activates a physiological mechanism and cellular pathway associated with coral bleaching.", "keywords": ["physiological mechanism", "thermal stress pathway"]}
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "RUN-LR-02",
+      "action_id": "QA-0002",
+      "response": {
+        "evidence": [
+          {
+            "type": "paper_section",
+            "score": 0.96,
+            "paper": {"id": "P-MECH", "title": "Physiological mechanisms of heat-driven coral bleaching", "year": 2021, "venue": "Fixture Marine Science", "doi": "https://doi.org/10.0000/mech"},
+            "section": {"id": "P-MECH#pathway", "title": "Pathway", "summary": "The returned section describes the same physiological pathway in additional detail.", "keywords": ["physiological pathway"]}
+          },
+          {
+            "type": "paper_section",
+            "score": 0.90,
+            "paper": {"id": "P-DRIVER", "title": "Drivers and mechanisms of bleaching susceptibility", "year": 2020, "venue": "Fixture Coral Journal", "doi": "https://doi.org/10.0000/driver"},
+            "section": {"id": "P-DRIVER#results", "title": "Results", "summary": "A causal process links accumulated marine heat exposure with bleaching susceptibility.", "keywords": ["causal process", "driver"]}
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "RUN-LR-03",
+      "action_id": "QA-0003",
+      "response": {
+        "evidence": [
+          {
+            "type": "paper_section",
+            "score": 0.92,
+            "paper": {"id": "P-REGION", "title": "Marine heatwave impacts on the Great Barrier Reef", "year": 2022, "venue": "Fixture Reef Reports", "doi": "https://doi.org/10.0000/region"},
+            "section": {"id": "P-REGION#results", "title": "Regional results", "summary": "Field surveys across the Great Barrier Reef recorded bleaching during marine heatwave exposure.", "keywords": ["Great Barrier Reef", "field survey"]}
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "RUN-LR-04",
+      "action_id": "QA-0004",
+      "response": {
+        "evidence": [
+          {
+            "type": "paper_section",
+            "score": 0.89,
+            "paper": {"id": "P-MONITOR", "title": "Long-term monitoring of reef thermal stress", "year": 2023, "venue": "Fixture Monitoring Letters", "doi": "https://doi.org/10.0000/monitor", "study_start_year": 2001, "study_end_year": 2020},
+            "section": {"id": "P-MONITOR#methods", "title": "Methods", "summary": "Long-term monitoring combined a time series with satellite observation of reef thermal stress.", "keywords": ["long-term monitoring", "time series", "satellite"]}
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "RUN-LR-05",
+      "action_id": "QA-0005",
+      "response": {
+        "evidence": [
+          {
+            "type": "paper_section",
+            "score": 0.84,
+            "paper": {"id": "P-CONFLICT", "title": "Boundary conditions in bleaching responses", "year": 2019, "doi": "https://doi.org/10.0000/conflict"},
+            "section": {"id": "P-CONFLICT#discussion", "title": "Discussion", "summary": "One subgroup showed no significant bleaching response, indicating a boundary condition for the reported relationship.", "keywords": ["no significant", "boundary condition"]}
+          }
+        ]
+      }
+    }
+  ]
+}

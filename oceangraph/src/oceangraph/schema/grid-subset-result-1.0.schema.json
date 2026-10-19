@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/grid-subset-result-1.0.schema.json",
+  "title": "OceanGraph gridded subset result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "dataset_id", "status", "source", "query",
+    "subset_reference", "summary", "per_variable", "records", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "dataset_id": {"const": "DATASET-NOAA-CRW-5KM-V3.1"},
+    "status": {"const": "success"},
+    "source": {"$ref": "#/$defs/source"},
+    "query": {"$ref": "#/$defs/query"},
+    "subset_reference": {"$ref": "#/$defs/subsetReference"},
+    "summary": {"$ref": "#/$defs/summary"},
+    "per_variable": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/variableSummary"}
+    },
+    "records": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/cellRecord"}
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "file_name", "size", "sha256", "format"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "file_name": {"type": "string", "minLength": 1},
+        "size": {"type": "integer", "minimum": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "format": {"const": "NetCDF"}
+      }
+    },
+    "canonicalVariable": {
+      "enum": [
+        "sea_surface_temperature", "sea_surface_temperature_anomaly",
+        "coral_bleaching_hotspot", "degree_heating_week"
+      ]
+    },
+    "semanticType": {
+      "enum": [
+        "absolute_temperature", "temperature_anomaly",
+        "instantaneous_heat_stress", "cumulative_heat_stress"
+      ]
+    },
+    "nullableDate": {"type": ["string", "null"], "format": "date"},
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variables", "bbox", "start_date", "end_date", "aggregation"],
+      "properties": {
+        "variables": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/canonicalVariable"}
+        },
+        "bbox": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "array",
+              "prefixItems": [
+                {"type": "number", "minimum": -180, "maximum": 180},
+                {"type": "number", "minimum": -90, "maximum": 90},
+                {"type": "number", "minimum": -180, "maximum": 180},
+                {"type": "number", "minimum": -90, "maximum": 90}
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        },
+        "start_date": {"$ref": "#/$defs/nullableDate"},
+        "end_date": {"$ref": "#/$defs/nullableDate"},
+        "aggregation": {"enum": ["summary", "none"]}
+      }
+    },
+    "indexArray": {
+      "type": "array",
+      "items": {"type": "integer", "minimum": 0},
+      "uniqueItems": true
+    },
+    "numberArray": {"type": "array", "items": {"type": "number"}},
+    "subsetReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend", "format", "xarray_compatible", "path", "source_sha256",
+        "dimension_order", "coordinate_names", "selected_indices", "selected_coordinates"
+      ],
+      "properties": {
+        "backend": {"const": "scipy.io.netcdf_file"},
+        "format": {"const": "NetCDF3"},
+        "xarray_compatible": {"const": true},
+        "path": {"type": "string", "minLength": 1},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "dimension_order": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "coordinate_names": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["time", "latitude", "longitude"],
+          "properties": {
+            "time": {"type": "string", "minLength": 1},
+            "latitude": {"type": "string", "minLength": 1},
+            "longitude": {"type": "string", "minLength": 1}
+          }
+        },
+        "selected_indices": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["time", "latitude", "longitude"],
+          "properties": {
+            "time": {"$ref": "#/$defs/indexArray"},
+            "latitude": {"$ref": "#/$defs/indexArray"},
+            "longitude": {"$ref": "#/$defs/indexArray"}
+          }
+        },
+        "selected_coordinates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["time", "latitude", "longitude", "longitude_original"],
+          "properties": {
+            "time": {"type": "array", "items": {"type": "string", "format": "date-time"}},
+            "latitude": {"$ref": "#/$defs/numberArray"},
+            "longitude": {"$ref": "#/$defs/numberArray"},
+            "longitude_original": {"$ref": "#/$defs/numberArray"}
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "time_steps_selected", "latitude_cells_selected", "longitude_cells_selected",
+        "spatial_cells_selected", "candidate_values", "valid_values", "missing_values",
+        "coverage_fraction", "records_returned"
+      ],
+      "properties": {
+        "time_steps_selected": {"type": "integer", "minimum": 0},
+        "latitude_cells_selected": {"type": "integer", "minimum": 0},
+        "longitude_cells_selected": {"type": "integer", "minimum": 0},
+        "spatial_cells_selected": {"type": "integer", "minimum": 0},
+        "candidate_values": {"type": "integer", "minimum": 0},
+        "valid_values": {"type": "integer", "minimum": 0},
+        "missing_values": {"type": "integer", "minimum": 0},
+        "coverage_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "records_returned": {"type": "integer", "minimum": 0}
+      }
+    },
+    "statistics": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minimum", "maximum", "mean"],
+          "properties": {
+            "minimum": {"type": "number"},
+            "maximum": {"type": "number"},
+            "mean": {"type": "number"}
+          }
+        }
+      ]
+    },
+    "variableSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variable", "source_variable", "semantic_type", "definition", "units",
+        "candidate_cells", "valid_cells", "missing_cells", "coverage_fraction", "statistics"
+      ],
+      "properties": {
+        "variable": {"$ref": "#/$defs/canonicalVariable"},
+        "source_variable": {"enum": ["CRW_SST", "CRW_SSTA", "CRW_HOTSPOT", "CRW_DHW"]},
+        "semantic_type": {"$ref": "#/$defs/semanticType"},
+        "definition": {"type": "string", "minLength": 1},
+        "units": {"type": "string", "minLength": 1},
+        "candidate_cells": {"type": "integer", "minimum": 0},
+        "valid_cells": {"type": "integer", "minimum": 0},
+        "missing_cells": {"type": "integer", "minimum": 0},
+        "coverage_fraction": {"type": "number", "minimum": 0, "maximum": 1},
+        "statistics": {"$ref": "#/$defs/statistics"}
+      }
+    },
+    "cellRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cell_id", "record_kind", "variable", "source_variable", "semantic_type",
+        "definition", "value", "units", "observed_at", "latitude", "longitude",
+        "longitude_original", "source_indices", "crs", "source_sha256"
+      ],
+      "properties": {
+        "cell_id": {"type": "string", "pattern": "^GRID-CELL-[a-f0-9]{20}$"},
+        "record_kind": {"const": "source_product_value"},
+        "variable": {"$ref": "#/$defs/canonicalVariable"},
+        "source_variable": {"enum": ["CRW_SST", "CRW_SSTA", "CRW_HOTSPOT", "CRW_DHW"]},
+        "semantic_type": {"$ref": "#/$defs/semanticType"},
+        "definition": {"type": "string", "minLength": 1},
+        "value": {"type": "number"},
+        "units": {"type": "string", "minLength": 1},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "longitude_original": {"type": "number"},
+        "source_indices": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["time", "latitude", "longitude"],
+          "properties": {
+            "time": {"type": "integer", "minimum": 0},
+            "latitude": {"type": "integer", "minimum": 0},
+            "longitude": {"type": "integer", "minimum": 0}
+          }
+        },
+        "crs": {"type": "string", "enum": ["EPSG:4326", "OGC:CRS84"]},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

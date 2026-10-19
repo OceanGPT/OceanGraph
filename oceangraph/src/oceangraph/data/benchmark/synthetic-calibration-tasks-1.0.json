@@ -1,0 +1,36 @@
+{
+  "benchmark_id": "BM-synthetic-calibration",
+  "benchmark_version": "1.0",
+  "schema_version": "1.0",
+  "tasks": [
+    {
+      "allowed_arms": [
+        "claim_observation"
+      ],
+      "category": "data_analysis",
+      "inputs": [
+        {
+          "name": "synthetic-input",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "question": "Can the frozen evidence and analysis be reproduced?",
+      "required_metrics": [
+        "retrieval_precision",
+        "reference_coverage",
+        "unique_evidence_gain",
+        "duplicate_rate",
+        "citation_resolvability",
+        "claim_relation_macro_f1",
+        "provenance_completeness",
+        "unknown_preservation",
+        "graph_reference_closure",
+        "analysis_reproducibility",
+        "api_requests",
+        "model_calls",
+        "wall_time_seconds"
+      ],
+      "task_id": "SYN-001"
+    }
+  ]
+}

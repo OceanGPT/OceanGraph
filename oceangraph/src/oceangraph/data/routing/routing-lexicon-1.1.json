@@ -1,0 +1,166 @@
+{
+  "schema_version": "1.1",
+  "ocean_context_terms": [
+    "ocean",
+    "oceanic",
+    "marine",
+    "sea ",
+    "sea-",
+    "seawater",
+    "sea ice",
+    "coral",
+    "reef",
+    "coastal",
+    "estuary",
+    "estuarine",
+    "seagrass",
+    "blue carbon",
+    "kelp",
+    "plankton",
+    "fishery",
+    "fisheries",
+    "boundary current",
+    "upwelling",
+    "enso",
+    "el niño",
+    "el nino",
+    "tuna",
+    "pelagic fish",
+    "fjord",
+    "fjords",
+    "deep sea",
+    "deep-sea",
+    "seabed",
+    "benthic",
+    "bottom water",
+    "antarctic bottom water",
+    "gyre",
+    "subpolar gyre",
+    "mangrove",
+    "mangroves",
+    "salinity stratification",
+    "海洋",
+    "海水",
+    "海域",
+    "海岸",
+    "近海",
+    "近岸",
+    "珊瑚",
+    "渔业",
+    "赤潮",
+    "海温",
+    "洋流",
+    "大洋",
+    "海冰",
+    "海草",
+    "蓝碳",
+    "边界流",
+    "海洋酸化",
+    "海洋脱氧",
+    "海洋缺氧",
+    "上升流",
+    "海洋环流",
+    "海洋盐度",
+    "浮游生物",
+    "厄尔尼诺",
+    "金枪鱼",
+    "远洋鱼",
+    "峡湾",
+    "深海",
+    "海底",
+    "底栖",
+    "底层水",
+    "南极底层水",
+    "副极地环流",
+    "红树林"
+  ],
+  "research_action_terms": [
+    "论文",
+    "文献",
+    "证据",
+    "综述",
+    "研究",
+    "趋势",
+    "事件调查",
+    "说法",
+    "主张",
+    "假设",
+    "paper",
+    "evidence",
+    "review",
+    "study",
+    "trend",
+    "investigat",
+    "claim",
+    "hypothesis"
+  ],
+  "translation_terms": [
+    "翻译",
+    "translate",
+    "translation"
+  ],
+  "weather_terms": [
+    "天气",
+    "天气预报",
+    "weather",
+    "forecast",
+    "明天温度",
+    "today's temperature"
+  ],
+  "intent_composites": [
+    {
+      "name": "bounded-paper-leads",
+      "skill_id": "ocean-quick-evidence",
+      "weight": 3,
+      "all_term_groups": [
+        ["论文", "文献", "paper", "papers", "literature"],
+        ["少量", "几条", "几篇", "线索", "small set", "a few", "few papers"]
+      ]
+    },
+    {
+      "name": "structured-literature-synthesis",
+      "skill_id": "ocean-literature-review",
+      "weight": 3,
+      "all_term_groups": [
+        ["系统梳理", "系统整理", "synthesize", "organize"],
+        ["研究方法", "主要结论", "争议", "阅读顺序", "methods", "findings", "controvers", "reading order"]
+      ]
+    },
+    {
+      "name": "bounded-time-change",
+      "skill_id": "ocean-trend-report",
+      "weight": 3,
+      "all_term_groups": [
+        ["过去十年", "过去二十年", "过去三十年", "since 19", "since 20", "over the past decade", "over the past two decades", "over the past three decades"],
+        ["变化", "持续", "增强", "增加", "加剧", "变暖", "change", "persist", "increase", "intensif", "warming"]
+      ]
+    },
+    {
+      "name": "claim-assessment",
+      "skill_id": "ocean-claim-verifier",
+      "weight": 5,
+      "all_term_groups": [
+        ["核查", "核验", "验证", "评估", "assess", "verify", "check"],
+        ["说法", "主张", "claim", "statement"]
+      ]
+    },
+    {
+      "name": "hypothesis-prior-art",
+      "skill_id": "ocean-hypothesis-grounding",
+      "weight": 7,
+      "all_term_groups": [
+        ["假设", "想法", "idea", "hypothesis"],
+        ["查重", "先例", "已有工作", "重叠", "prior art", "novelty", "overlap", "already exists"]
+      ]
+    },
+    {
+      "name": "observation-data-validation",
+      "skill_id": "ocean-data-validation",
+      "weight": 6,
+      "all_term_groups": [
+        ["观测数据", "分析结果", "dataset match", "analysis result", "observations"],
+        ["验证", "检验", "validate", "test"]
+      ]
+    }
+  ]
+}

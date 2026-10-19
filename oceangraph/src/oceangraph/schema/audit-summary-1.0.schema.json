@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/audit-summary-1.0.schema.json",
+  "title": "OceanGraph Workspace Audit Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "audit_id", "workspace_id", "generated_at", "status", "counts", "history_error_counts", "current_error_counts", "usable_run_ids", "affected_scope", "failed_operations", "resume_candidates", "current_operations", "redaction", "limitations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "audit_id": {"type": "string", "pattern": "^AUD-[a-f0-9]{20}$"},
+    "workspace_id": {"$ref": "#/$defs/identifier"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["success", "partial", "failed", "running"]},
+    "counts": {"$ref": "#/$defs/counts"},
+    "history_error_counts": {"$ref": "#/$defs/errorCounts"},
+    "current_error_counts": {"$ref": "#/$defs/errorCounts"},
+    "usable_run_ids": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+    "affected_scope": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 160}},
+    "failed_operations": {"type": "array", "items": {"$ref": "#/$defs/failedOperation"}},
+    "resume_candidates": {"type": "array", "items": {"$ref": "#/$defs/resumeCandidate"}},
+    "current_operations": {"type": "array", "items": {"$ref": "#/$defs/currentOperation"}},
+    "redaction": {"$ref": "#/$defs/redaction"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "nullableIdentifier": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "errorClass": {"enum": ["authentication", "authorization", "rate_limit", "connection", "timeout", "server", "request", "schema", "parse", "data_quality", "budget_exhausted", "user_cancelled", "capability", "unknown"]},
+    "errorCounts": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/errorClass"},
+      "additionalProperties": {"type": "integer", "minimum": 1}
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["events", "operations", "current_success", "current_partial", "current_failed", "current_running"],
+      "properties": {
+        "events": {"type": "integer", "minimum": 0},
+        "operations": {"type": "integer", "minimum": 0},
+        "current_success": {"type": "integer", "minimum": 0},
+        "current_partial": {"type": "integer", "minimum": 0},
+        "current_failed": {"type": "integer", "minimum": 0},
+        "current_running": {"type": "integer", "minimum": 0}
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "path", "resumable"],
+      "properties": {
+        "kind": {"enum": ["retrieval", "analysis", "orchestration", "simple_task"]},
+        "id": {"$ref": "#/$defs/identifier"},
+        "path": {"type": "string", "minLength": 1, "maxLength": 300},
+        "resumable": {"const": true}
+      }
+    },
+    "recoveryCheckpoint": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["kind", "id", "path", "resumable"],
+      "properties": {
+        "kind": {"enum": ["retrieval", "analysis", "orchestration", "simple_task"]},
+        "id": {"$ref": "#/$defs/identifier"},
+        "path": {"type": "string", "minLength": 1, "maxLength": 300},
+        "resumable": {"type": "boolean"}
+      }
+    },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["class", "code", "message", "retryable", "http_status", "provider_request_id", "provider_request_id_status"],
+      "properties": {
+        "class": {"$ref": "#/$defs/errorClass"},
+        "code": {"type": "string", "minLength": 1, "maxLength": 120},
+        "message": {"type": "string", "minLength": 1, "maxLength": 500},
+        "retryable": {"type": "boolean"},
+        "http_status": {"type": ["integer", "null"], "minimum": 100, "maximum": 599},
+        "provider_request_id": {"type": ["string", "null"], "minLength": 1, "maxLength": 256},
+        "provider_request_id_status": {"enum": ["provided", "not_returned", "unavailable_before_headers"]}
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reason", "checkpoint"],
+      "properties": {
+        "decision": {"enum": ["none", "retry_recommended", "resume_checkpoint", "manual_action", "abort"]},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 300},
+        "checkpoint": {"$ref": "#/$defs/recoveryCheckpoint"}
+      }
+    },
+    "failedOperation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation_id", "run_id", "stage", "action", "attempt", "status", "affected_scope", "error", "recovery"],
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/identifier"},
+        "run_id": {"$ref": "#/$defs/nullableIdentifier"},
+        "stage": {"enum": ["retrieval", "normalization", "synthesis", "analysis", "orchestration", "web_job"]},
+        "action": {"type": "string", "minLength": 1, "maxLength": 160},
+        "attempt": {"type": "integer", "minimum": 1},
+        "status": {"enum": ["partial", "failed", "cancelled"]},
+        "affected_scope": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 160}},
+        "error": {"$ref": "#/$defs/error"},
+        "recovery": {"$ref": "#/$defs/recovery"}
+      }
+    },
+    "resumeCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation_id", "run_id", "stage", "checkpoint"],
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/identifier"},
+        "run_id": {"$ref": "#/$defs/nullableIdentifier"},
+        "stage": {"enum": ["retrieval", "normalization", "synthesis", "analysis", "orchestration", "web_job"]},
+        "checkpoint": {"$ref": "#/$defs/checkpoint"}
+      }
+    },
+    "currentOperation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation_id", "run_id", "stage", "source", "action", "attempt", "required", "status", "evidence_usable", "error_class", "recovery_decision"],
+      "properties": {
+        "operation_id": {"$ref": "#/$defs/identifier"},
+        "run_id": {"$ref": "#/$defs/nullableIdentifier"},
+        "stage": {"enum": ["retrieval", "normalization", "synthesis", "analysis", "orchestration", "web_job"]},
+        "source": {"type": "string", "minLength": 1, "maxLength": 100},
+        "action": {"type": "string", "minLength": 1, "maxLength": 160},
+        "attempt": {"type": "integer", "minimum": 1},
+        "required": {"type": "boolean"},
+        "status": {"enum": ["started", "success", "partial", "failed", "skipped", "cancelled"]},
+        "evidence_usable": {"type": "boolean"},
+        "error_class": {"anyOf": [{"$ref": "#/$defs/errorClass"}, {"type": "null"}]},
+        "recovery_decision": {"enum": ["none", "retry_recommended", "resume_checkpoint", "manual_action", "abort"]}
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "raw_requests_stored", "raw_responses_stored", "evidence_content_stored"],
+      "properties": {
+        "policy": {"const": "allowlisted_fields_and_sanitized_messages_v1"},
+        "raw_requests_stored": {"const": false},
+        "raw_responses_stored": {"const": false},
+        "evidence_content_stored": {"const": false}
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/data-validation-1.0.schema.json",
+  "title": "OceanGraph Data Validation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "validation_id", "generated_at", "status", "evidence_level", "alignment", "claim", "measurable_prediction", "dataset_match", "analysis", "tested_components", "untested_components", "finding", "scope", "limitations", "provenance"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "validation_id": {"type": "string", "pattern": "^DV-[a-f0-9]{20}$"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["full_validation", "partial_validation", "unavailable", "not_supported"]},
+    "evidence_level": {"enum": ["descriptive_consistency", "statistical_association", "causal_evidence"]},
+    "alignment": {"enum": ["consistent", "inconsistent", "not_assessable"]},
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["claim_id", "revision_id", "fingerprint_sha256", "normalized_claim", "modality"],
+      "properties": {
+        "claim_id": {"type": "string", "pattern": "^C-[a-f0-9]{20}$"},
+        "revision_id": {"type": ["string", "null"]},
+        "fingerprint_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "normalized_claim": {"type": "string", "minLength": 1},
+        "modality": {"type": "string", "minLength": 1}
+      }
+    },
+    "measurable_prediction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["predictor", "outcome", "expected_direction", "region", "time", "depth", "baseline_required"],
+      "properties": {
+        "predictor": {"type": "string", "minLength": 1},
+        "outcome": {"type": "string", "minLength": 1},
+        "expected_direction": {"enum": ["increasing", "decreasing", "unspecified"]},
+        "region": {"type": "string"}, "time": {"type": "string"}, "depth": {"type": "string"},
+        "baseline_required": {"type": "boolean"}
+      }
+    },
+    "dataset_match": {
+      "type": "object", "additionalProperties": false,
+      "required": ["match_id", "overall_status", "dataset_id"],
+      "properties": {
+        "match_id": {"type": "string", "pattern": "^DM-[a-f0-9]{20}$"},
+        "overall_status": {"type": "string", "minLength": 1},
+        "dataset_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "analysis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["analysis_id", "plan_id", "configuration_fingerprint", "quality_passed"],
+      "properties": {
+        "analysis_id": {"type": "string", "pattern": "^AN-[a-f0-9]{20}$"},
+        "plan_id": {"type": "string", "pattern": "^AP-[a-f0-9]{20}$"},
+        "configuration_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "quality_passed": {"const": true}
+      }
+    },
+    "tested_components": {"type": "array", "items": {"$ref": "#/$defs/tested"}},
+    "untested_components": {"type": "array", "items": {"$ref": "#/$defs/untested"}},
+    "finding": {"$ref": "#/$defs/finding"},
+    "scope": {"$ref": "#/$defs/scope"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["claim", "dataset_match", "analysis_plan", "analysis_result"],
+      "properties": {
+        "claim": {"$ref": "#/$defs/fileRef"}, "dataset_match": {"$ref": "#/$defs/fileRef"},
+        "analysis_plan": {"$ref": "#/$defs/fileRef"}, "analysis_result": {"$ref": "#/$defs/fileRef"}
+      }
+    }
+  },
+  "$defs": {
+    "fileRef": {"type": "object", "additionalProperties": false, "required": ["path", "sha256"], "properties": {"path": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}},
+    "tested": {"type": "object", "additionalProperties": false, "required": ["requirement_id", "role", "concept_id", "match_kind", "variable"], "properties": {"requirement_id": {"type": "string", "minLength": 1}, "role": {"enum": ["predictor", "outcome", "covariate"]}, "concept_id": {"type": "string", "minLength": 1}, "match_kind": {"enum": ["direct", "proxy"]}, "variable": {"type": "string", "minLength": 1}}},
+    "untested": {"type": "object", "additionalProperties": false, "required": ["requirement_id", "role", "concept_id", "reason"], "properties": {"requirement_id": {"type": "string", "minLength": 1}, "role": {"enum": ["predictor", "outcome", "covariate"]}, "concept_id": {"type": "string", "minLength": 1}, "reason": {"type": "string", "minLength": 1}}},
+    "finding": {"type": "object", "additionalProperties": false, "required": ["variable", "units", "direction", "record_count", "time_points", "coverage_fraction", "mean", "slope_per_day", "r_squared"], "properties": {"variable": {"type": "string", "minLength": 1}, "units": {"type": "string", "minLength": 1}, "direction": {"enum": ["increasing", "decreasing", "stable", "positive_anomaly_observed", "negative_anomaly_observed", "observed"]}, "record_count": {"type": "integer", "minimum": 1}, "time_points": {"type": "integer", "minimum": 0}, "coverage_fraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1}, "mean": {"type": ["number", "null"]}, "slope_per_day": {"type": ["number", "null"]}, "r_squared": {"type": ["number", "null"], "minimum": 0, "maximum": 1}}},
+    "scope": {"type": "object", "additionalProperties": false, "required": ["region", "time", "depth", "dataset_selection"], "properties": {"region": {"type": "string"}, "time": {"type": "string"}, "depth": {"type": "string"}, "dataset_selection": {"type": "object"}}}
+  }
+}

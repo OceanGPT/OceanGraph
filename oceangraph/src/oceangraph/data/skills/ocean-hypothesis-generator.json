@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-hypothesis-generator",
+  "kind": "agent_skill",
+  "display_name": "Ocean Hypothesis Generator",
+  "description": "Generate traceable, testable ocean-science hypotheses from evidence gaps and a research-derived graph.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 95,
+    "requires_ocean_context": false,
+    "strong_phrases": ["提出假设", "生成假设", "研究假设", "可检验假设", "科学假设", "可检验的研究问题", "构造研究问题", "generate hypotheses", "generate a hypothesis", "research hypothesis", "testable research question", "testable hypothesis", "testable hypotheses", "propose hypotheses", "propose testable"],
+    "keywords": ["假设", "hypothesis", "hypotheses", "研究问题", "可检验", "新方向", "idea"],
+    "exclude_phrases": ["翻译 hypothesis", "define hypothesis"]
+  },
+  "input_contract": {
+    "required": ["goal"],
+    "optional": ["resource_path", "constraints", "hypothesis_count", "workflow_mode", "max_requests"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph ask", "oceangraph skill run ocean-hypothesis-generator", "oceangraph resource validate", "oceangraph resource inspect"],
+    "cli_presets": ["gap-grounded", "graph-grounded", "test-design-outline"],
+    "preflight": ["Check Claim Ledger, research-derived graph, and evidence-gap availability.", "Do not present an unsupported novelty claim."],
+    "plan_steps": ["Read the evidence, claims, graph, and recorded gaps.", "Generate candidates tied to specific gaps or tensions.", "Reject unsupported or untestable candidates.", "Write hypotheses with predicted observations and disconfirmation conditions."]
+  },
+  "required_capabilities": {"all": ["claim_ledger", "research_graph", "resource_bundle"], "any": []},
+  "output_artifacts": ["hypothesis-candidate-seeds.json", "hypothesis-cards.json", "hypothesis-grounding-summary.json", "report-hypotheses.md"],
+  "budget": {"default_requests": 3, "maximum_requests": 3, "default_top_k": 5},
+  "next_skills": ["ocean-hypothesis-grounding"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

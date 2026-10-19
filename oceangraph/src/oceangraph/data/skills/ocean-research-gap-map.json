@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-research-gap-map",
+  "kind": "agent_skill",
+  "display_name": "Ocean Research Gap Map",
+  "description": "Map searched, unsearched, sparse, and metadata-unknown cells in a declared ocean-research coverage space.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 96,
+    "requires_ocean_context": false,
+    "strong_phrases": ["研究空白地图", "研究缺口地图", "覆盖空白", "覆盖缺口", "研究覆盖地图", "research gap map", "gap map", "coverage gap", "map research gaps"],
+    "keywords": ["空白", "缺口", "覆盖", "gap", "coverage", "map"],
+    "exclude_phrases": ["地图导航", "航线地图", "map location"]
+  },
+  "input_contract": {
+    "required": ["goal"],
+    "optional": ["workspace_id", "dimension_config"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph ask", "oceangraph skill run ocean-research-gap-map", "oceangraph resource validate", "oceangraph resource inspect"],
+    "cli_presets": ["claim-inferred-grid", "explicit-coverage-grid"],
+    "preflight": ["Require at least one accepted Workspace Claim.", "Treat not-searched cells as retrieval tasks rather than scientific gaps."],
+    "plan_steps": ["Load accepted Claims, Workspace query history, and evidence occurrences.", "Define or infer a bounded coverage denominator.", "Project Claims and searches without forcing missing metadata.", "Add Dataset Catalog availability as a separate layer.", "Emit candidate gaps only where limited coverage and a matching dataset coexist."]
+  },
+  "required_capabilities": {"all": ["workspace", "claim_ledger", "dataset_catalog"], "any": []},
+  "output_artifacts": ["gap-map.json", "gap-map-view.json", "report-gap-map.md"],
+  "budget": {"default_requests": 0, "maximum_requests": 0, "default_top_k": 1},
+  "next_skills": ["ocean-hypothesis-generator"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

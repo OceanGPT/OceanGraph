@@ -1,6 +1,6 @@
 ---
 name: oceangraph-research
-description: "Use when Codex needs OceanGraph CLI for ocean and marine-science research workflows: paper evidence search, news event search, literature review, event analysis, concept brief, trend report, local run artifacts, or evidence-grounded synthesis from OceanGraph outputs."
+description: "Use when Codex needs OceanGraph CLI for ocean and marine-science research workflows: paper evidence search, news event search, literature review, event analysis, concept brief, trend report, local observation data validation, local run artifacts, or evidence-grounded synthesis from OceanGraph outputs."
 ---
 
 # OceanGraph Research
@@ -54,6 +54,7 @@ Required references:
    - "CLI LLM synthesis" comes from saved synthesis artifacts if present.
    - "Agent synthesis" is Codex's interpretation of the artifacts.
 8. Include artifact paths and evidence IDs when useful for verification.
+9. For local data validation, require a frozen Claim, Dataset Match, approved AnalysisPlan, successful Analysis Result, and a new output directory. Never infer association or causality from a descriptive analysis.
 
 ## Evidence Rules
 

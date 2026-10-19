@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/benchmark-reference-set-1.0.schema.json",
+  "title": "OceanGraph Benchmark Reference Set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "benchmark_id", "cases"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "benchmark_id": {"type": "string", "pattern": "^BM-[A-Za-z0-9._-]+$"},
+    "cases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "metric": {"enum": ["retrieval_precision", "reference_coverage", "unique_evidence_gain", "duplicate_rate", "citation_resolvability", "claim_relation_macro_f1", "provenance_completeness", "unknown_preservation", "graph_reference_closure", "analysis_reproducibility", "api_requests", "model_calls", "wall_time_seconds"]},
+    "threshold": {
+      "type": "object", "additionalProperties": false, "required": ["operator", "value"],
+      "properties": {"operator": {"enum": ["gte", "lte", "eq"]}, "value": {"type": "number"}}
+    },
+    "analysis": {
+      "type": "object", "additionalProperties": false, "required": ["required_metric_keys", "metric_tolerances"],
+      "properties": {
+        "required_metric_keys": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "metric_tolerances": {"type": "object", "additionalProperties": {"type": "number", "minimum": 0}}
+      }
+    },
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_id", "applicable_metrics", "document_labels", "reference_evidence_ids", "relation_labels", "required_provenance_paths", "expected_unknowns", "analysis", "success_thresholds"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "applicable_metrics": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/metric"}},
+        "document_labels": {"type": "object", "additionalProperties": {"enum": ["relevant", "irrelevant"]}},
+        "reference_evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "relation_labels": {"type": "object", "additionalProperties": {"enum": ["supports", "contradicts", "qualifies", "related_only", "insufficient"]}},
+        "required_provenance_paths": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^/"}},
+        "expected_unknowns": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+        "analysis": {"$ref": "#/$defs/analysis"},
+        "success_thresholds": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/threshold"}}
+      }
+    }
+  }
+}

@@ -28,6 +28,9 @@ OceanGraph CLI focuses on a simple user path:
 4. Search paper or news evidence.
 5. Save every search as a local `runs/<run_id>/` artifact package.
 6. Generate literature, event, concept, or trend reports from saved evidence.
+7. Use `oceangraph ask` when you want the built-in Agent to select and sequence research Skills.
+8. Reuse a `WS-...` Workspace ID to continue the same investigation across multiple rounds.
+9. Export the resulting evidence, claims, graph, and analysis references as a reusable Resource.
 
 Reports always include deterministic, source-backed evidence sections. If you configure your own OpenAI-compatible LLM provider, selected report sections can also include LLM-assisted synthesis grounded in the saved evidence.
 
@@ -38,7 +41,8 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [🤖 Optional LLM Synthesis](#-optional-llm-synthesis)
 - [⚙️ Configuration](#️-configuration)
 - [🧪 Environment and Auth Test](#-environment-and-auth-test)
-- [🧩 Supported User Services](#-supported-user-services)
+- [🧩 Supported Tasks and User Services](#-supported-tasks-and-user-services)
+- [🧭 Unified Agent Workflow](#-unified-agent-workflow)
 - [🔎 Evidence Search Commands](#-evidence-search-commands)
 - [🧠 Evidence Report Commands](#-evidence-report-commands)
 - [🛠 CLI-First Workflow](#-cli-first-workflow)
@@ -129,6 +133,26 @@ oceangraph report trend \
 
 The report is saved as `runs/<run_id>/report-trend.md`.
 
+### 7. Use the Unified Agent
+
+```bash
+oceangraph ask \
+  "Find evidence linking marine heatwaves to coral bleaching, then identify the main gaps" \
+  --workflow-mode standard \
+  --max-requests 4
+```
+
+The Agent selects the appropriate Skills and returns a `WS-...` Workspace ID. Continue the same research thread with:
+
+```bash
+oceangraph ask \
+  "Now check counterevidence and scope conditions after 2015" \
+  --workspace-id WS-... \
+  --max-requests 2
+```
+
+Use `--workflow-mode flash`, `standard`, or `full` to control depth. Use `--plan-only` to preview routing without calling the hosted API.
+
 ## 🔑 API Token
 
 OceanGraph searches require a personal `og_live_...` API token.
@@ -164,6 +188,9 @@ When configured, report commands attempt evidence-grounded synthesis and save re
 | `OCEANGRAPH_API_BASE_URL` | No | `http://111.228.56.206:8688` | Hosted OceanGraph API base URL. |
 | `OCEANGRAPH_API_KEY` | Yes for search/report/auth | empty | Personal `og_live_...` token. |
 | `OCEANGRAPH_RUNS_DIR` | No | `./runs` | Local directory for run artifacts. |
+| `OCEANGRAPH_WORKSPACES_DIR` | No | `./workspaces` | Persistent multi-round Workspace directory. |
+| `OCEANGRAPH_SOURCE` | No | `hosted` | Retrieval source used by Agent workflows. |
+| `OCEANGRAPH_NETWORK_POLICY` | No | `online` | Set to `offline` to disable network retrieval. |
 | `OCEANGRAPH_TIMEOUT` | No | `300` | HTTP timeout in seconds. Increase for slow paper RAG. |
 | `OCEANGRAPH_LLM_BASE_URL` | Optional | empty | OpenAI-compatible LLM base URL for synthesis. |
 | `OCEANGRAPH_LLM_API_KEY` | Optional | empty | Your own LLM provider key. |
@@ -219,11 +246,11 @@ Run these checks after installation and configuration, especially before your fi
 | `oceangraph auth status` | Verify that your configured `og_live_...` token is accepted by the service. | Prints authenticated token status without revealing the full token. |
 | `oceangraph auth usage` | Inspect token usage when the service returns usage information. | Prints a compact usage summary. |
 
-+ If `config` says the API key is missing, set `OCEANGRAPH_API_KEY`. 
-+ If auth commands return `401`, create a fresh token from the API Access page. 
++ If `config` says the API key is missing, set `OCEANGRAPH_API_KEY`.
++ If auth commands return `401`, create a fresh token from the API Access page.
 > See [🚨 Troubleshooting](#-troubleshooting) for more fixes.
 
-## 🧩 Supported User Services
+## 🧩 Supported Tasks and User Services
 
 ### Evidence Search
 
@@ -253,6 +280,57 @@ Run these checks after installation and configuration, especially before your fi
 | `oceangraph run list` | Find previous local searches without opening folders manually. | Run list sorted by creation time. |
 | `oceangraph run show <run_id>` | Review the query, status, evidence count, and artifact paths for one run. | Compact run summary. |
 | `oceangraph run report <run_id>` | Regenerate the base `summary.md` from saved artifacts without searching again. | Updated `summary.md`. |
+
+### Agent-Orchestrated Research Tasks
+
+These tasks are available through the same `oceangraph ask` entry point. The router chooses one or more Skills from the question and available inputs.
+
+| Task | What It Produces |
+| --- | --- |
+| Quick evidence | A small, decision-oriented set of paper or event evidence. |
+| Literature review | A coverage-aware review plan, paper map, evidence matrix, and review report. |
+| Event investigation | An event timeline, source table, mechanism evidence, and investigation report. |
+| Trend report | Separate research evolution, recent public signals, and assessable observation trends. |
+| Claim verification | A traceable verdict with supporting, conflicting, and missing evidence. |
+| Research gap map | A map of searched, unsearched, sparse, and metadata-unknown areas. |
+| Hypothesis grounding | A prior-art comparison and bounded overlap assessment for an idea. |
+| Hypothesis generation | Testable hypothesis cards derived from evidence gaps and the research graph. |
+| Observation planning | A reviewable dataset and ocean-observation plan for a saved hypothesis. |
+| Data validation | Approved local analysis that records what a dataset can and cannot support. |
+
+Local PDF, XML/TEI, JSON/JSONL, NetCDF/CDF, and exported Resource files can be supplied with repeated `--input` options.
+
+## 🧭 Unified Agent Workflow
+
+```text
+question + optional files
+        -> Agent router
+        -> one or more task Skills
+        -> hosted paper/news retrieval and local analysis
+        -> persistent Workspace
+        -> reports, evidence, graph, audit trail, and Resource export
+```
+
+The hosted OceanGraph API remains the retrieval backend; this client does not retrain its models or replace its vector database. The new layer adds task routing, explicit request budgets, durable state, multi-round continuation, local scientific-file handling, provenance, and reusable artifacts.
+
+```bash
+# Preview the selected tasks without network access
+oceangraph --offline ask \
+  "Investigate the 2024 global coral bleaching event" \
+  --plan-only --json
+
+# Inspect a saved Workspace
+oceangraph workspace show WS-...
+
+# Export it as a reusable Resource
+oceangraph resource export WS-... --output my-resource
+oceangraph resource validate my-resource
+
+# Start the local browser interface
+oceangraph web
+```
+
+The Web Workbench is available at `http://127.0.0.1:8765/` and uses the same planning and execution path as `ask`.
 
 ## 🔎 Evidence Search Commands
 
@@ -397,6 +475,23 @@ runs/<run_id>/
   llm-response*.json           # raw provider response
 ```
 
+Multi-round research also creates an isolated directory per Workspace:
+
+```text
+workspaces/<workspace_id>/
+  workspace.json
+  evidence-ledger.json
+  open-questions.json
+  claims.jsonl
+  claim-evidence-links.jsonl
+  graph-nodes.jsonl
+  graph-edges.jsonl
+  queries.jsonl
+  events.jsonl
+```
+
+Each Workspace owns its goal, request budget, retrieved evidence, decisions, and outputs. A follow-up changes only the Workspace named by `--workspace-id`; independent investigations therefore do not share mutable state.
+
 ### Artifact Roles
 
 | File | Role |
@@ -423,7 +518,7 @@ runs/<run_id>/
 
 ## 🧑‍💻 Agent Skills
 
-OceanGraph also ships Agent Skill entrypoints for users who want Codex or Claude Code to run the CLI from natural-language research requests. These skills still rely on the same `oceangraph` commands and local `runs/<run_id>/` artifacts.
+OceanGraph has two Agent layers. The built-in `oceangraph ask` router is the default product interface and selects task Skills inside the CLI. The optional Codex and Claude Code entrypoints let an external coding Agent invoke the same CLI from a broader conversation. Both layers use the same hosted retrieval API and local artifacts.
 
 ### CLI with LLM vs Agent Skill
 
@@ -535,14 +630,20 @@ oceangraph/
     evidence.py
     reports.py
   tests/
+docs/
+  HANDOFF.md
+scripts/
+  oceangraph-local
 ```
 
 ## 🧭 Roadmap
 
 - Richer report exports such as Markdown bundles and CSV evidence indexes.
-- Future Agent/Skill workflows that read OceanGraph run artifacts.
+- Additional Agent/Skill workflows built on the existing Workspace and Resource contracts.
 - More structured graph/entity metadata when the hosted API exposes it.
 
 ## 📄 License
 
 This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+
+Maintainers can start with the concise [handoff guide](docs/HANDOFF.md) for configuration, architecture, isolation, verification, and extension points.

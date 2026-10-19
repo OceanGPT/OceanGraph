@@ -16,6 +16,7 @@ class OceanGraphClientError(RuntimeError):
 class OceanGraphResponse:
     status_code: int
     data: Any
+    request_id: Optional[str] = None
 
 
 class OceanGraphClient:
@@ -25,9 +26,10 @@ class OceanGraphClient:
         self._session.trust_env = False
 
     def health(self) -> OceanGraphResponse:
+        self._require_network()
         url = f"{self.config.api_base_url}/api/health"
         response = self._session.get(url, timeout=self.config.timeout)
-        return OceanGraphResponse(response.status_code, _decode_response(response))
+        return OceanGraphResponse(response.status_code, _decode_response(response), _request_id(response))
 
     def auth_status(self) -> OceanGraphResponse:
         return self._get_authenticated("/api/auth/me")
@@ -52,13 +54,14 @@ class OceanGraphClient:
         return self._post_search("/v1/search/news", query, top_k, extra_body=extra_body)
 
     def _get_authenticated(self, endpoint: str) -> OceanGraphResponse:
+        self._require_network()
         if not self.config.has_api_key:
             raise OceanGraphClientError(
                 "OCEANGRAPH_API_KEY is required for authenticated commands."
             )
         url = f"{self.config.api_base_url}{endpoint}"
         response = self._session.get(url, headers=self._auth_headers(), timeout=self.config.timeout)
-        return OceanGraphResponse(response.status_code, _decode_response(response))
+        return OceanGraphResponse(response.status_code, _decode_response(response), _request_id(response))
 
     def _post_search(
         self,
@@ -68,6 +71,7 @@ class OceanGraphClient:
         *,
         extra_body: Optional[Dict[str, Any]] = None,
     ) -> OceanGraphResponse:
+        self._require_network()
         if not self.config.has_api_key:
             raise OceanGraphClientError(
                 "OCEANGRAPH_API_KEY is required for search commands."
@@ -78,7 +82,13 @@ class OceanGraphClient:
             body.update({key: value for key, value in extra_body.items() if value not in (None, "", [])})
         headers = self._auth_headers()
         response = self._session.post(url, json=body, headers=headers, timeout=self.config.timeout)
-        return OceanGraphResponse(response.status_code, _decode_response(response))
+        return OceanGraphResponse(response.status_code, _decode_response(response), _request_id(response))
+
+    def _require_network(self) -> None:
+        if not self.config.allows_network:
+            raise OceanGraphClientError(
+                "Network access is disabled by the OceanGraph offline policy."
+            )
 
     def _auth_headers(self) -> Dict[str, str]:
         return {
@@ -92,3 +102,15 @@ def _decode_response(response: requests.Response) -> Any:
         return response.json()
     except ValueError:
         return {"text": response.text}
+
+
+def _request_id(response: requests.Response) -> Optional[str]:
+    headers = {
+        str(key).lower(): value
+        for key, value in getattr(response, "headers", {}).items()
+    }
+    for name in ("x-request-id", "x-trace-id", "request-id", "traceparent"):
+        value = str(headers.get(name) or "").strip()
+        if value:
+            return value[:256]
+    return None

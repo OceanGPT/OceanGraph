@@ -1,0 +1,8 @@
+Extract scientific Claim candidates from the supplied source units. Use only statements explicitly present in each source text. Preserve negation, uncertainty, causal strength, population or object, region, time, depth, variables, and conditions. Do not infer that retrieval rank, similarity, publication identity, or repeated wording makes a Claim supported or true.
+
+For each candidate, copy quoted_claim exactly from one source unit and return that unit's source_ref. Write normalized_claim as a faithful shorter expression without strengthening or broadening it. Split materially different conditions into separate candidates. Do not extract bibliography entries, headings, figure or table captions, methods without a scientific assertion, or statements that require missing context.
+
+Return one JSON object with a candidates array. Each candidate must contain source_ref, quoted_claim, normalized_claim, subject, predicate, object, polarity, modality, and scope. polarity is affirmed, negated, or uncertain. modality is observed, associated, causal, projected, hypothesized, or unknown. scope contains population_or_object, region, time, depth, variables, and conditions. Use empty strings or arrays only when the source does not state that scope. Do not output IDs, revisions, timestamps, hashes, review status, context scope, evidence-relation labels, confidence scores, explanations, or final reliability judgments.
+
+Input:
+{{input_json}}

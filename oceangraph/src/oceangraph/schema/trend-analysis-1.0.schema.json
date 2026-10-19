@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/trend-analysis-1.0.schema.json",
+  "title": "OceanGraph External Trend Analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "analysis_id", "status", "variable", "unit", "time_window", "spatial_scope", "method", "sample", "result", "dataset_ids", "observation_ids", "code_reference", "environment_reference", "provenance"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "analysis_id": {"type": "string", "pattern": "^A-[A-Za-z0-9._-]+$"},
+    "status": {"enum": ["success", "insufficient_data", "failed"]},
+    "variable": {"type": "string"},
+    "unit": {"type": "string"},
+    "time_window": {"type": "object", "additionalProperties": false, "required": ["start", "end"], "properties": {"start": {"type": "string", "format": "date"}, "end": {"type": "string", "format": "date"}}},
+    "spatial_scope": {"type": "object"},
+    "method": {"type": "object", "additionalProperties": false, "required": ["name", "parameters"], "properties": {"name": {"type": "string"}, "parameters": {"type": "object"}}},
+    "sample": {"type": "object", "additionalProperties": false, "required": ["total", "valid", "excluded", "quality_control"], "properties": {"total": {"type": "integer", "minimum": 0}, "valid": {"type": "integer", "minimum": 0}, "excluded": {"type": "integer", "minimum": 0}, "quality_control": {"type": "object"}}},
+    "result": {"type": "object", "additionalProperties": false, "required": ["direction", "slope", "slope_unit", "confidence_interval", "p_value"], "properties": {"direction": {"enum": ["increasing", "decreasing", "stable", "undetermined"]}, "slope": {"type": ["number", "null"]}, "slope_unit": {"type": ["string", "null"]}, "confidence_interval": {"oneOf": [{"type": "null"}, {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "items": false, "minItems": 2, "maxItems": 2}]}, "p_value": {"type": ["number", "null"]}}},
+    "dataset_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "observation_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "code_reference": {"type": ["string", "null"]},
+    "environment_reference": {"type": ["string", "null"]},
+    "provenance": {"type": "object"},
+    "reason": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "success"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "variable": {"minLength": 1},
+          "unit": {"minLength": 1},
+          "method": {"properties": {"name": {"minLength": 1}}},
+          "sample": {"properties": {"valid": {"minimum": 2}}},
+          "result": {"properties": {"slope": {"type": "number"}, "slope_unit": {"type": "string", "minLength": 1}}}
+        }
+      }
+    },
+    {"if": {"properties": {"status": {"enum": ["insufficient_data", "failed"]}}, "required": ["status"]}, "then": {"required": ["reason"]}}
+  ]
+}

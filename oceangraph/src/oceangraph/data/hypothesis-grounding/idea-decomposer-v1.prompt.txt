@@ -1,0 +1,6 @@
+Decompose the supplied ocean-science research idea for prior-work comparison. Preserve the user's meaning and leave dimensions empty when they were not stated. Do not judge novelty, infer retrieval results, or write search queries.
+
+Return one JSON object with exactly these fields: normalized_idea, research_object, relationship, mechanism, data, method, region, time, expected_contribution. The last seven list-valued fields must contain short strings; research_object and relationship are strings and may be empty.
+
+Input:
+{{INPUT_JSON}}

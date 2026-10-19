@@ -40,6 +40,16 @@ metadata.json
 | Concept explanation | `oceangraph report concept --query "<concept>" --top-k 5` | `report-concept.md` |
 | Trend discussion | `oceangraph report trend --query "<topic>" --top-k 5` | `report-trend.md` |
 
+## Local Observation Validation
+
+| User need | Preferred command | Output |
+|---|---|---|
+| Determine which parts of a Claim were tested by an approved local analysis | `oceangraph --offline skill run ocean-data-validation --claim <claim.json> --dataset-match <dataset-match.json> --analysis-plan <approved-plan.json> --analysis-result <result.json> --output-dir <new-dir>` | `validation.json`, `analysis-claim-relation.json`, and `report-data-validation.md` |
+
+This command replays and verifies the deterministic analysis. It makes no
+retrieval, API, network, or model call. Add `--workspace-id <id>` only when the
+user wants the Analysis node and computed relation recorded in that Workspace.
+
 `report concept` and `report trend` are query-first workflows. Do not use a saved run as the primary entry for these unless the CLI later supports it explicitly.
 
 `report literature` and `report event` may be used from a query or a compatible saved run, but query mode is usually better for a fresh Agent workflow.

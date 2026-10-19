@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "description": "OG-201.3 negative and boundary calibration cases for composite routing rules; these are not a holdout.",
+  "cases": [
+    {
+      "case_id": "N01",
+      "request": "Assess whether transformer compression improves inference latency.",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N02",
+      "request": "Review historical sales trends over the past decade.",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N03",
+      "request": "I want to study urban traffic congestion.",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N04",
+      "request": "Tell me what happened during the 2024 election.",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N05",
+      "request": "Translate the claim about ocean warming into French.",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N06",
+      "request": "What is tomorrow's weather and wave forecast near the harbor?",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N07",
+      "request": "I want to study the Labrador Sea gyre.",
+      "expected_status": "needs_clarification",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N08",
+      "request": "Assess whether coastal deoxygenation intensified since 2000.",
+      "expected_status": "selected",
+      "expected_skill": "ocean-trend-report"
+    },
+    {
+      "case_id": "N09",
+      "request": "Investigate what happened during the 2024 coral bleaching event.",
+      "expected_status": "selected",
+      "expected_skill": "ocean-event-investigator"
+    },
+    {
+      "case_id": "N10",
+      "request": "Find a small set of papers on transformer inference.",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N11",
+      "request": "把 ocean warming 这个说法翻译成法语。",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N12",
+      "request": "请给我港口明天的海浪天气预报。",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N13",
+      "request": "帮我研究一下峡湾盐度分层。",
+      "expected_status": "needs_clarification",
+      "expected_skill": null
+    },
+    {
+      "case_id": "N14",
+      "request": "Organize the methods and findings on distributed database indexing.",
+      "expected_status": "not_applicable",
+      "expected_skill": null
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/hypothesis-cards-1.0.schema.json",
+  "title": "OceanGraph Hypothesis Cards",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generation_id", "workspace_id", "status", "goal", "cards", "rejected_candidates", "counts", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "generation_id": {"type": "string", "pattern": "^HGEN-[A-Za-z0-9._-]+$"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["success", "partial_completion", "insufficient_evidence", "internal_error"]},
+    "goal": {"type": "string", "minLength": 1},
+    "cards": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/card"}},
+    "rejected_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate_key", "reasons"],
+        "properties": {
+          "candidate_key": {"type": "string", "minLength": 1},
+          "reasons": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seeds", "generated", "cards", "recommended", "rejected", "source_requests", "api_requests", "model_calls"],
+      "properties": {
+        "seeds": {"type": "integer", "minimum": 0},
+        "generated": {"type": "integer", "minimum": 0},
+        "cards": {"type": "integer", "minimum": 0},
+        "recommended": {"type": "integer", "minimum": 0},
+        "rejected": {"type": "integer", "minimum": 0},
+        "source_requests": {"type": "integer", "minimum": 0},
+        "api_requests": {"type": "integer", "minimum": 0},
+        "model_calls": {"type": "integer", "minimum": 0}
+      }
+    },
+    "created_at": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "strings": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "observable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "role", "unit", "depth_min_m", "depth_max_m"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "role": {"enum": ["predictor", "outcome", "covariate"]},
+        "unit": {"type": ["string", "null"]},
+        "depth_min_m": {"type": ["number", "null"], "minimum": 0},
+        "depth_max_m": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "dataFeasibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "matches", "missing"],
+      "properties": {
+        "status": {"enum": ["ready", "partial", "unavailable"]},
+        "matches": {"type": "array", "items": {"type": "object"}},
+        "missing": {"$ref": "#/$defs/strings"}
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["card_id", "candidate_key", "status", "generation_path", "statement", "source_seed_ids", "source_evidence_ids", "unresolved_connection", "mechanism_chain", "predictor", "outcome", "covariates", "testable_prediction", "disconfirmation_condition", "required_observables", "minimum_test", "assumptions", "assessments", "prior_art", "coverage_limitations"],
+      "properties": {
+        "card_id": {"type": "string", "pattern": "^HC-[a-f0-9]{20}$"},
+        "candidate_key": {"type": "string", "minLength": 1},
+        "status": {"enum": ["recommended", "revision_required", "needs_grounding", "speculative"]},
+        "generation_path": {"enum": ["graph_derived", "conflict_derived", "gap_derived", "analogy_derived", "model_suggested"]},
+        "statement": {"type": "string", "minLength": 1},
+        "source_seed_ids": {"$ref": "#/$defs/strings"},
+        "source_evidence_ids": {"$ref": "#/$defs/strings"},
+        "unresolved_connection": {"type": "string"},
+        "mechanism_chain": {"$ref": "#/$defs/strings"},
+        "predictor": {"type": "string", "minLength": 1},
+        "outcome": {"type": "string", "minLength": 1},
+        "covariates": {"$ref": "#/$defs/strings"},
+        "testable_prediction": {"type": "string", "minLength": 1},
+        "disconfirmation_condition": {"type": "string", "minLength": 1},
+        "required_observables": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/observable"}},
+        "minimum_test": {"type": "string", "minLength": 1},
+        "assumptions": {"$ref": "#/$defs/strings"},
+        "assessments": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["motivation", "evidence_connection", "falsifiability", "data_feasibility", "novelty_risk"],
+          "properties": {
+            "motivation": {"type": "string", "minLength": 1},
+            "evidence_connection": {"enum": ["strong", "moderate", "weak"]},
+            "falsifiability": {"enum": ["ready", "partial", "insufficient"]},
+            "data_feasibility": {"$ref": "#/$defs/dataFeasibility"},
+            "novelty_risk": {"enum": ["critical", "high", "medium", "low", "indeterminate"]}
+          }
+        },
+        "prior_art": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["threat_level", "overlap_types", "document_ids"],
+          "properties": {
+            "threat_level": {"enum": ["critical", "high", "medium", "low", "indeterminate"]},
+            "overlap_types": {"$ref": "#/$defs/strings"},
+            "document_ids": {"$ref": "#/$defs/strings"}
+          }
+        },
+        "coverage_limitations": {"$ref": "#/$defs/strings"}
+      }
+    }
+  }
+}

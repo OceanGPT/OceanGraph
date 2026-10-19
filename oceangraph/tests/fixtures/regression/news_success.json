@@ -1,0 +1,39 @@
+{
+  "query": "marine heatwave impacts on coral bleaching",
+  "source": "news_wiki",
+  "route": {
+    "name": "fixture-news-search"
+  },
+  "news": [
+    {
+      "id": "news_fixture_001",
+      "event_id": "event_fixture_001",
+      "event_name": "Reef heat stress monitoring update",
+      "event_summary": "A monitoring update reported elevated heat stress and bleaching alerts across several reef sites.",
+      "title": "Reef heat stress monitoring update",
+      "summary": "A monitoring update reported elevated heat stress and bleaching alerts across several reef sites.",
+      "news_source": "Fixture Ocean News",
+      "date": "2026-06-01T09:00:00Z",
+      "url": "https://example.test/news/reef-heat-stress",
+      "score": 0.83,
+      "rank": 1
+    },
+    {
+      "id": "news_fixture_002",
+      "event_id": "event_fixture_002",
+      "event_name": "Subsurface warming field report",
+      "event_summary": "Field teams reported warm subsurface water near a reef, while the event occurrence date remained unspecified.",
+      "title": "Subsurface warming field report",
+      "summary": "Field teams reported warm subsurface water near a reef, while the event occurrence date remained unspecified.",
+      "news_source": "Fixture Science Desk",
+      "date": "2026-06-03T12:30:00Z",
+      "url": "https://example.test/news/subsurface-warming",
+      "score": 0.62,
+      "rank": 2
+    }
+  ],
+  "meta": {
+    "fixture": true,
+    "result_count": 2
+  }
+}

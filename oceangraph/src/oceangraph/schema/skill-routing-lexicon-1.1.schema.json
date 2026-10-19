@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/skill-routing-lexicon-1.1.schema.json",
+  "title": "OceanGraph Skill Routing Lexicon 1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ocean_context_terms",
+    "research_action_terms",
+    "translation_terms",
+    "weather_terms",
+    "intent_composites"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.1"},
+    "ocean_context_terms": {"$ref": "#/$defs/nonEmptyUniqueStrings"},
+    "research_action_terms": {"$ref": "#/$defs/nonEmptyUniqueStrings"},
+    "translation_terms": {"$ref": "#/$defs/nonEmptyUniqueStrings"},
+    "weather_terms": {"$ref": "#/$defs/nonEmptyUniqueStrings"},
+    "intent_composites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "skill_id", "weight", "all_term_groups"],
+        "properties": {
+          "name": {"type": "string", "minLength": 1},
+          "skill_id": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"},
+          "weight": {"type": "integer", "minimum": 1},
+          "all_term_groups": {
+            "type": "array",
+            "minItems": 2,
+            "items": {"$ref": "#/$defs/nonEmptyUniqueStrings"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmptyUniqueStrings": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

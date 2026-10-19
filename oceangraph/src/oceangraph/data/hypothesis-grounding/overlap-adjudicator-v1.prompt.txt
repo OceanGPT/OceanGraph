@@ -1,0 +1,6 @@
+Compare each candidate document with the supplied idea structure using only its supplied evidence text. Assess one document once. Quotes must be exact continuous substrings of the cited evidence. Do not use retrieval rank or score and do not decide the overall threat or novelty.
+
+Return one JSON object with an assessments array. Each assessment has exactly: document_id, overlap_type, matched_dimensions, differing_dimensions, evidence_quotes, rationale. overlap_type is exact_direct, partial_component, same_problem_different_method, same_method_different_problem, background, weakly_related, or insufficient. Each evidence quote has exactly evidence_id and quote.
+
+Input:
+{{INPUT_JSON}}

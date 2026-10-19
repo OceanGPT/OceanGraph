@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/paper-map-1.1.schema.json",
+  "title": "OceanGraph Literature Paper Map v1.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "status", "workspace_id", "branch_id", "counts", "groups", "candidate_groups", "documents", "reading_path", "unknown_fields"],
+  "properties": {
+    "schema_version": {"const": "1.1"},
+    "skill_id": {"const": "ocean-literature-review"},
+    "status": {"enum": ["success", "partial_completion", "insufficient_evidence"]},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "branch_id": {"type": "string", "minLength": 1},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_runs", "documents", "sections", "rejected_sections_excluded"],
+      "properties": {
+        "source_runs": {"type": "integer", "minimum": 1},
+        "documents": {"type": "integer", "minimum": 0},
+        "sections": {"type": "integer", "minimum": 0},
+        "rejected_sections_excluded": {"type": "integer", "minimum": 0}
+      }
+    },
+    "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+    "candidate_groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document_id", "source", "title", "publication_year", "publisher", "url", "score", "raw_paper_id", "section_count", "section_evidence_ids", "source_run_ids", "source_action_ids", "snippets", "role_assignments", "methods", "regions", "study_period", "document_type", "document_type_basis", "quality_flags", "unknown_fields", "pinned", "evidence_id"],
+        "properties": {
+          "document_id": {"type": "string", "pattern": "^DOC-[a-f0-9]{20}$"},
+          "source": {"const": "paper_wiki"},
+          "title": {"type": "string", "minLength": 1},
+          "publication_year": {"type": ["integer", "null"]},
+          "publisher": {"type": "string"},
+          "url": {"type": "string"},
+          "score": {"type": "number"},
+          "raw_paper_id": {"type": "string"},
+          "section_count": {"type": "integer", "minimum": 1},
+          "section_evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^E-[a-f0-9]{20}$"}},
+          "source_run_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "source_action_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "snippets": {"type": "array", "maxItems": 4, "items": {"type": "string", "minLength": 1}},
+          "role_assignments": {"type": "array", "items": {"$ref": "#/$defs/assignment"}},
+          "methods": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "regions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "study_period": {"type": "object"},
+          "document_type": {"enum": ["research_article", "review_article", "news_commentary", "peer_review", "unknown"]},
+          "document_type_basis": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "quality_flags": {"type": "array", "items": {"enum": ["non_primary_record", "missing_publisher", "text_inferred_document_type"]}},
+          "unknown_fields": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "pinned": {"type": "boolean"},
+          "evidence_id": {"type": "string", "pattern": "^LR[1-9][0-9]*$"}
+        }
+      }
+    },
+    "reading_path": {"type": "array", "items": {"type": "string", "pattern": "^GROUP-[0-9]{2}$"}},
+    "unknown_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "fields"],
+        "properties": {
+          "evidence_id": {"type": "string", "pattern": "^LR[1-9][0-9]*$"},
+          "fields": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "role": {"enum": ["foundation_mechanism", "methods_monitoring", "regional_context", "conflict_boundary", "core_question_evidence"]},
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "level", "matched_signals", "source_action_ids"],
+      "properties": {
+        "role": {"$ref": "#/$defs/role"},
+        "level": {"enum": ["explicit_evidence", "retrieval_candidate"]},
+        "matched_signals": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "source_action_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group_id", "role", "label", "member_evidence_ids", "rationale"],
+      "properties": {
+        "group_id": {"type": "string", "pattern": "^(GROUP|CANDIDATE)-[0-9]{2}$"},
+        "role": {"$ref": "#/$defs/role"},
+        "label": {"type": "string", "minLength": 1},
+        "member_evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^LR[1-9][0-9]*$"}},
+        "rationale": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/simple-orchestration-plan-2.0.schema.json",
+  "title": "OceanGraph Simple Mode Orchestration Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "orchestration_id", "request", "normalized_goal", "workflow_id", "workflow_mode", "input_bindings", "budget", "created_at"],
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "orchestration_id": {"type": "string", "pattern": "^SM-"},
+    "request": {"type": "string", "minLength": 1},
+    "normalized_goal": {"type": "string", "minLength": 1},
+    "workflow_id": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"},
+    "workflow_mode": {"enum": ["auto", "flash", "standard", "full"]},
+    "input_bindings": {"type": "array", "items": {"$ref": "#/$defs/binding"}},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_request_ceiling", "planner_model_call_ceiling", "workflow_model_call_ceiling"],
+      "properties": {
+        "api_request_ceiling": {"type": ["integer", "null"], "minimum": 0},
+        "planner_model_call_ceiling": {"type": "integer", "minimum": 0},
+        "workflow_model_call_ceiling": {"type": "integer", "minimum": 0}
+      }
+    },
+    "created_at": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "size", "sha256"],
+      "properties": {
+        "kind": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "size": {"type": ["integer", "null"], "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

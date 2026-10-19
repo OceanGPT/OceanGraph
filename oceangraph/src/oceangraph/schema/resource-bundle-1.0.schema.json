@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/resource-bundle-1.0.schema.json",
+  "title": "OceanGraph Self-contained Resource Bundle Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "bundle_schema_version",
+    "resource_id",
+    "resource_version",
+    "question",
+    "created_at",
+    "research_resource_schema_version",
+    "provenance",
+    "workspace",
+    "selection",
+    "capabilities",
+    "contents"
+  ],
+  "properties": {
+    "bundle_schema_version": {"const": "1.0"},
+    "resource_id": {"type": "string", "pattern": "^RES-"},
+    "resource_version": {"enum": [1, 2]},
+    "question": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "minLength": 1},
+    "research_resource_schema_version": {"const": "1.0"},
+    "provenance": {
+      "type": "object",
+      "required": ["source_type", "source_id", "created_at", "exporter", "method"],
+      "additionalProperties": true
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workspace_id", "branch_id", "head_run_id", "run_ids"],
+      "properties": {
+        "workspace_id": {"type": "string", "minLength": 1},
+        "branch_id": {"type": "string", "minLength": 1},
+        "head_run_id": {"type": ["string", "null"]},
+        "run_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "excluded_evidence_states", "excluded_run_artifacts"],
+      "properties": {
+        "scope": {"const": "branch_lineage"},
+        "excluded_evidence_states": {"type": "array", "items": {"type": "string"}},
+        "excluded_run_artifacts": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence", "claims", "graph", "coverage", "research_brief"],
+      "properties": {
+        "evidence": {"$ref": "#/$defs/capability"},
+        "claims": {"$ref": "#/$defs/capability"},
+        "graph": {"$ref": "#/$defs/capability"},
+        "coverage": {"$ref": "#/$defs/capability"},
+        "research_brief": {"$ref": "#/$defs/capability"}
+      }
+    },
+    "contents": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/content"}
+    }
+  },
+  "$defs": {
+    "capability": {
+      "type": "object",
+      "required": ["status", "path"],
+      "properties": {
+        "status": {"enum": ["available", "not_available", "not_implemented"]},
+        "path": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "role", "media_type", "size", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "role": {"type": "string", "minLength": 1},
+        "media_type": {"type": "string", "minLength": 1},
+        "size": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

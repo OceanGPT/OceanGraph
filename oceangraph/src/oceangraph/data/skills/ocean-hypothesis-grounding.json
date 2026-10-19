@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-hypothesis-grounding",
+  "kind": "agent_skill",
+  "display_name": "Ocean Hypothesis Grounding",
+  "description": "Compare an ocean-science idea with traceable prior work and report bounded overlap risk.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 110,
+    "requires_ocean_context": true,
+    "strong_phrases": ["假设查重", "研究想法查重", "已有先例", "先验工作", "已有工作重叠", "hypothesis grounding", "prior art", "novelty check", "check whether this idea already exists"],
+    "keywords": ["假设", "想法", "先例", "查重", "重叠", "已有工作", "prior art", "novelty", "overlap", "idea"],
+    "exclude_phrases": ["生成假设", "提出假设", "generate hypotheses", "propose hypotheses"]
+  },
+  "input_contract": {
+    "required": ["goal", "workspace_id"],
+    "optional": ["constraints", "workflow_mode", "max_requests", "top_k"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph ask", "oceangraph skill run ocean-hypothesis-grounding"],
+    "cli_presets": ["idea-decomposition", "prior-art-search", "overlap-adjudication"],
+    "preflight": ["Check Workspace and paper-search availability.", "Do not infer novelty from retrieval scores or empty results."],
+    "plan_steps": ["Decompose the idea without judging novelty.", "Search bounded prior work by contribution dimension.", "Assess overlap from exact evidence passages.", "Report threat, coverage limits, and next queries."]
+  },
+  "required_capabilities": {"all": ["paper_search"], "any": []},
+  "output_artifacts": ["idea-structure.json", "prior-art-matrix.json", "report-hypothesis-grounding.md"],
+  "budget": {"default_requests": 6, "maximum_requests": 8, "default_top_k": 5},
+  "next_skills": ["ocean-literature-review", "ocean-hypothesis-generator"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

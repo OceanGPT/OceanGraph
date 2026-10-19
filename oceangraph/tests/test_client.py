@@ -22,6 +22,7 @@ class DummySession:
 class DummyResponse:
     status_code = 200
     text = "{}"
+    headers = {"X-Request-ID": "provider-request-123"}
 
     def json(self):
         return {"ok": True}
@@ -36,4 +37,5 @@ def test_client_disables_environment_proxy_settings_by_default(monkeypatch):
     response = client.health()
 
     assert response.status_code == 200
+    assert response.request_id == "provider-request-123"
     assert DummySession.instances[0].trust_env is False

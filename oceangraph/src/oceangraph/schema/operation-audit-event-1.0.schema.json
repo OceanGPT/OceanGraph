@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/operation-audit-event-1.0.schema.json",
+  "title": "OceanGraph Operation Audit Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "timestamp", "type", "data"],
+  "properties": {
+    "event_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+    "timestamp": {"type": "string", "format": "date-time"},
+    "type": {"const": "operation_audit"},
+    "data": {"$ref": "#/$defs/data"}
+  },
+  "$defs": {
+    "nullableIdentifier": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "checkpoint": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["kind", "id", "path", "resumable"],
+      "properties": {
+        "kind": {"enum": ["retrieval", "analysis", "orchestration", "simple_task"]},
+        "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+        "path": {"type": "string", "minLength": 1, "maxLength": 300},
+        "resumable": {"type": "boolean"}
+      }
+    },
+    "error": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["class", "code", "message", "retryable", "http_status", "provider_request_id", "provider_request_id_status"],
+      "properties": {
+        "class": {"enum": ["authentication", "authorization", "rate_limit", "connection", "timeout", "server", "request", "schema", "parse", "data_quality", "budget_exhausted", "user_cancelled", "capability", "unknown"]},
+        "code": {"type": "string", "minLength": 1, "maxLength": 120},
+        "message": {"type": "string", "minLength": 1, "maxLength": 500},
+        "retryable": {"type": "boolean"},
+        "http_status": {"type": ["integer", "null"], "minimum": 100, "maximum": 599},
+        "provider_request_id": {"type": ["string", "null"], "minLength": 1, "maxLength": 256},
+        "provider_request_id_status": {"enum": ["provided", "not_returned", "unavailable_before_headers"]}
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision", "reason", "checkpoint"],
+      "properties": {
+        "decision": {"enum": ["none", "retry_recommended", "resume_checkpoint", "manual_action", "abort"]},
+        "reason": {"type": "string", "minLength": 1, "maxLength": 300},
+        "checkpoint": {"$ref": "#/$defs/checkpoint"}
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "operation_id", "workspace_id", "run_id", "stage", "source", "action", "attempt", "duration_seconds", "required", "status", "evidence_usable", "affected_scope", "error", "recovery"],
+      "properties": {
+        "schema_version": {"const": "1.0"},
+        "operation_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"},
+        "workspace_id": {"$ref": "#/$defs/nullableIdentifier"},
+        "run_id": {"$ref": "#/$defs/nullableIdentifier"},
+        "stage": {"enum": ["retrieval", "normalization", "synthesis", "analysis", "orchestration", "web_job"]},
+        "source": {"type": "string", "minLength": 1, "maxLength": 100},
+        "action": {"type": "string", "minLength": 1, "maxLength": 160},
+        "attempt": {"type": "integer", "minimum": 1},
+        "duration_seconds": {"type": ["number", "null"], "minimum": 0},
+        "required": {"type": "boolean"},
+        "status": {"enum": ["started", "success", "partial", "failed", "skipped", "cancelled"]},
+        "evidence_usable": {"type": "boolean"},
+        "affected_scope": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 160}},
+        "error": {"$ref": "#/$defs/error"},
+        "recovery": {"$ref": "#/$defs/recovery"}
+      }
+    }
+  }
+}

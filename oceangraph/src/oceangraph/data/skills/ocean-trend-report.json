@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-trend-report",
+  "kind": "agent_skill",
+  "display_name": "Ocean Trend Report",
+  "description": "Separate research evolution, recent public signals, and assessable observation trends for an ocean topic.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 85,
+    "requires_ocean_context": true,
+    "strong_phrases": ["是否增强", "是否增加", "是否加剧", "越来越强", "越来越多", "变化趋势", "长期变化", "趋势报告", "真实趋势", "trend report", "long-term change", "is increasing", "is intensifying", "getting worse", "over time"],
+    "keywords": ["趋势", "trend", "增强", "增加", "变化", "长期", "演化", "worsening", "increasing", "intensifying"],
+    "exclude_phrases": ["天气预报", "weather forecast", "明天天气", "today's weather"]
+  },
+  "input_contract": {
+    "required": ["goal"],
+    "optional": ["workspace_id", "time_scope", "region", "analysis_artifact", "max_requests"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph config", "oceangraph search-papers", "oceangraph search-events", "oceangraph workspace create", "oceangraph workspace plan create", "oceangraph workspace retrieve run", "oceangraph skill run ocean-trend-report", "oceangraph resource export", "oceangraph resource validate"],
+    "cli_presets": ["research-evolution", "recent-public-signals", "observation-trend-if-available"],
+    "preflight": ["Check paper and event search capabilities.", "Mark the observation layer not_assessed unless a valid analysis artifact exists."],
+    "plan_steps": ["Separate the requested trend into research, public-signal, and observation layers.", "Collect bounded paper and event evidence.", "Assess each layer only to the strength supported by its data.", "Write and validate the layered trend artifacts."]
+  },
+  "required_capabilities": {"all": ["paper_search", "event_search", "workspace", "research_plan", "multi_round_retrieval"], "any": []},
+  "output_artifacts": ["trend-layers.json", "phase-map.json", "analysis-ref.json", "report-ocean-trend.md"],
+  "budget": {"default_requests": 4, "maximum_requests": 10, "default_top_k": 5},
+  "next_skills": ["ocean-literature-review", "ocean-hypothesis-generator"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

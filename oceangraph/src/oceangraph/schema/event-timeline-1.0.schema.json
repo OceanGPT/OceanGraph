@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/event-timeline-1.0.schema.json",
+  "title": "OceanGraph Event Timeline v1.0",
+  "type": "object",
+  "required": ["schema_version", "skill_id", "workspace_id", "branch_id", "counts", "reported_event_timeline", "article_publication_timeline", "event_clusters", "unassigned_news_evidence_ids", "conflicts", "unknown_event_time_news_evidence_ids", "time_semantics"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "skill_id": {"const": "ocean-event-investigator"},
+    "workspace_id": {"type": "string", "minLength": 1}, "branch_id": {"type": "string", "minLength": 1},
+    "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "reported_event_timeline": {"type": "array", "items": {"$ref": "#/$defs/time_entry"}},
+    "article_publication_timeline": {"type": "array", "items": {"$ref": "#/$defs/time_entry"}},
+    "event_clusters": {"type": "array", "items": {"$ref": "#/$defs/event_cluster"}},
+    "unassigned_news_evidence_ids": {"type": "array", "items": {"$ref": "#/$defs/news_id"}},
+    "conflicts": {"type": "array", "items": {"type": "object", "required": ["event_cluster_id", "explicit_event_id", "normalized_event_dates", "news_evidence_ids"]}},
+    "unknown_event_time_news_evidence_ids": {"type": "array", "items": {"$ref": "#/$defs/news_id"}},
+    "time_semantics": {"type": "object", "required": ["reported_event_time", "article_publication_time", "ordering"]}
+  },
+  "$defs": {
+    "news_id": {"type": "string", "pattern": "^N[1-9][0-9]*$"},
+    "time_entry": {"type": "object", "required": ["news_evidence_id", "event_cluster_id", "explicit_event_id", "raw_value", "normalized_date", "provenance"], "properties": {"news_evidence_id": {"$ref": "#/$defs/news_id"}, "event_cluster_id": {"type": ["string", "null"]}, "explicit_event_id": {"type": ["string", "null"]}, "raw_value": {"type": ["string", "null"]}, "normalized_date": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}, "provenance": {"type": ["string", "null"]}}},
+    "event_cluster": {"type": "object", "required": ["event_cluster_id", "explicit_event_id", "news_evidence_ids", "normalized_event_dates", "verification_state"], "properties": {"event_cluster_id": {"type": "string", "pattern": "^EVT[1-9][0-9]*$"}, "explicit_event_id": {"type": "string", "minLength": 1}, "news_evidence_ids": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/news_id"}}, "normalized_event_dates": {"type": "array", "items": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}}, "verification_state": {"enum": ["event_time_conflict", "reported_time_consistent", "reported_time_unknown"]}}}
+  }
+}

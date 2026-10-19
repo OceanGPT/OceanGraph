@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/workflow-adapters-1.0.schema.json",
+  "title": "OceanGraph Simple Mode Workflow Adapters",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "adapters"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "adapters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["workflow_id", "display_name", "description", "implementation_status", "required_inputs", "optional_inputs", "capabilities", "approval", "api_policy", "maximum_model_calls", "output_artifacts"],
+        "properties": {
+          "workflow_id": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"},
+          "display_name": {"type": "string", "minLength": 1},
+          "description": {"type": "string", "minLength": 1},
+          "implementation_status": {"enum": ["available", "planned"]},
+          "required_inputs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "optional_inputs": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "capabilities": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "approval": {"enum": ["none", "analysis_plan", "claim_revision"]},
+          "api_policy": {"enum": ["never", "retrieval_only"]},
+          "maximum_model_calls": {"type": "integer", "minimum": 0},
+          "output_artifacts": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    }
+  }
+}

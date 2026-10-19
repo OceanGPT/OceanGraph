@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/workflow-profiles-1.1.schema.json",
+  "title": "OceanGraph Workflow Profiles",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_version", "verification_query_suffixes", "skills"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "profile_version": {"const": "1.1"},
+    "verification_query_suffixes": {
+      "type": "object",
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["modes"],
+        "properties": {
+          "modes": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["flash", "standard", "full"],
+            "properties": {
+              "flash": {"$ref": "#/$defs/mode"},
+              "standard": {"$ref": "#/$defs/mode"},
+              "full": {"$ref": "#/$defs/mode"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "mode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_ceiling", "default_top_k", "max_no_gain_rounds", "min_new_documents", "base_coverage_order", "enable_verification_stage", "fulltext_document_budget", "client_model_call_budget"],
+      "properties": {
+        "request_ceiling": {"type": "integer", "minimum": 0},
+        "default_top_k": {"type": "integer", "minimum": 1},
+        "max_no_gain_rounds": {"type": "integer", "minimum": 1},
+        "min_new_documents": {"type": "integer", "minimum": 1},
+        "base_coverage_order": {"type": "array", "uniqueItems": true, "items": {"enum": ["core_relation", "mechanism", "region", "time", "event_evidence", "conflict"]}},
+        "enable_verification_stage": {"type": "boolean"},
+        "fulltext_document_budget": {"type": "integer", "minimum": 0},
+        "client_model_call_budget": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

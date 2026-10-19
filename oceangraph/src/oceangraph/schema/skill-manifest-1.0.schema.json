@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/skill-manifest-1.0.schema.json",
+  "title": "OceanGraph Agent Skill Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "skill_id",
+    "kind",
+    "display_name",
+    "description",
+    "implementation_status",
+    "routing",
+    "input_contract",
+    "execution",
+    "required_capabilities",
+    "output_artifacts",
+    "budget",
+    "next_skills",
+    "failure_codes"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "skill_id": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"},
+    "kind": {"const": "agent_skill"},
+    "display_name": {"type": "string", "minLength": 1},
+    "description": {"type": "string", "minLength": 1},
+    "implementation_status": {"enum": ["available", "planned"]},
+    "routing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["priority", "requires_ocean_context", "strong_phrases", "keywords", "exclude_phrases"],
+      "properties": {
+        "priority": {"type": "integer", "minimum": 1},
+        "requires_ocean_context": {"type": "boolean"},
+        "strong_phrases": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "keywords": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "exclude_phrases": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "input_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "optional"],
+      "properties": {
+        "required": {"type": "array", "items": {"type": "string"}},
+        "optional": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed_commands", "cli_presets", "preflight", "plan_steps"],
+      "properties": {
+        "allowed_commands": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "cli_presets": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "preflight": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "plan_steps": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "required_capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["all", "any"],
+      "properties": {
+        "all": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "any": {
+          "type": "array",
+          "items": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "output_artifacts": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_requests", "maximum_requests", "default_top_k"],
+      "properties": {
+        "default_requests": {"type": "integer", "minimum": 0},
+        "maximum_requests": {"type": "integer", "minimum": 0},
+        "default_top_k": {"type": "integer", "minimum": 1}
+      }
+    },
+    "next_skills": {"type": "array", "items": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"}},
+    "failure_codes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "capability_unavailable",
+          "insufficient_evidence",
+          "partial_completion",
+          "needs_user_input",
+          "internal_error"
+        ]
+      }
+    }
+  }
+}

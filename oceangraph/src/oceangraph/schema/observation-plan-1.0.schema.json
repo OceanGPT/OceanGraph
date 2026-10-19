@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/observation-plan-1.0.schema.json",
+  "title": "OceanGraph Observation Plan Draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_id", "workspace_id", "status", "hypothesis", "scope", "variables", "existing_data", "new_observations", "minimum_plan", "enhanced_plan", "analysis_draft", "risks", "approvals", "provenance", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "plan_id": {"type": "string", "pattern": "^OPLAN-[A-Za-z0-9._-]+$"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "status": {"const": "draft_review_required"},
+    "hypothesis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["generation_id", "card_id", "statement", "prediction", "disconfirmation_condition"],
+      "properties": {"generation_id": {"type": "string", "minLength": 1}, "card_id": {"type": "string", "pattern": "^HC-"}, "statement": {"type": "string", "minLength": 1}, "prediction": {"type": "string", "minLength": 1}, "disconfirmation_condition": {"type": "string", "minLength": 1}}
+    },
+    "scope": {"type": "object", "additionalProperties": false, "required": ["region", "time_window", "spatial_design", "depth_design"], "properties": {"region": {"type": ["string", "null"]}, "time_window": {"type": ["string", "null"]}, "spatial_design": {"type": "string", "minLength": 1}, "depth_design": {"type": "string", "minLength": 1}}},
+    "variables": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/variable"}},
+    "existing_data": {"type": "array", "items": {"type": "object"}},
+    "new_observations": {"type": "array", "items": {"type": "object"}},
+    "minimum_plan": {"type": "object", "required": ["objective", "steps", "comparison"], "properties": {"objective": {"type": "string", "minLength": 1}, "steps": {"$ref": "#/$defs/strings"}, "comparison": {"type": "string", "minLength": 1}}, "additionalProperties": false},
+    "enhanced_plan": {"type": "object", "required": ["steps"], "properties": {"steps": {"$ref": "#/$defs/strings"}}, "additionalProperties": false},
+    "analysis_draft": {"type": "object", "additionalProperties": false, "required": ["predictors", "outcomes", "covariates", "baseline", "method"], "properties": {"predictors": {"$ref": "#/$defs/strings"}, "outcomes": {"$ref": "#/$defs/strings"}, "covariates": {"$ref": "#/$defs/strings"}, "baseline": {"type": "string", "minLength": 1}, "method": {"type": "string", "minLength": 1}}},
+    "risks": {"$ref": "#/$defs/strings"}, "approvals": {"$ref": "#/$defs/strings"},
+    "provenance": {"type": "object", "additionalProperties": false, "required": ["hypothesis_cards", "gap_map_id", "catalog_id", "catalog_version", "method", "api_calls", "model_calls"], "properties": {"hypothesis_cards": {"type": "string", "minLength": 1}, "gap_map_id": {"type": ["string", "null"]}, "catalog_id": {"type": "string", "minLength": 1}, "catalog_version": {"type": "string", "minLength": 1}, "method": {"const": "deterministic_v1"}, "api_calls": {"const": 0}, "model_calls": {"const": 0}}},
+    "created_at": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "strings": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "variable": {"type": "object", "additionalProperties": false, "required": ["observable", "role", "unit", "required_depth_m", "availability", "dataset_ids", "catalog_variables", "coverage", "sampling_frequency", "basis", "limitations", "new_observation", "expert_review_required"], "properties": {"observable": {"type": "string", "minLength": 1}, "role": {"enum": ["predictor", "outcome", "covariate"]}, "unit": {"type": ["string", "null"]}, "required_depth_m": {"type": "object", "required": ["min_m", "max_m"], "properties": {"min_m": {"type": ["number", "null"], "minimum": 0}, "max_m": {"type": ["number", "null"], "minimum": 0}}, "additionalProperties": false}, "availability": {"enum": ["existing", "partial", "missing"]}, "dataset_ids": {"$ref": "#/$defs/strings"}, "catalog_variables": {"$ref": "#/$defs/strings"}, "coverage": {"enum": ["catalog_match", "not_available_in_catalog"]}, "sampling_frequency": {"type": "string", "minLength": 1}, "basis": {"type": "string", "minLength": 1}, "limitations": {"$ref": "#/$defs/strings"}, "new_observation": {"type": ["string", "null"]}, "expert_review_required": {"const": true}}}
+  }
+}

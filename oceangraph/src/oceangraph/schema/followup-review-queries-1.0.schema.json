@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/followup-review-queries-1.0.schema.json",
+  "title": "OceanGraph Literature Review Follow-up Queries",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "workspace_id", "branch_id", "status", "remaining_request_budget", "unresolved_roles", "queries", "generation"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "skill_id": {"const": "ocean-literature-review"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "branch_id": {"type": "string", "minLength": 1},
+    "status": {"enum": ["ready", "no_gaps", "budget_exhausted"]},
+    "remaining_request_budget": {"type": "integer", "minimum": 0, "maximum": 12},
+    "unresolved_roles": {"type": "array", "items": {"$ref": "#/$defs/role"}},
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["query_id", "target_role", "target_coverage_cell_ids", "purpose", "query", "endpoint", "top_k", "basis", "requires_user_execution"],
+        "properties": {
+          "query_id": {"type": "string", "pattern": "^FQ-[0-9]{4}$"},
+          "target_role": {"$ref": "#/$defs/role"},
+          "target_coverage_cell_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "purpose": {"type": "string", "minLength": 1},
+          "query": {"type": "string", "minLength": 1},
+          "endpoint": {"const": "papers"},
+          "top_k": {"type": "integer", "minimum": 1},
+          "basis": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["missing_explicit_role", "unfilled_coverage_cell_ids"],
+            "properties": {
+              "missing_explicit_role": {"type": "boolean"},
+              "unfilled_coverage_cell_ids": {"type": "array", "items": {"type": "string", "minLength": 1}}
+            }
+          },
+          "requires_user_execution": {"const": true}
+        }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "client_model_calls", "network_requests"],
+      "properties": {
+        "mode": {"const": "deterministic-v1.1"},
+        "client_model_calls": {"const": 0},
+        "network_requests": {"const": 0}
+      }
+    }
+  },
+  "$defs": {
+    "role": {"enum": ["foundation_mechanism", "methods_monitoring", "regional_context", "conflict_boundary", "core_question_evidence"]}
+  }
+}

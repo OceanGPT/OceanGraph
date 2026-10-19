@@ -19,7 +19,13 @@ dependencies = [
 
 [project.optional-dependencies]
 test = [
-  "pytest>=7.0"
+  "pytest>=7.0",
+  "numpy>=1.24",
+  "scipy>=1.10"
+]
+observations = [
+  "numpy>=1.24",
+  "scipy>=1.10"
 ]
 
 [project.scripts]
@@ -27,3 +33,6 @@ oceangraph = "oceangraph.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+oceangraph = ["schema/*.json", "data/benchmark/*.json", "data/catalog/*.json", "data/claim-extraction/*.json", "data/claim-extraction/*.txt", "data/claim-verification/*.json", "data/claim-verification/*.txt", "data/hypothesis-grounding/*.json", "data/hypothesis-grounding/*.txt", "data/hypothesis-generation/*.json", "data/hypothesis-generation/*.txt", "data/grids/*.nc", "data/grids/*.txt", "data/observations/*.nc", "data/observations/*.txt", "data/offline/*.json", "data/orchestration/*.json", "data/orchestration/*.txt", "data/routing/*.json", "data/skills/*.json", "data/workflow/*.json", "web/*.html", "web/*.css", "web/*.js"]

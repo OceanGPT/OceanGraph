@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/benchmark-task-manifest-1.0.schema.json",
+  "title": "OceanGraph Benchmark Task Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "benchmark_id", "benchmark_version", "tasks"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "benchmark_id": {"type": "string", "pattern": "^BM-[A-Za-z0-9._-]+$"},
+    "benchmark_version": {"type": "string", "minLength": 1},
+    "tasks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/task"}}
+  },
+  "$defs": {
+    "arm": {"enum": ["single_retrieval", "workspace_multiround", "graph_augmented", "claim_observation"]},
+    "metric": {"enum": ["retrieval_precision", "reference_coverage", "unique_evidence_gain", "duplicate_rate", "citation_resolvability", "claim_relation_macro_f1", "provenance_completeness", "unknown_preservation", "graph_reference_closure", "analysis_reproducibility", "api_requests", "model_calls", "wall_time_seconds"]},
+    "input": {
+      "type": "object", "additionalProperties": false, "required": ["name", "sha256"],
+      "properties": {"name": {"type": "string", "minLength": 1}, "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+    },
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_id", "category", "question", "allowed_arms", "required_metrics", "inputs"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "category": {"enum": ["literature", "event", "claim", "data_analysis"]},
+        "question": {"type": "string", "minLength": 1},
+        "allowed_arms": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/arm"}},
+        "required_metrics": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/metric"}},
+        "inputs": {"type": "array", "items": {"$ref": "#/$defs/input"}}
+      }
+    }
+  }
+}

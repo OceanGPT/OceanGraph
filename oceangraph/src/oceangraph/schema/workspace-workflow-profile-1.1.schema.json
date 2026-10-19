@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/workspace-workflow-profile-1.1.schema.json",
+  "title": "OceanGraph Workspace Workflow Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_version", "workspace_id", "branch_id", "plan_id", "skill_id", "requested_mode", "effective_mode", "profile_revision", "effective_config", "stages", "skipped_or_compressed_stages", "history"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "profile_version": {"const": "1.1"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "branch_id": {"type": "string", "minLength": 1},
+    "plan_id": {"type": "string", "minLength": 1},
+    "skill_id": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"},
+    "requested_mode": {"enum": ["flash", "standard", "full"]},
+    "effective_mode": {"enum": ["flash", "standard", "full"]},
+    "profile_revision": {"type": "integer", "minimum": 1},
+    "effective_config": {"type": "object"},
+    "stages": {"type": "array", "items": {"type": "object"}},
+    "skipped_or_compressed_stages": {"type": "array", "items": {"type": "object"}},
+    "history": {"type": "array", "minItems": 1, "items": {"type": "object"}}
+  }
+}

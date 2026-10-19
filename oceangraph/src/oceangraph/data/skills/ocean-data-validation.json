@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-data-validation",
+  "kind": "agent_skill",
+  "display_name": "Ocean Data Validation",
+  "description": "Use an approved local observation analysis to determine which measurable parts of an ocean-science Claim were tested, while preserving evidence level and limitations.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 110,
+    "requires_ocean_context": false,
+    "strong_phrases": ["用观测数据验证", "用观测数据检验", "用数据验证这个 claim", "用数据验证这个claim", "数据验证 claim", "观测验证", "数据检验主张", "ocean data validation", "validate this claim with data", "test this claim with observations", "validate with ocean observations"],
+    "keywords": ["观测数据", "分析结果", "数据验证", "数据检验", "analysis result", "observations", "dataset match", "validation"],
+    "exclude_phrases": ["只核验论文", "文献证据核验", "literature evidence only"]
+  },
+  "input_contract": {
+    "required": ["goal", "claim", "dataset_match", "approved_analysis_plan", "analysis_result", "output_dir"],
+    "optional": ["workspace_id"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph skill run ocean-data-validation"],
+    "cli_presets": ["local-approved-analysis"],
+    "preflight": ["Require a frozen Claim, Dataset Match, approved AnalysisPlan, and successful Analysis Result.", "Replay the approved deterministic analysis and verify the complete SHA-256 chain.", "Do not upgrade descriptive consistency to association or causality."],
+    "plan_steps": ["Identify measurable predictor and outcome components.", "Map the analyzed variable to direct or proxy Dataset Match requirements.", "Replay and verify the approved analysis result.", "Write a bounded validation, Analysis-to-Claim relation, and report without modifying the original Claim."]
+  },
+  "required_capabilities": {"all": ["claim_ledger", "dataset_catalog", "local_analysis"], "any": []},
+  "output_artifacts": ["validation.json", "analysis-claim-relation.json", "report-data-validation.md"],
+  "budget": {"default_requests": 0, "maximum_requests": 0, "default_top_k": 1},
+  "next_skills": ["ocean-hypothesis-generator"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

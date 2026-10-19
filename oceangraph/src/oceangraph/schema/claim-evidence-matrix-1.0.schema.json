@@ -1,0 +1,1 @@
+{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["schema_version","verification_id","workspace_id","items","invalid_assessments"],"properties":{"schema_version":{"const":"1.0"},"verification_id":{"type":"string"},"workspace_id":{"type":"string"},"items":{"type":"array"},"invalid_assessments":{"type":"array"}},"additionalProperties":false}

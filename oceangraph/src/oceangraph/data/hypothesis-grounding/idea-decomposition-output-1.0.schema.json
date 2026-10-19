@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["normalized_idea", "research_object", "relationship", "mechanism", "data", "method", "region", "time", "expected_contribution"],
+  "properties": {
+    "normalized_idea": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "research_object": {"type": "string", "maxLength": 800},
+    "relationship": {"type": "string", "maxLength": 800},
+    "mechanism": {"$ref": "#/$defs/terms"},
+    "data": {"$ref": "#/$defs/terms"},
+    "method": {"$ref": "#/$defs/terms"},
+    "region": {"$ref": "#/$defs/terms"},
+    "time": {"$ref": "#/$defs/terms"},
+    "expected_contribution": {"$ref": "#/$defs/terms"}
+  },
+  "$defs": {"terms": {"type": "array", "maxItems": 8, "uniqueItems": true, "items": {"type": "string", "minLength": 1, "maxLength": 500}}}
+}

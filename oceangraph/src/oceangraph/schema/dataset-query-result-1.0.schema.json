@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/dataset-query-result-1.0.schema.json",
+  "title": "OceanGraph Dataset Catalog Query Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_id", "catalog_version", "catalog_checked_at", "query", "counts", "include_excluded", "matches"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "catalog_id": {"type": "string", "minLength": 1},
+    "catalog_version": {"type": "string", "minLength": 1},
+    "catalog_checked_at": {"type": "string", "format": "date"},
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variable", "start_date", "end_date", "min_depth_m", "max_depth_m", "dataset_type", "availability", "region", "bbox"],
+      "properties": {
+        "variable": {"type": ["string", "null"]},
+        "start_date": {"type": ["string", "null"], "format": "date"},
+        "end_date": {"type": ["string", "null"], "format": "date"},
+        "min_depth_m": {"type": ["number", "null"], "minimum": 0},
+        "max_depth_m": {"type": ["number", "null"], "minimum": 0},
+        "dataset_type": {"type": ["string", "null"]},
+        "availability": {"type": ["string", "null"]},
+        "region": {"type": ["string", "null"]},
+        "bbox": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}}
+          ]
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["excluded", "full_match", "partial_match"],
+      "properties": {
+        "excluded": {"type": "integer", "minimum": 0},
+        "full_match": {"type": "integer", "minimum": 0},
+        "partial_match": {"type": "integer", "minimum": 0}
+      }
+    },
+    "include_excluded": {"type": "boolean"},
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dataset_id", "title", "provider", "dataset_type", "availability", "match_status", "matched_variables", "dimension_matches", "reasons", "source_metadata_url"],
+        "properties": {
+          "dataset_id": {"type": "string", "pattern": "^DATASET-"},
+          "title": {"type": "string", "minLength": 1},
+          "provider": {"type": "string", "minLength": 1},
+          "dataset_type": {"enum": ["profile", "gridded_satellite"]},
+          "availability": {"enum": ["discoverable", "metadata_cached", "partially_downloaded", "locally_available"]},
+          "match_status": {"enum": ["full_match", "partial_match", "excluded"]},
+          "matched_variables": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "dimension_matches": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["variable", "dataset_type", "temporal", "spatial", "depth", "availability"],
+            "properties": {
+              "variable": {"enum": ["full", "partial", "none", "not_requested"]},
+              "dataset_type": {"enum": ["full", "partial", "none", "not_requested"]},
+              "temporal": {"enum": ["full", "partial", "none", "not_requested"]},
+              "spatial": {"enum": ["full", "partial", "none", "not_requested"]},
+              "depth": {"enum": ["full", "partial", "none", "not_requested"]},
+              "availability": {"enum": ["full", "partial", "none", "not_requested"]}
+            }
+          },
+          "reasons": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "source_metadata_url": {"type": "string", "format": "uri"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/skill-routing-lexicon-1.0.schema.json",
+  "title": "OceanGraph Skill Routing Lexicon",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ocean_context_terms",
+    "research_action_terms",
+    "translation_terms",
+    "weather_terms"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "ocean_context_terms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "research_action_terms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "translation_terms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "weather_terms": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    }
+  }
+}

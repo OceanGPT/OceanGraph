@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/source-table-1.0.schema.json",
+  "title": "OceanGraph Event Source Table v1.0",
+  "type": "object",
+  "required": ["schema_version", "skill_id", "workspace_id", "branch_id", "counts", "canonical_article_groups", "event_only_records", "independence_assessments", "unknowns", "boundaries"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "skill_id": {"const": "ocean-event-investigator"},
+    "workspace_id": {"type": "string", "minLength": 1}, "branch_id": {"type": "string", "minLength": 1},
+    "counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "canonical_article_groups": {"type": "array", "items": {"type": "object", "required": ["source_group_id", "canonical_news_evidence_id", "duplicate_assessment", "variants"], "properties": {"source_group_id": {"type": "string", "pattern": "^SRC[1-9][0-9]*$"}, "canonical_news_evidence_id": {"$ref": "#/$defs/news_id"}, "duplicate_assessment": {"enum": ["canonical", "duplicate_group", "cross_outlet_republication_candidate"]}, "variants": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/variant"}}}}},
+    "event_only_records": {"type": "array", "items": {"$ref": "#/$defs/variant"}},
+    "independence_assessments": {"type": "array", "items": {"type": "object", "required": ["left_source_group_id", "right_source_group_id", "status", "basis"], "properties": {"left_source_group_id": {"type": "string"}, "right_source_group_id": {"type": "string"}, "status": {"enum": ["independent_reporting_candidate", "same_outlet", "unknown"]}, "basis": {"type": "string", "minLength": 1}}}},
+    "unknowns": {"type": "object", "additionalProperties": false, "required": ["publisher_news_evidence_ids", "url_news_evidence_ids"], "properties": {"publisher_news_evidence_ids": {"type": "array", "items": {"$ref": "#/$defs/news_id"}}, "url_news_evidence_ids": {"type": "array", "items": {"$ref": "#/$defs/news_id"}}}},
+    "boundaries": {"type": "array", "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "news_id": {"type": "string", "pattern": "^N[1-9][0-9]*$"},
+    "variant": {"type": "object", "required": ["news_evidence_id", "stable_evidence_id", "record_kind", "title", "summary", "article_id", "event_id", "publisher", "url", "url_canonical", "url_hostname", "outlet_key", "event_date", "published_at", "occurrences", "pinned", "dedup_relation", "dedup_basis", "similarity"], "properties": {"news_evidence_id": {"$ref": "#/$defs/news_id"}, "stable_evidence_id": {"type": "string", "pattern": "^E-[a-f0-9]{20}$"}, "record_kind": {"enum": ["article", "event_only"]}, "title": {"type": "string"}, "summary": {"type": "string"}, "article_id": {"type": "string"}, "event_id": {"type": "string"}, "publisher": {"type": "string"}, "url": {"type": "string"}, "url_canonical": {"type": "string"}, "url_hostname": {"type": "string"}, "outlet_key": {"type": "string"}, "event_date": {"type": ["object", "null"]}, "published_at": {"type": ["object", "null"]}, "occurrences": {"type": "array", "items": {"type": "object"}}, "pinned": {"type": "boolean"}, "dedup_relation": {"enum": ["canonical", "exact_duplicate", "near_duplicate", "not_applicable"]}, "dedup_basis": {"type": "array", "items": {"type": "string"}}, "similarity": {"type": "object"}}}
+  }
+}

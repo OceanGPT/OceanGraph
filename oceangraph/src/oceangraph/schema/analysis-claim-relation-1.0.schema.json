@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/analysis-claim-relation-1.0.schema.json",
+  "title": "OceanGraph Analysis to Claim Relation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "relation_id", "generated_at", "source_analysis_id", "target_claim_id", "validation_id", "relation_type", "evidence_level", "effect_direction", "uncertainty", "scope", "tested_components", "limitations", "provenance"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "relation_id": {"type": "string", "pattern": "^ACR-[a-f0-9]{20}$"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "source_analysis_id": {"type": "string", "pattern": "^AN-[a-f0-9]{20}$"},
+    "target_claim_id": {"type": "string", "pattern": "^C-[a-f0-9]{20}$"},
+    "validation_id": {"type": "string", "pattern": "^DV-[a-f0-9]{20}$"},
+    "relation_type": {"enum": ["descriptively_consistent", "descriptively_inconsistent", "partially_descriptively_consistent", "partially_descriptively_inconsistent", "tests_predictor_component", "tests_outcome_component", "not_assessable"]},
+    "evidence_level": {"const": "descriptive_consistency"},
+    "effect_direction": {"enum": ["increasing", "decreasing", "stable", "positive_anomaly_observed", "negative_anomaly_observed", "observed"]},
+    "uncertainty": {"type": "object", "additionalProperties": false, "required": ["kind", "value", "reason"], "properties": {"kind": {"const": "not_estimated"}, "value": {"type": "null"}, "reason": {"type": "string", "minLength": 1}}},
+    "scope": {"type": "object"},
+    "tested_components": {"type": "array", "items": {"type": "object"}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "provenance": {"type": "object", "additionalProperties": false, "required": ["method", "input_sha256"], "properties": {"method": {"const": "deterministic_ocean_data_validation_v1"}, "input_sha256": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}}}
+  }
+}

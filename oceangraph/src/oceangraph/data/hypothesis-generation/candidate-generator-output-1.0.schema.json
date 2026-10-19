@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/candidate-generator-output-1.0.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidates"],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {"$ref": "#/$defs/candidate"}
+    }
+  },
+  "$defs": {
+    "stringArray": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "observable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "role", "unit", "depth_min_m", "depth_max_m"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "role": {"enum": ["predictor", "outcome", "covariate"]},
+        "unit": {"type": ["string", "null"]},
+        "depth_min_m": {"type": ["number", "null"], "minimum": 0},
+        "depth_max_m": {"type": ["number", "null"], "minimum": 0}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate_key", "statement", "generation_path", "source_seed_ids", "source_evidence_ids", "unresolved_connection", "mechanism_chain", "predictor", "outcome", "covariates", "testable_prediction", "disconfirmation_condition", "required_observables", "minimum_test", "assumptions"],
+      "properties": {
+        "candidate_key": {"type": "string", "minLength": 1},
+        "statement": {"type": "string", "minLength": 1},
+        "generation_path": {"enum": ["graph_derived", "conflict_derived", "gap_derived", "analogy_derived", "model_suggested"]},
+        "source_seed_ids": {"$ref": "#/$defs/stringArray"},
+        "source_evidence_ids": {"$ref": "#/$defs/stringArray"},
+        "unresolved_connection": {"type": "string"},
+        "mechanism_chain": {"$ref": "#/$defs/stringArray"},
+        "predictor": {"type": "string"},
+        "outcome": {"type": "string"},
+        "covariates": {"$ref": "#/$defs/stringArray"},
+        "testable_prediction": {"type": "string"},
+        "disconfirmation_condition": {"type": "string"},
+        "required_observables": {"type": "array", "items": {"$ref": "#/$defs/observable"}},
+        "minimum_test": {"type": "string"},
+        "assumptions": {"$ref": "#/$defs/stringArray"}
+      }
+    }
+  }
+}

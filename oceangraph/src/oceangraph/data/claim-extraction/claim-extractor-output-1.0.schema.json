@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/data/claim-extraction/claim-extractor-output-1.0.schema.json",
+  "title": "OceanGraph Claim Extractor Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["candidates"],
+  "properties": {
+    "candidates": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_ref", "quoted_claim", "normalized_claim", "subject",
+          "predicate", "object", "polarity", "modality", "scope"
+        ],
+        "properties": {
+          "source_ref": {"type": "string", "minLength": 1},
+          "quoted_claim": {"type": "string", "minLength": 1},
+          "normalized_claim": {"type": "string", "minLength": 1},
+          "subject": {"type": "string", "minLength": 1},
+          "predicate": {"type": "string", "minLength": 1},
+          "object": {"type": "string", "minLength": 1},
+          "polarity": {"enum": ["affirmed", "negated", "uncertain"]},
+          "modality": {
+            "enum": ["observed", "associated", "causal", "projected", "hypothesized", "unknown"]
+          },
+          "scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["population_or_object", "region", "time", "depth", "variables", "conditions"],
+            "properties": {
+              "population_or_object": {"type": "string"},
+              "region": {"type": "string"},
+              "time": {"type": "string"},
+              "depth": {"type": "string"},
+              "variables": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+              "conditions": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -28,6 +28,9 @@ OceanGraph CLI 关注一条清晰的用户路径：
 4. 检索 paper 或 news evidence。
 5. 把每次检索保存为 `runs/<run_id>/` 本地 artifact 包。
 6. 基于已保存 evidence 生成 literature、event、concept 或 trend 报告。
+7. 通过 `oceangraph ask` 让内置 Agent 自动选择并编排研究 Skills。
+8. 复用 `WS-...` Workspace ID，在多轮对话中继续同一项研究。
+9. 把证据、Claim、研究图谱和分析引用导出为可复用 Resource。
 
 报告一定会包含 deterministic、可核验的 evidence 部分。如果用户配置了自己的 OpenAI-compatible LLM provider，部分报告还会尝试生成基于 evidence 的 LLM synthesis。
 
@@ -38,7 +41,8 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [🤖 可选 LLM Synthesis](#-可选-llm-synthesis)
 - [⚙️ 配置](#️-配置)
 - [🧪 环境与认证检查](#-环境与认证检查)
-- [🧩 支持的用户服务](#-支持的用户服务)
+- [🧩 支持的任务与用户服务](#-支持的任务与用户服务)
+- [🧭 统一 Agent 工作流](#-统一-agent-工作流)
 - [🔎 Evidence 检索命令](#-evidence-检索命令)
 - [🧠 Evidence 报告命令](#-evidence-报告命令)
 - [🛠 CLI-First 工作流](#-cli-first-工作流)
@@ -129,6 +133,26 @@ oceangraph report trend \
 
 报告会保存为 `runs/<run_id>/report-trend.md`。
 
+### 7. 使用统一 Agent
+
+```bash
+oceangraph ask \
+  "查找海洋热浪导致珊瑚白化的证据，并识别主要研究缺口" \
+  --workflow-mode standard \
+  --max-requests 4
+```
+
+Agent 会选择合适的 Skills，并返回一个 `WS-...` Workspace ID。复用这个 ID 即可继续研究：
+
+```bash
+oceangraph ask \
+  "继续检查 2015 年后的反向证据和适用边界" \
+  --workspace-id WS-... \
+  --max-requests 2
+```
+
+用 `--workflow-mode flash`、`standard` 或 `full` 控制研究深度；用 `--plan-only` 在不调用 Hosted API 的情况下预览路由。
+
 ## 🔑 API Token
 
 OceanGraph 检索需要个人 `og_live_...` API token。
@@ -164,6 +188,9 @@ export OCEANGRAPH_LLM_TIMEOUT=120
 | `OCEANGRAPH_API_BASE_URL` | 否 | `http://111.228.56.206:8688` | 托管 OceanGraph API 地址。 |
 | `OCEANGRAPH_API_KEY` | 检索、报告、auth 需要 | 空 | 个人 `og_live_...` token。 |
 | `OCEANGRAPH_RUNS_DIR` | 否 | `./runs` | 本地 run artifacts 保存目录。 |
+| `OCEANGRAPH_WORKSPACES_DIR` | 否 | `./workspaces` | 持久化多轮 Workspace 的保存目录。 |
+| `OCEANGRAPH_SOURCE` | 否 | `hosted` | Agent 工作流使用的检索来源。 |
+| `OCEANGRAPH_NETWORK_POLICY` | 否 | `online` | 设为 `offline` 时禁止网络检索。 |
 | `OCEANGRAPH_TIMEOUT` | 否 | `300` | HTTP 超时时间，单位秒；paper RAG 慢时可调大。 |
 | `OCEANGRAPH_LLM_BASE_URL` | 可选 | 空 | 用于 synthesis 的 OpenAI-compatible LLM base URL。 |
 | `OCEANGRAPH_LLM_API_KEY` | 可选 | 空 | 用户自己的 LLM provider key。 |
@@ -223,7 +250,7 @@ export OCEANGRAPH_TIMEOUT=300
 + 如果 auth 命令返回 `401`，请从 API Access 页面重新创建 token。
 > 更多修复方式见 [🚨 常见问题](#-常见问题)。
 
-## 🧩 支持的用户服务
+## 🧩 支持的任务与用户服务
 
 ### Evidence 检索
 
@@ -253,6 +280,57 @@ export OCEANGRAPH_TIMEOUT=300
 | `oceangraph run list` | 不手动打开文件夹，也能找到历史检索。 | 按时间排序的 run 列表。 |
 | `oceangraph run show <run_id>` | 查看某次 run 的 query、状态、evidence 数量和 artifact 路径。 | 紧凑 run 摘要。 |
 | `oceangraph run report <run_id>` | 不重新搜索，直接从已有 artifacts 重新生成基础 `summary.md`。 | 更新后的 `summary.md`。 |
+
+### Agent 编排的研究任务
+
+以下任务都可以从同一个 `oceangraph ask` 入口调用。路由器会根据问题和输入文件选择一个或多个 Skills。
+
+| 任务 | 主要产物 |
+| --- | --- |
+| 快速证据 | 少量、面向决策的论文或事件证据。 |
+| 文献综述 | 覆盖计划、论文地图、证据矩阵和综述报告。 |
+| 事件调查 | 事件时间线、来源表、机制证据和调查报告。 |
+| 趋势报告 | 分开呈现研究演变、近期公共信号和可检验的观测趋势。 |
+| Claim 验证 | 带支持证据、冲突证据和证据缺口的可追溯结论。 |
+| 研究缺口图 | 标记已检索、未检索、稀疏和元数据未知的研究区域。 |
+| 假设查重 | 将研究想法与已有工作比较，并给出有边界的重合度判断。 |
+| 假设生成 | 从证据缺口和研究图谱生成可检验的 Hypothesis Cards。 |
+| 观测规划 | 为已保存假设生成可审查的数据集与海洋观测计划。 |
+| 数据验证 | 经审批的本地分析，并记录数据能支持和不能支持的结论。 |
+
+使用可重复的 `--input` 参数，可以输入本地 PDF、XML/TEI、JSON/JSONL、NetCDF/CDF 或已导出的 Resource。
+
+## 🧭 统一 Agent 工作流
+
+```text
+问题 + 可选本地文件
+        -> Agent 路由
+        -> 一个或多个任务 Skill
+        -> 托管论文/新闻检索与本地分析
+        -> 持久化 Workspace
+        -> 报告、证据、图谱、审计记录与 Resource
+```
+
+托管 OceanGraph API 仍是检索后端；本地客户端不会重新训练其模型，也不会替换其向量库。新增层负责任务路由、请求预算、多轮状态、本地科学文件处理、证据来源记录和可复用产物。
+
+```bash
+# 不联网，预览 Agent 选择的任务
+oceangraph --offline ask \
+  "调查 2024 年全球珊瑚白化事件" \
+  --plan-only --json
+
+# 查看已保存的 Workspace
+oceangraph workspace show WS-...
+
+# 导出并校验可复用 Resource
+oceangraph resource export WS-... --output my-resource
+oceangraph resource validate my-resource
+
+# 启动本地浏览器界面
+oceangraph web
+```
+
+Web 工作台默认位于 `http://127.0.0.1:8765/`，使用与 `ask` 相同的规划和执行路径。
 
 ## 🔎 Evidence 检索命令
 
@@ -397,6 +475,23 @@ runs/<run_id>/
   llm-response*.json           # provider 原始响应
 ```
 
+多轮研究还会为每个 Workspace 创建独立目录：
+
+```text
+workspaces/<workspace_id>/
+  workspace.json
+  evidence-ledger.json
+  open-questions.json
+  claims.jsonl
+  claim-evidence-links.jsonl
+  graph-nodes.jsonl
+  graph-edges.jsonl
+  queries.jsonl
+  events.jsonl
+```
+
+每个 Workspace 独立保存目标、请求预算、检索证据、决策和输出。续问只会修改 `--workspace-id` 指定的 Workspace，因此不同研究任务不会共享可变状态。
+
 ### Artifact 文件说明
 
 | 文件 | 作用 |
@@ -423,7 +518,7 @@ runs/<run_id>/
 
 ## 🧑‍💻 Agent Skills
 
-OceanGraph 也提供 Agent Skill 入口，适合希望 Codex 或 Claude Code 根据自然语言研究任务自动调用 CLI 的用户。Skill 仍然依赖同一套 `oceangraph` 命令和本地 `runs/<run_id>/` artifacts。
+OceanGraph 包含两层 Agent 能力。内置 `oceangraph ask` 路由器是默认产品入口，在 CLI 内选择任务 Skills；可选的 Codex 和 Claude Code 入口允许外部编程 Agent 在更广泛的对话中调用同一 CLI。两层都使用相同的托管检索 API 与本地产物。
 
 ### CLI with LLM API vs Agent Skill
 
@@ -535,14 +630,20 @@ oceangraph/
     evidence.py
     reports.py
   tests/
+docs/
+  HANDOFF.md
+scripts/
+  oceangraph-local
 ```
 
 ## 🧭 Roadmap
 
 - 更丰富的 report export，例如 Markdown bundle 和 CSV evidence index。
-- 后续可读取 OceanGraph run artifacts 的 Agent/Skill 工作流。
+- 基于现有 Workspace 和 Resource 契约扩展 Agent/Skill 工作流。
 - 当托管 API 暴露更多结构化 graph/entity metadata 后，进一步强化相关实体和图谱解释。
 
 ## 📄 License
 
 This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+
+维护者可以从精简的[交接文档](docs/HANDOFF.md)开始，了解配置、架构、隔离机制、验证方式和扩展入口。

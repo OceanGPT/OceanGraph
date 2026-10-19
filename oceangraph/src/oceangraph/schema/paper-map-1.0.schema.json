@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/paper-map-1.0.schema.json",
+  "title": "OceanGraph Literature Paper Map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "status", "workspace_id", "branch_id", "counts", "groups", "documents", "reading_path", "unknown_fields"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "skill_id": {"const": "ocean-literature-review"},
+    "status": {"enum": ["success", "partial_completion", "insufficient_evidence"]},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "branch_id": {"type": "string", "minLength": 1},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_runs", "documents", "sections", "rejected_sections_excluded"],
+      "properties": {
+        "source_runs": {"type": "integer", "minimum": 1},
+        "documents": {"type": "integer", "minimum": 0},
+        "sections": {"type": "integer", "minimum": 0},
+        "rejected_sections_excluded": {"type": "integer", "minimum": 0}
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["group_id", "role", "label", "member_evidence_ids", "rationale"],
+        "properties": {
+          "group_id": {"type": "string", "pattern": "^GROUP-[0-9]{2}$"},
+          "role": {"enum": ["foundation_mechanism", "methods_monitoring", "regional_context", "conflict_boundary", "core_question_evidence"]},
+          "label": {"type": "string", "minLength": 1},
+          "member_evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^LR[1-9][0-9]*$"}},
+          "rationale": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["document_id", "source", "title", "publication_year", "publisher", "url", "score", "raw_paper_id", "section_count", "section_evidence_ids", "source_run_ids", "snippets", "roles", "methods", "regions", "study_period", "support_type", "membership_rationale", "unknown_fields", "pinned", "evidence_id"],
+        "properties": {
+          "document_id": {"type": "string", "pattern": "^DOC-[a-f0-9]{20}$"},
+          "source": {"const": "paper_wiki"},
+          "title": {"type": "string", "minLength": 1},
+          "publication_year": {"type": ["integer", "null"]},
+          "publisher": {"type": "string"},
+          "url": {"type": "string"},
+          "score": {"type": "number"},
+          "raw_paper_id": {"type": "string"},
+          "section_count": {"type": "integer", "minimum": 1},
+          "section_evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^E-[a-f0-9]{20}$"}},
+          "source_run_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "snippets": {"type": "array", "maxItems": 4, "items": {"type": "string", "minLength": 1}},
+          "roles": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "methods": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "regions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "study_period": {"type": "object"},
+          "support_type": {"enum": ["returned_relevant_section", "explicit_conflict_signal"]},
+          "membership_rationale": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+          "unknown_fields": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "pinned": {"type": "boolean"},
+          "evidence_id": {"type": "string", "pattern": "^LR[1-9][0-9]*$"}
+        }
+      }
+    },
+    "reading_path": {"type": "array", "items": {"type": "string", "pattern": "^GROUP-[0-9]{2}$"}},
+    "unknown_fields": {"type": "array", "items": {"type": "object"}}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["normalized_claim", "subject", "predicate", "object", "polarity", "modality", "scope", "falsifiable_prediction", "queries"],
+  "properties": {
+    "normalized_claim": {"type": "string", "minLength": 1},
+    "subject": {"type": "string", "minLength": 1},
+    "predicate": {"type": "string", "minLength": 1},
+    "object": {"type": "string", "minLength": 1},
+    "polarity": {"enum": ["affirmed", "negated", "uncertain"]},
+    "modality": {"enum": ["observed", "associated", "causal", "projected", "hypothesized", "unknown"]},
+    "scope": {"type": "object"},
+    "falsifiable_prediction": {"type": "string", "minLength": 1},
+    "queries": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "object", "required": ["role", "query"], "properties": {"role": {"enum": ["support", "conflict", "condition"]}, "query": {"type": "string", "minLength": 1}}, "additionalProperties": false}}
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/argo-observation-result-1.0.schema.json",
+  "title": "OceanGraph Argo observation query result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "dataset_id", "status", "source", "query", "summary",
+    "profiles", "observations", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "dataset_id": {"const": "DATASET-ARGO-GDAC-CORE-PROFILES"},
+    "status": {"const": "success"},
+    "source": {"$ref": "#/$defs/source"},
+    "query": {"$ref": "#/$defs/query"},
+    "summary": {"$ref": "#/$defs/summary"},
+    "profiles": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/profile"}
+    },
+    "observations": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/observation"}
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "file_name", "size", "sha256", "format"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "file_name": {"type": "string", "minLength": 1},
+        "size": {"type": "integer", "minimum": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "format": {"const": "NetCDF"}
+      }
+    },
+    "nullableDate": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variables", "bbox", "start_date", "end_date", "min_depth_m",
+        "max_depth_m", "accepted_qc"
+      ],
+      "properties": {
+        "variables": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["sea_water_temperature", "sea_water_practical_salinity", "sea_water_pressure"]
+          }
+        },
+        "bbox": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "array",
+              "prefixItems": [
+                {"type": "number", "minimum": -180, "maximum": 180},
+                {"type": "number", "minimum": -90, "maximum": 90},
+                {"type": "number", "minimum": -180, "maximum": 180},
+                {"type": "number", "minimum": -90, "maximum": 90}
+              ],
+              "items": false,
+              "minItems": 4,
+              "maxItems": 4
+            }
+          ]
+        },
+        "start_date": {"$ref": "#/$defs/nullableDate"},
+        "end_date": {"$ref": "#/$defs/nullableDate"},
+        "min_depth_m": {"type": ["number", "null"], "minimum": 0},
+        "max_depth_m": {"type": ["number", "null"], "minimum": 0},
+        "accepted_qc": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[0-9A-Z]$"}
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profiles_scanned", "profiles_matched", "profiles_excluded_position",
+        "profiles_excluded_time", "profiles_excluded_profile_qc", "levels_scanned",
+        "levels_excluded_missing_pressure", "levels_excluded_pressure_qc",
+        "levels_excluded_depth", "values_scanned", "values_excluded_missing",
+        "values_excluded_qc", "observations_returned"
+      ],
+      "properties": {
+        "profiles_scanned": {"type": "integer", "minimum": 0},
+        "profiles_matched": {"type": "integer", "minimum": 0},
+        "profiles_excluded_position": {"type": "integer", "minimum": 0},
+        "profiles_excluded_time": {"type": "integer", "minimum": 0},
+        "profiles_excluded_profile_qc": {"type": "integer", "minimum": 0},
+        "levels_scanned": {"type": "integer", "minimum": 0},
+        "levels_excluded_missing_pressure": {"type": "integer", "minimum": 0},
+        "levels_excluded_pressure_qc": {"type": "integer", "minimum": 0},
+        "levels_excluded_depth": {"type": "integer", "minimum": 0},
+        "values_scanned": {"type": "integer", "minimum": 0},
+        "values_excluded_missing": {"type": "integer", "minimum": 0},
+        "values_excluded_qc": {"type": "integer", "minimum": 0},
+        "observations_returned": {"type": "integer", "minimum": 0}
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id", "platform_number", "cycle_number", "data_mode", "observed_at",
+        "latitude", "longitude", "longitude_original", "position_qc", "time_qc"
+      ],
+      "properties": {
+        "profile_id": {"type": "string", "pattern": "^ARGO-PROFILE-[a-f0-9]{20}$"},
+        "platform_number": {"type": "string", "minLength": 1},
+        "cycle_number": {"type": ["integer", "null"]},
+        "data_mode": {"type": "string", "minLength": 1},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "longitude_original": {"type": "number"},
+        "position_qc": {"type": "string", "pattern": "^[0-9A-Z]$"},
+        "time_qc": {"type": "string", "pattern": "^[0-9A-Z]$"}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_id", "profile_id", "platform_number", "cycle_number", "data_mode",
+        "level_index", "variable", "value", "units", "qc", "source_variable",
+        "pressure_dbar", "pressure_source_variable", "depth_m", "depth_method",
+        "observed_at", "latitude", "longitude", "source_sha256"
+      ],
+      "properties": {
+        "observation_id": {"type": "string", "pattern": "^OBS-ARGO-[a-f0-9]{20}$"},
+        "profile_id": {"type": "string", "pattern": "^ARGO-PROFILE-[a-f0-9]{20}$"},
+        "platform_number": {"type": "string", "minLength": 1},
+        "cycle_number": {"type": ["integer", "null"]},
+        "data_mode": {"type": "string", "minLength": 1},
+        "level_index": {"type": "integer", "minimum": 0},
+        "variable": {
+          "enum": ["sea_water_temperature", "sea_water_practical_salinity", "sea_water_pressure"]
+        },
+        "value": {"type": "number"},
+        "units": {"type": "string", "minLength": 1},
+        "qc": {"type": "string", "pattern": "^[0-9A-Z]$"},
+        "source_variable": {"type": "string", "minLength": 1},
+        "pressure_dbar": {"type": "number"},
+        "pressure_source_variable": {"type": "string", "minLength": 1},
+        "depth_m": {"type": "number", "minimum": 0},
+        "depth_method": {"const": "unesco_1983_pressure_to_depth"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

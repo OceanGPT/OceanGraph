@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-quick-evidence",
+  "kind": "agent_skill",
+  "display_name": "Ocean Quick Evidence",
+  "description": "Find a small, decision-oriented set of paper or event evidence for an ocean-science topic.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 50,
+    "requires_ocean_context": true,
+    "strong_phrases": ["找三篇论文", "找三篇", "找几篇论文", "找几篇", "快速找论文", "快速查找", "快速证据", "查找证据", "论文证据", "quick evidence", "paper evidence", "find three papers", "find 3 papers", "find papers", "search papers"],
+    "keywords": ["论文", "paper", "papers", "证据", "evidence", "文献", "资料", "概念", "解释"],
+    "exclude_phrases": ["文献综述", "literature review", "系统综述", "趋势", "trend", "事件调查", "event investigation"]
+  },
+  "input_contract": {
+    "required": ["goal"],
+    "optional": ["workspace_id", "time_scope", "region", "top_k", "source_preference"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph config", "oceangraph skill run ocean-quick-evidence", "oceangraph run show"],
+    "cli_presets": ["single-round", "document-deduplicated", "small-budget"],
+    "preflight": ["Check selected evidence source and search capability.", "Check credentials only when the hosted source is selected."],
+    "plan_steps": ["Normalize the topic and explicit constraints.", "Run one bounded evidence search.", "Read normalized evidence and deduplicate documents.", "Write the compact evidence deliverables and validate them."]
+  },
+  "required_capabilities": {"all": [], "any": [["paper_search", "event_search"]]},
+  "output_artifacts": ["quick-evidence.json", "report-quick-evidence.md"],
+  "budget": {"default_requests": 1, "maximum_requests": 2, "default_top_k": 5},
+  "next_skills": ["ocean-literature-review", "ocean-event-investigator", "ocean-claim-verifier"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

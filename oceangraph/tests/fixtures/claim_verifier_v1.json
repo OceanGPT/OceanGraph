@@ -1,0 +1,32 @@
+{
+  "claim": "Marine heatwaves reduce coral calcification.",
+  "decomposition": {
+    "normalized_claim": "Marine heatwaves reduce coral calcification.",
+    "subject": "marine heatwaves",
+    "predicate": "reduce",
+    "object": "coral calcification",
+    "polarity": "affirmed",
+    "modality": "causal",
+    "scope": {"population_or_object": "reef-building corals", "region": "", "time": "", "depth": "", "variables": ["temperature", "calcification"], "conditions": []},
+    "falsifiable_prediction": "Corals exposed to marine-heatwave temperatures have lower calcification than controls.",
+    "queries": [
+      {"role": "support", "query": "marine heatwave coral calcification reduction experiment"},
+      {"role": "conflict", "query": "marine heatwave coral calcification no effect opposite"},
+      {"role": "condition", "query": "marine heatwave coral calcification acclimation boundary conditions"}
+    ]
+  },
+  "evidence": [
+    {"evidence_id":"E-support","document_id":"DOC-support","query_roles":["support"],"title":"Heat stress experiment","year":2024,"doi_or_url":"doi:10/support","text":"Calcification declined by 30% during simulated marine heatwaves.","locator":"s1","provenance":{"provider":"fixture"}},
+    {"evidence_id":"E-qualify","document_id":"DOC-qualify","query_roles":["condition"],"title":"Acclimation study","year":2023,"doi_or_url":"doi:10/qualify","text":"The decline occurred only above 30 degrees Celsius in naïve colonies.","locator":"s2","provenance":{"provider":"fixture"}},
+    {"evidence_id":"E-conflict","document_id":"DOC-conflict","query_roles":["conflict"],"title":"Mesocosm result","year":2022,"doi_or_url":"doi:10/conflict","text":"Calcification did not differ from controls after the heatwave exposure.","locator":"s3","provenance":{"provider":"fixture"}},
+    {"evidence_id":"E-topic","document_id":"DOC-topic","query_roles":["support"],"title":"Coral review","year":2021,"doi_or_url":"doi:10/topic","text":"Marine heatwaves are an increasing threat to coral reefs.","locator":"s4","provenance":{"provider":"fixture"}}
+  ],
+  "assessments": {
+    "assessments": [
+      {"evidence_id":"E-support","relation":"supports","quote":"Calcification declined by 30% during simulated marine heatwaves.","scope_alignment":"direct","rationale":"Direct controlled comparison.","conditions":[]},
+      {"evidence_id":"E-qualify","relation":"qualifies","quote":"The decline occurred only above 30 degrees Celsius in naïve colonies.","scope_alignment":"partial","rationale":"Adds a temperature and acclimation boundary.","conditions":["above 30 degrees Celsius","naïve colonies"]},
+      {"evidence_id":"E-conflict","relation":"contradicts","quote":"Calcification did not differ from controls after the heatwave exposure.","scope_alignment":"direct","rationale":"Reports a null result under direct exposure.","conditions":[]},
+      {"evidence_id":"E-topic","relation":"related_only","quote":"","scope_alignment":"topical","rationale":"Mentions the topic without testing calcification.","conditions":[]}
+    ]
+  }
+}

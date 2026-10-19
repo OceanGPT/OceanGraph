@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-literature-review",
+  "kind": "agent_skill",
+  "display_name": "Ocean Literature Review",
+  "description": "Build a structured, coverage-aware literature review package for an ocean-science question.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 80,
+    "requires_ocean_context": true,
+    "strong_phrases": ["文献综述", "系统综述", "研究现状", "相关工作", "写综述", "综述报告", "阅读清单", "literature review", "systematic review", "related work", "state of research", "reading list"],
+    "keywords": ["综述", "review", "研究空白", "争议", "机制", "方法", "reading list"],
+    "exclude_phrases": ["翻译", "translate", "新闻事件", "天气预报"]
+  },
+  "input_contract": {
+    "required": ["goal"],
+    "optional": ["workspace_id", "scope", "depth", "max_requests", "region", "time_scope", "review_version"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph config", "oceangraph workspace create", "oceangraph workspace plan create", "oceangraph workspace plan show", "oceangraph workspace retrieve run", "oceangraph workspace retrieve status", "oceangraph skill run ocean-literature-review", "oceangraph resource export", "oceangraph resource validate"],
+    "cli_presets": ["precision-pass", "coverage-pass", "optional-conflict-pass"],
+    "preflight": ["Check paper search, Workspace, planning, and retrieval capabilities.", "Check credentials only when the hosted source is selected."],
+    "plan_steps": ["Create or resume a scoped Workspace.", "Create and inspect a coverage-oriented ResearchPlan.", "Execute bounded multi-round retrieval.", "Separate explicit evidence roles from retrieval candidates.", "Label returned document types and source-quality warnings.", "Generate bounded follow-up queries for unresolved evidence gaps.", "Write and validate the versioned review artifacts."]
+  },
+  "required_capabilities": {"all": ["paper_search", "workspace", "research_plan", "multi_round_retrieval"], "any": []},
+  "output_artifacts": ["review-plan-1.1.json", "paper-map-1.1.json", "evidence-matrix-1.1.json", "followup-review-queries-1.0.json", "coverage.json", "report-literature-review-1.1.md"],
+  "budget": {"default_requests": 6, "maximum_requests": 12, "default_top_k": 5},
+  "next_skills": ["ocean-claim-verifier", "ocean-hypothesis-generator"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

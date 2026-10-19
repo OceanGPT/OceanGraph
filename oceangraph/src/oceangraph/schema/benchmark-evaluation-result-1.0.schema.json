@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/benchmark-evaluation-result-1.0.schema.json",
+  "title": "OceanGraph Benchmark Evaluation Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evaluation_id",
+    "benchmark_id",
+    "run_id",
+    "arm",
+    "status",
+    "input_sha256",
+    "counts",
+    "items",
+    "aggregate",
+    "global_errors"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "evaluation_id": {
+      "type": "string",
+      "pattern": "^BE-[a-f0-9]{20}$"
+    },
+    "benchmark_id": {
+      "type": "string",
+      "pattern": "^BM-[A-Za-z0-9._-]+$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "arm": {
+      "enum": [
+        "single_retrieval",
+        "workspace_multiround",
+        "graph_augmented",
+        "claim_observation"
+      ]
+    },
+    "status": {
+      "enum": [
+        "success",
+        "partial",
+        "failed"
+      ]
+    },
+    "input_sha256": {
+      "$ref": "#/$defs/hashMap"
+    },
+    "counts": {
+      "$ref": "#/$defs/counts"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "aggregate": {
+      "$ref": "#/$defs/aggregate"
+    },
+    "global_errors": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "applicable",
+        "numerator",
+        "denominator",
+        "value",
+        "direction",
+        "reason"
+      ],
+      "properties": {
+        "applicable": {
+          "type": "boolean"
+        },
+        "numerator": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "denominator": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "higher",
+            "lower"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "metricMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "analysis_reproducibility",
+        "api_requests",
+        "citation_resolvability",
+        "claim_relation_macro_f1",
+        "duplicate_rate",
+        "graph_reference_closure",
+        "model_calls",
+        "provenance_completeness",
+        "reference_coverage",
+        "retrieval_precision",
+        "unique_evidence_gain",
+        "unknown_preservation",
+        "wall_time_seconds"
+      ],
+      "properties": {
+        "analysis_reproducibility": {
+          "$ref": "#/$defs/metric"
+        },
+        "api_requests": {
+          "$ref": "#/$defs/metric"
+        },
+        "citation_resolvability": {
+          "$ref": "#/$defs/metric"
+        },
+        "claim_relation_macro_f1": {
+          "$ref": "#/$defs/metric"
+        },
+        "duplicate_rate": {
+          "$ref": "#/$defs/metric"
+        },
+        "graph_reference_closure": {
+          "$ref": "#/$defs/metric"
+        },
+        "model_calls": {
+          "$ref": "#/$defs/metric"
+        },
+        "provenance_completeness": {
+          "$ref": "#/$defs/metric"
+        },
+        "reference_coverage": {
+          "$ref": "#/$defs/metric"
+        },
+        "retrieval_precision": {
+          "$ref": "#/$defs/metric"
+        },
+        "unique_evidence_gain": {
+          "$ref": "#/$defs/metric"
+        },
+        "unknown_preservation": {
+          "$ref": "#/$defs/metric"
+        },
+        "wall_time_seconds": {
+          "$ref": "#/$defs/metric"
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "category",
+        "status",
+        "reason",
+        "prediction_status",
+        "task_success",
+        "metrics",
+        "errors"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "literature",
+            "event",
+            "claim",
+            "data_analysis"
+          ]
+        },
+        "status": {
+          "enum": [
+            "evaluated",
+            "invalid",
+            "excluded"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prediction_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task_success": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "metrics": {
+          "$ref": "#/$defs/metricMap"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "hashMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_manifest",
+        "reference_set",
+        "prediction_package"
+      ],
+      "properties": {
+        "task_manifest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reference_set": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "prediction_package": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "selected",
+        "evaluated",
+        "invalid",
+        "excluded"
+      ],
+      "properties": {
+        "selected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evaluated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "invalid": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "aggregateMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_count",
+        "mean",
+        "direction"
+      ],
+      "properties": {
+        "case_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "higher",
+            "lower"
+          ]
+        }
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metrics",
+        "task_success"
+      ],
+      "properties": {
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "analysis_reproducibility",
+            "api_requests",
+            "citation_resolvability",
+            "claim_relation_macro_f1",
+            "duplicate_rate",
+            "graph_reference_closure",
+            "model_calls",
+            "provenance_completeness",
+            "reference_coverage",
+            "retrieval_precision",
+            "unique_evidence_gain",
+            "unknown_preservation",
+            "wall_time_seconds"
+          ],
+          "properties": {
+            "analysis_reproducibility": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "api_requests": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "citation_resolvability": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "claim_relation_macro_f1": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "duplicate_rate": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "graph_reference_closure": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "model_calls": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "provenance_completeness": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "reference_coverage": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "retrieval_precision": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "unique_evidence_gain": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "unknown_preservation": {
+              "$ref": "#/$defs/aggregateMetric"
+            },
+            "wall_time_seconds": {
+              "$ref": "#/$defs/aggregateMetric"
+            }
+          }
+        },
+        "task_success": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "numerator",
+            "denominator",
+            "value"
+          ],
+          "properties": {
+            "numerator": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/event-1.0.schema.json",
+  "title": "OceanGraph Event Investigation v1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "status", "workspace_id", "branch_id", "identity", "scope", "counts", "event_clusters", "unassigned_news_evidence_ids", "verification_state", "unresolved", "open_questions", "observation_assessment", "generation"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "skill_id": {"const": "ocean-event-investigator"},
+    "status": {"enum": ["success", "partial_completion", "insufficient_evidence"]},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "branch_id": {"type": "string", "minLength": 1},
+    "identity": {"type": "object", "required": ["goal", "event_name", "aliases"], "properties": {"goal": {"type": "string"}, "event_name": {"type": "string", "minLength": 1}, "aliases": {"type": "array", "items": {"type": "string", "minLength": 1}}}},
+    "scope": {"type": "object"},
+    "counts": {"type": "object", "required": ["news_evidence_records", "news_occurrences", "article_occurrences", "article_variants", "canonical_source_groups", "event_only_records", "mechanism_documents", "rejected_records_excluded", "source_failures"], "additionalProperties": {"type": "integer", "minimum": 0}},
+    "event_clusters": {"type": "array", "items": {"type": "object", "required": ["event_cluster_id", "explicit_event_id", "news_evidence_ids", "normalized_event_dates", "verification_state"], "properties": {"event_cluster_id": {"type": "string", "pattern": "^EVT[1-9][0-9]*$"}, "explicit_event_id": {"type": "string", "minLength": 1}, "news_evidence_ids": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/news_id"}}, "normalized_event_dates": {"type": "array", "items": {"type": "string"}}, "verification_state": {"enum": ["event_time_conflict", "reported_time_consistent", "reported_time_unknown"]}}}},
+    "unassigned_news_evidence_ids": {"type": "array", "items": {"$ref": "#/$defs/news_id"}},
+    "verification_state": {"enum": ["reported_time_conflict", "reported_time_consistent", "reported_time_unknown"]},
+    "unresolved": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "open_questions": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "observation_assessment": {"type": "object", "required": ["status", "reason", "intensity", "area", "duration", "trend"], "properties": {"status": {"const": "not_assessed"}, "reason": {"type": "string", "minLength": 1}, "intensity": {"type": "null"}, "area": {"type": "null"}, "duration": {"type": "null"}, "trend": {"type": "null"}}},
+    "generation": {"type": "object", "additionalProperties": false, "required": ["source_requests", "network_requests", "client_model_calls"], "properties": {"source_requests": {"const": 0}, "network_requests": {"const": 0}, "client_model_calls": {"const": 0}}}
+  },
+  "$defs": {"news_id": {"type": "string", "pattern": "^N[1-9][0-9]*$"}}
+}

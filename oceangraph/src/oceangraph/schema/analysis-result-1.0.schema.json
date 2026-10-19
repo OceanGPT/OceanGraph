@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/analysis-result-1.0.schema.json",
+  "title": "OceanGraph Reproducible Analysis Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "analysis_id", "plan_id", "configuration_fingerprint", "generated_at", "status", "dataset_id", "variable", "source_units", "output_units", "operations", "input", "quality", "summary", "temporal_series", "baseline", "anomalies", "trend", "errors", "limitations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "analysis_id": {"type": "string", "pattern": "^AN-[a-f0-9]{20}$"},
+    "plan_id": {"type": "string", "pattern": "^AP-[a-f0-9]{20}$"},
+    "configuration_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["success", "failed"]},
+    "dataset_id": {"enum": ["DATASET-ARGO-GDAC-CORE-PROFILES", "DATASET-NOAA-CRW-5KM-V3.1"]},
+    "variable": {"type": "string", "minLength": 1},
+    "source_units": {"type": "string", "minLength": 1},
+    "output_units": {"type": "string", "minLength": 1},
+    "operations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["summary", "temporal_mean", "anomaly", "linear_trend"]}},
+    "input": {"$ref": "#/$defs/input"},
+    "quality": {"$ref": "#/$defs/quality"},
+    "summary": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/summary"}]},
+    "temporal_series": {"type": "array", "items": {"$ref": "#/$defs/temporalPoint"}},
+    "baseline": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/baseline"}]},
+    "anomalies": {"type": "array", "items": {"$ref": "#/$defs/anomaly"}},
+    "trend": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/trend"}]},
+    "errors": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "nullableFraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "source_path", "source_sha256", "records_available", "records_selected", "coverage_fraction"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "source_path": {"type": "string", "minLength": 1},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "records_available": {"type": "integer", "minimum": 0},
+        "records_selected": {"type": "integer", "minimum": 0},
+        "coverage_fraction": {"$ref": "#/$defs/nullableFraction"}
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passed", "thresholds", "checks"],
+      "properties": {
+        "passed": {"type": "boolean"},
+        "thresholds": {"$ref": "#/$defs/qualityGates"},
+        "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}}
+      }
+    },
+    "qualityGates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_records", "min_time_points", "min_coverage_fraction"],
+      "properties": {
+        "min_records": {"type": "integer", "minimum": 1},
+        "min_time_points": {"type": "integer", "minimum": 1},
+        "min_coverage_fraction": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "passed", "actual", "required", "message"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "passed": {"type": "boolean"},
+        "actual": {"type": ["number", "null"]},
+        "required": {"type": "number"},
+        "message": {"type": "string", "minLength": 1}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["record_count", "minimum", "maximum", "mean", "population_stddev"],
+      "properties": {
+        "record_count": {"type": "integer", "minimum": 1},
+        "minimum": {"type": "number"},
+        "maximum": {"type": "number"},
+        "mean": {"type": "number"},
+        "population_stddev": {"type": "number", "minimum": 0}
+      }
+    },
+    "temporalPoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["period", "start", "end", "record_count", "mean"],
+      "properties": {
+        "period": {"type": "string", "minLength": 1},
+        "start": {"type": "string", "format": "date-time"},
+        "end": {"type": "string", "format": "date-time"},
+        "record_count": {"type": "integer", "minimum": 1},
+        "mean": {"type": "number"}
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "start_date", "end_date", "record_count", "mean"],
+      "properties": {
+        "mode": {"enum": ["full_input_mean", "date_range"]},
+        "start_date": {"type": ["string", "null"], "format": "date"},
+        "end_date": {"type": ["string", "null"], "format": "date"},
+        "record_count": {"type": "integer", "minimum": 1},
+        "mean": {"type": "number"}
+      }
+    },
+    "anomaly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["period", "record_count", "value"],
+      "properties": {
+        "period": {"type": "string", "minLength": 1},
+        "record_count": {"type": "integer", "minimum": 1},
+        "value": {"type": "number"}
+      }
+    },
+    "trend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "time_origin", "time_points", "slope_per_day", "slope_per_year", "intercept_at_origin", "r_squared"],
+      "properties": {
+        "method": {"const": "ordinary_least_squares_on_temporal_means"},
+        "time_origin": {"type": "string", "format": "date-time"},
+        "time_points": {"type": "integer", "minimum": 2},
+        "slope_per_day": {"type": "number"},
+        "slope_per_year": {"type": "number"},
+        "intercept_at_origin": {"type": "number"},
+        "r_squared": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}

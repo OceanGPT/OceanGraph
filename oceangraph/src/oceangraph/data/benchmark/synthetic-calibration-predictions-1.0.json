@@ -1,0 +1,100 @@
+{
+  "arm": "claim_observation",
+  "benchmark_id": "BM-synthetic-calibration",
+  "items": [
+    {
+      "analysis": {
+        "original": {
+          "input_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "metrics": {
+            "mean": 2.5,
+            "slope": 0.25
+          },
+          "operator": "linear_trend_v1",
+          "record_count": 12
+        },
+        "replay": {
+          "input_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "metrics": {
+            "mean": 2.5,
+            "slope": 0.25
+          },
+          "operator": "linear_trend_v1",
+          "record_count": 12
+        }
+      },
+      "baseline_evidence_ids": [
+        "EV-1"
+      ],
+      "budget": {
+        "api_requests": 3,
+        "model_calls": 0,
+        "wall_time_seconds": 1.25
+      },
+      "citations": [
+        {
+          "evidence_id": "EV-1",
+          "source_locator": "doi:10/example#p1"
+        },
+        {
+          "evidence_id": "EV-2",
+          "source_locator": "doi:10/example#p2"
+        }
+      ],
+      "documents": [
+        "DOC-1",
+        "DOC-2"
+      ],
+      "evidence_ids": [
+        "EV-1",
+        "EV-2",
+        "EV-NEW"
+      ],
+      "evidence_occurrences": [
+        "EV-1",
+        "EV-2",
+        "EV-NEW"
+      ],
+      "graph": {
+        "edges": [
+          {
+            "source": "CLAIM-1",
+            "target": "EV-1"
+          },
+          {
+            "source": "CLAIM-1",
+            "target": "EV-2"
+          }
+        ],
+        "node_ids": [
+          "CLAIM-1",
+          "EV-1",
+          "EV-2"
+        ],
+        "references": [
+          "EV-1",
+          "EV-2"
+        ]
+      },
+      "provenance": {
+        "analysis": {
+          "input_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "source": {
+          "id": "fixture"
+        }
+      },
+      "relations": {
+        "EV-1": "supports",
+        "EV-2": "qualifies"
+      },
+      "status": "completed",
+      "task_id": "SYN-001",
+      "unknowns": {
+        "causality": "not_assessed"
+      }
+    }
+  ],
+  "run_id": "RUN-synthetic-001",
+  "schema_version": "1.0"
+}

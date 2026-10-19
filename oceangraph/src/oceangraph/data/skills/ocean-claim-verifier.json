@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-claim-verifier",
+  "kind": "agent_skill",
+  "display_name": "Ocean Claim Verifier",
+  "description": "Check an ocean-science claim against traceable evidence, conditions, conflicts, and provenance.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 100,
+    "requires_ocean_context": false,
+    "strong_phrases": ["这个 claim 可靠吗", "这个claim可靠吗", "主张可靠吗", "核验主张", "检验说法", "核查说法", "验证 claim", "验证claim", "claim 核验", "claim verification", "check this claim", "verify this claim", "is this claim reliable", "is this claim true"],
+    "keywords": ["claim", "主张", "核验", "可信", "可靠吗", "验证说法", "证伪", "反驳"],
+    "exclude_phrases": ["翻译 claim", "translate claim"]
+  },
+  "input_contract": {
+    "required": ["goal", "workspace_id"],
+    "optional": ["claim", "claim_id", "scope", "conditions", "workflow_mode", "max_requests"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph skill run ocean-claim-verifier"],
+    "cli_presets": ["support-search", "conflict-search", "condition-check"],
+    "preflight": ["Check Claim Ledger availability and evidence provenance.", "Do not infer claim reliability from retrieval score alone."],
+    "plan_steps": ["Normalize the claim without strengthening it.", "Locate supporting, conflicting, and qualifying evidence.", "Check scope and provenance.", "Write a bounded verdict and unresolved conditions."]
+  },
+  "required_capabilities": {"all": ["claim_ledger", "paper_search"], "any": []},
+  "output_artifacts": ["claim-verification-plan.json", "claim-evidence-matrix.json", "claim-verification.json", "report-claim-verification.md"],
+  "budget": {"default_requests": 3, "maximum_requests": 8, "default_top_k": 5},
+  "next_skills": ["ocean-literature-review", "ocean-hypothesis-generator"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

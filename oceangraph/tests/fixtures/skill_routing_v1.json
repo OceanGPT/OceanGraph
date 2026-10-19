@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {"case_id": "quick-zh-count", "request": "找三篇关于珊瑚白化的论文", "expected_status": "selected", "expected_skill": "ocean-quick-evidence"},
+    {"case_id": "quick-zh-evidence", "request": "快速查找海洋酸化的证据", "expected_status": "selected", "expected_skill": "ocean-quick-evidence"},
+    {"case_id": "quick-en-papers", "request": "Find three papers on marine heatwaves", "expected_status": "selected", "expected_skill": "ocean-quick-evidence"},
+    {"case_id": "quick-zh-few", "request": "找几篇关于珊瑚礁恢复的文献", "expected_status": "selected", "expected_skill": "ocean-quick-evidence"},
+
+    {"case_id": "review-zh", "request": "写一份珊瑚白化文献综述", "expected_status": "selected", "expected_skill": "ocean-literature-review"},
+    {"case_id": "review-state", "request": "总结海洋酸化的研究现状", "expected_status": "selected", "expected_skill": "ocean-literature-review"},
+    {"case_id": "review-en", "request": "Prepare a literature review of coral reef thermal stress", "expected_status": "selected", "expected_skill": "ocean-literature-review"},
+    {"case_id": "review-gaps", "request": "综述海洋热浪机制、方法和研究空白", "expected_status": "selected", "expected_skill": "ocean-literature-review"},
+
+    {"case_id": "event-2023", "request": "调查 2023 年北大西洋海洋热浪事件", "expected_status": "selected", "expected_skill": "ocean-event-investigator"},
+    {"case_id": "event-timeline", "request": "制作一次珊瑚大规模白化事件时间线", "expected_status": "selected", "expected_skill": "ocean-event-investigator"},
+    {"case_id": "event-en", "request": "Investigate what happened during the 2024 marine heatwave event", "expected_status": "selected", "expected_skill": "ocean-event-investigator"},
+    {"case_id": "event-news", "request": "对这次近海赤潮做新闻调查", "expected_status": "selected", "expected_skill": "ocean-event-investigator"},
+
+    {"case_id": "trend-stronger", "request": "海洋热浪趋势是否增强", "expected_status": "selected", "expected_skill": "ocean-trend-report"},
+    {"case_id": "trend-coral", "request": "珊瑚白化是不是越来越多", "expected_status": "selected", "expected_skill": "ocean-trend-report"},
+    {"case_id": "trend-en", "request": "Is ocean acidification getting worse over time?", "expected_status": "selected", "expected_skill": "ocean-trend-report"},
+    {"case_id": "trend-report", "request": "生成全球海温变化趋势报告", "expected_status": "selected", "expected_skill": "ocean-trend-report"},
+
+    {"case_id": "claim-generic", "request": "这个 Claim 可靠吗", "expected_status": "selected", "expected_skill": "ocean-claim-verifier"},
+    {"case_id": "claim-zh", "request": "核验主张：海洋热浪会导致所有珊瑚死亡", "expected_status": "selected", "expected_skill": "ocean-claim-verifier"},
+    {"case_id": "claim-en", "request": "Verify this claim about marine heatwave causality", "expected_status": "selected", "expected_skill": "ocean-claim-verifier"},
+
+    {"case_id": "hypothesis-generic", "request": "提出三个研究假设", "expected_status": "selected", "expected_skill": "ocean-hypothesis-generator"},
+    {"case_id": "hypothesis-zh", "request": "根据珊瑚白化证据生成可检验假设", "expected_status": "selected", "expected_skill": "ocean-hypothesis-generator"},
+    {"case_id": "hypothesis-en", "request": "Propose testable hypotheses about coastal hypoxia", "expected_status": "selected", "expected_skill": "ocean-hypothesis-generator"},
+
+    {"case_id": "ambiguous-general", "request": "帮我研究海洋热浪", "expected_status": "needs_clarification", "expected_skill": null},
+    {"case_id": "ambiguous-topic", "request": "我想了解海洋酸化", "expected_status": "needs_clarification", "expected_skill": null},
+    {"case_id": "ambiguous-mixed", "request": "调查海洋热浪趋势和相关论文", "expected_status": "needs_clarification", "expected_skill": null},
+
+    {"case_id": "exclude-weather", "request": "查一下青岛明天天气", "expected_status": "not_applicable", "expected_skill": null},
+    {"case_id": "exclude-translation", "request": "把 marine heatwave 翻译成中文", "expected_status": "not_applicable", "expected_skill": null},
+    {"case_id": "exclude-code", "request": "写一个 Python 快速排序", "expected_status": "not_applicable", "expected_skill": null},
+    {"case_id": "exclude-business", "request": "总结这份季度销售报告", "expected_status": "not_applicable", "expected_skill": null},
+    {"case_id": "exclude-nonocean-papers", "request": "Find papers on transformer model compression", "expected_status": "not_applicable", "expected_skill": null}
+  ]
+}

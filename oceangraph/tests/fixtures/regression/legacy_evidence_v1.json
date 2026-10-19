@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "rank": 1,
+      "source": "paper_wiki",
+      "type": "paper_section",
+      "title": "Legacy fixture evidence",
+      "summary": "This fixture intentionally omits schema_version.",
+      "score": 0.5,
+      "url": "https://example.test/legacy",
+      "graph_path": [],
+      "raw": {}
+    }
+  ]
+}

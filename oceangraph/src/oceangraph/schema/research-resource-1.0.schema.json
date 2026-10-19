@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/research-resource-1.0.schema.json",
+  "title": "OceanGraph Research Resource",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "resource_id",
+    "question",
+    "created_at",
+    "provenance",
+    "evidence",
+    "entities",
+    "relations",
+    "claims",
+    "datasets",
+    "observations",
+    "analyses"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "resource_id": {"type": "string", "pattern": "^RES-"},
+    "question": {"type": "string", "minLength": 1},
+    "created_at": {"type": "string", "minLength": 1},
+    "provenance": {"$ref": "#/$defs/provenance"},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+    "entities": {"type": "array", "items": {"$ref": "#/$defs/entity"}},
+    "relations": {"type": "array", "items": {"$ref": "#/$defs/relation"}},
+    "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+    "datasets": {"type": "array", "items": {"$ref": "#/$defs/dataset"}},
+    "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+    "analyses": {"type": "array", "items": {"$ref": "#/$defs/analysis"}}
+  },
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "required": ["source_type", "source_id", "created_at"],
+      "properties": {
+        "source_type": {"type": "string", "minLength": 1},
+        "source_id": {"type": "string", "minLength": 1},
+        "created_at": {"type": "string", "minLength": 1},
+        "source_run_id": {"type": ["string", "null"]},
+        "migration": {"type": "string"},
+        "method": {"type": "string"},
+        "software_version": {"type": "string"},
+        "model": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "evidence_type", "source", "title", "summary", "provenance"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^E-"},
+        "kind": {"const": "evidence"},
+        "evidence_type": {"type": "string", "minLength": 1},
+        "source": {"type": "string", "minLength": 1},
+        "title": {"type": "string"},
+        "summary": {"type": "string"},
+        "score": {"type": "number"},
+        "url": {"type": "string"},
+        "keywords": {"type": "array", "items": {"type": "string"}},
+        "graph_path": {"type": "array"},
+        "raw_id": {"type": "string"},
+        "raw": {},
+        "time": {"type": "object", "additionalProperties": true},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "entity_type", "label", "provenance"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^N-"},
+        "kind": {"const": "entity"},
+        "entity_type": {"type": "string", "minLength": 1},
+        "label": {"type": "string", "minLength": 1},
+        "aliases": {"type": "array", "items": {"type": "string"}},
+        "attributes": {"type": "object"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "source_id", "target_id", "relation_type", "relation_origin", "provenance"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^R-"},
+        "kind": {"const": "relation"},
+        "source_id": {"type": "string", "minLength": 1},
+        "target_id": {"type": "string", "minLength": 1},
+        "relation_type": {"type": "string", "minLength": 1},
+        "relation_origin": {"enum": ["extracted", "curated", "computed", "inferred"]},
+        "attributes": {"type": "object"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "statement", "claim_type", "evidence_ids", "provenance"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^C-"},
+        "kind": {"const": "claim"},
+        "statement": {"type": "string", "minLength": 1},
+        "claim_type": {"enum": ["quoted", "normalized", "synthesized"]},
+        "evidence_ids": {"type": "array", "items": {"type": "string", "pattern": "^E-"}},
+        "subject_id": {"type": "string"},
+        "predicate": {"type": "string"},
+        "object_id": {"type": "string"},
+        "conditions": {"type": "object"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "name", "version", "variables", "provenance"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^D-"},
+        "kind": {"const": "dataset"},
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "variables": {"type": "array", "items": {"type": "string"}},
+        "spatial_coverage": {"type": "object"},
+        "temporal_coverage": {"type": "object"},
+        "depth_coverage": {"type": "object"},
+        "license": {"type": "string"},
+        "data_reference": {"type": "string"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "dataset_id", "variable", "provenance"],
+      "anyOf": [{"required": ["value"]}, {"required": ["data_reference"]}],
+      "properties": {
+        "id": {"type": "string", "pattern": "^O-"},
+        "kind": {"const": "observation"},
+        "dataset_id": {"type": "string", "pattern": "^D-"},
+        "variable": {"type": "string", "minLength": 1},
+        "value": {},
+        "unit": {"type": "string"},
+        "time": {"type": "string"},
+        "location": {"type": "object"},
+        "depth": {"type": "object"},
+        "quality_control": {"type": "object"},
+        "data_reference": {"type": "string"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    },
+    "analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "method", "result", "claim_ids", "dataset_ids", "observation_ids", "provenance"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^A-"},
+        "kind": {"const": "analysis"},
+        "method": {"type": "string", "minLength": 1},
+        "result": {"type": "object"},
+        "claim_ids": {"type": "array", "items": {"type": "string", "pattern": "^C-"}},
+        "dataset_ids": {"type": "array", "items": {"type": "string", "pattern": "^D-"}},
+        "observation_ids": {"type": "array", "items": {"type": "string", "pattern": "^O-"}},
+        "code_reference": {"type": "string"},
+        "environment_reference": {"type": "string"},
+        "provenance": {"$ref": "#/$defs/provenance"}
+      }
+    }
+  }
+}

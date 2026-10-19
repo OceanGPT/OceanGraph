@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/simple-task-result-2.0.schema.json",
+  "title": "OceanGraph Simple Mode Task Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "orchestration_id", "workspace_id", "workflow_id", "status", "input_bindings", "artifacts", "pending_requirements", "budget", "resume", "summary", "next_workflows"],
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "orchestration_id": {"type": "string", "pattern": "^(SM|ORC)-"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "workflow_id": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"},
+    "status": {"enum": ["ready", "running", "awaiting_input", "awaiting_approval", "completed", "partial", "failed", "blocked"]},
+    "input_bindings": {"type": "array", "items": {"$ref": "#/$defs/binding"}},
+    "artifacts": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "pending_requirements": {"type": "array", "items": {"$ref": "#/$defs/requirement"}},
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["api_requests_used", "model_calls_used"],
+      "properties": {
+        "api_requests_used": {"type": "integer", "minimum": 0},
+        "model_calls_used": {"type": "integer", "minimum": 0}
+      }
+    },
+    "resume": {"type": ["string", "null"]},
+    "summary": {"type": "object"},
+    "next_workflows": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"}}
+  },
+  "$defs": {
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "path", "size", "sha256"],
+      "properties": {
+        "kind": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "size": {"type": ["integer", "null"], "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "role", "message"],
+      "properties": {
+        "kind": {"enum": ["input", "approval", "clarification", "capability"]},
+        "role": {"type": "string", "minLength": 1},
+        "message": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

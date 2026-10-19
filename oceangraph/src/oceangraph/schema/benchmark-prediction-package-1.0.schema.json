@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/benchmark-prediction-package-1.0.schema.json",
+  "title": "OceanGraph Benchmark Prediction Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "benchmark_id", "run_id", "arm", "items"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "benchmark_id": {"type": "string", "pattern": "^BM-[A-Za-z0-9._-]+$"},
+    "run_id": {"type": "string", "minLength": 1},
+    "arm": {"enum": ["single_retrieval", "workspace_multiround", "graph_augmented", "claim_observation"]},
+    "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/item"}}
+  },
+  "$defs": {
+    "citation": {
+      "type": "object", "additionalProperties": false, "required": ["evidence_id", "source_locator"],
+      "properties": {"evidence_id": {"type": "string", "minLength": 1}, "source_locator": {"type": "string"}}
+    },
+    "edge": {
+      "type": "object", "additionalProperties": false, "required": ["source", "target"],
+      "properties": {"source": {"type": "string", "minLength": 1}, "target": {"type": "string", "minLength": 1}}
+    },
+    "graph": {
+      "type": "object", "additionalProperties": false, "required": ["node_ids", "edges", "references"],
+      "properties": {
+        "node_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "edges": {"type": "array", "items": {"$ref": "#/$defs/edge"}},
+        "references": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "snapshot": {
+      "type": "object", "additionalProperties": false, "required": ["input_sha256", "operator", "record_count", "metrics"],
+      "properties": {
+        "input_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "operator": {"type": "string", "minLength": 1},
+        "record_count": {"type": "integer", "minimum": 0},
+        "metrics": {"type": "object", "additionalProperties": {"type": "number"}}
+      }
+    },
+    "analysis": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["original", "replay"],
+      "properties": {"original": {"$ref": "#/$defs/snapshot"}, "replay": {"$ref": "#/$defs/snapshot"}}
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false, "required": ["api_requests", "model_calls", "wall_time_seconds"],
+      "properties": {"api_requests": {"type": "integer", "minimum": 0}, "model_calls": {"type": "integer", "minimum": 0}, "wall_time_seconds": {"type": "number", "minimum": 0}}
+    },
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["task_id", "status", "documents", "evidence_ids", "evidence_occurrences", "baseline_evidence_ids", "citations", "relations", "provenance", "unknowns", "graph", "analysis", "budget"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["completed", "partial", "failed"]},
+        "documents": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "evidence_occurrences": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "baseline_evidence_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "citations": {"type": "array", "items": {"$ref": "#/$defs/citation"}},
+        "relations": {"type": "object", "additionalProperties": {"enum": ["supports", "contradicts", "qualifies", "related_only", "insufficient"]}},
+        "provenance": {"type": "object"},
+        "unknowns": {"type": "object", "additionalProperties": {"type": "string", "minLength": 1}},
+        "graph": {"$ref": "#/$defs/graph"},
+        "analysis": {"$ref": "#/$defs/analysis"},
+        "budget": {"$ref": "#/$defs/budget"}
+      }
+    }
+  }
+}

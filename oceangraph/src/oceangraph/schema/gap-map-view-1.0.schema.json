@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/gap-map-view-1.0.schema.json",
+  "title": "OceanGraph Research Gap Map View",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "gap_map_id", "workspace_id", "axes", "legend", "records", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "gap_map_id": {"type": "string", "pattern": "^GAPMAP-[A-Za-z0-9._-]+$"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "axes": {"type": "array", "minItems": 1, "maxItems": 6, "uniqueItems": true, "items": {"enum": ["region", "time", "population_or_object", "stressor", "variable", "method"]}},
+    "legend": {
+      "type": "array", "minItems": 5, "maxItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["status", "meaning"],
+        "properties": {
+          "status": {"enum": ["covered", "sparse", "searched_no_result", "not_searched", "metadata_unknown"]},
+          "meaning": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cell_id", "status", "claim_count", "evidence_count", "query_count", "dataset_count"],
+        "properties": {
+          "cell_id": {"type": "string", "pattern": "^GAPCELL-[a-f0-9]{20}$"},
+          "status": {"enum": ["covered", "sparse", "searched_no_result", "not_searched", "metadata_unknown"]},
+          "claim_count": {"type": "integer", "minimum": 0}, "evidence_count": {"type": "integer", "minimum": 0},
+          "query_count": {"type": "integer", "minimum": 0}, "dataset_count": {"type": "integer", "minimum": 0},
+          "region": {"type": "string"}, "time": {"type": "string"}, "population_or_object": {"type": "string"},
+          "stressor": {"type": "string"}, "variable": {"type": "string"}, "method": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "created_at": {"type": "string", "minLength": 1}
+  }
+}

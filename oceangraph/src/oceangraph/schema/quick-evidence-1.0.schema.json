@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/quick-evidence-1.0.schema.json",
+  "title": "OceanGraph Quick Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "status", "query", "source_run", "counts", "evidence", "quality", "synthesis", "next_skills"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "skill_id": {"const": "ocean-quick-evidence"},
+    "status": {"enum": ["success", "partial_completion", "insufficient_evidence", "internal_error"]},
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "constraints", "source_mode", "requested_top_k"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "constraints": {"type": "object"},
+        "source_mode": {"enum": ["papers", "events", "combined"]},
+        "requested_top_k": {"type": "integer", "minimum": 3, "maximum": 5}
+      }
+    },
+    "source_run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "path", "status", "artifacts"],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "status": {"type": "string", "minLength": 1},
+        "artifacts": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["returned_items", "returned_documents", "selected_documents"],
+      "properties": {
+        "returned_items": {"type": "integer", "minimum": 0},
+        "returned_documents": {"type": "integer", "minimum": 0},
+        "selected_documents": {"type": "integer", "minimum": 0, "maximum": 5}
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "document_id", "source", "title", "time", "publisher", "score", "match_snippets", "match_reason", "url", "raw_ids", "section_count", "provenance"],
+        "properties": {
+          "evidence_id": {"type": "string", "pattern": "^QE[1-5]$"},
+          "document_id": {"type": "string", "pattern": "^DOC-[a-f0-9]{20}$"},
+          "source": {"type": "string", "minLength": 1},
+          "title": {"type": "string", "minLength": 1},
+          "time": {"type": ["integer", "string"]},
+          "publisher": {"type": "string"},
+          "score": {"type": "number"},
+          "match_snippets": {"type": "array", "maxItems": 3, "items": {"type": "string", "minLength": 1}},
+          "match_reason": {"type": "string", "minLength": 1},
+          "url": {"type": "string"},
+          "raw_ids": {"type": "object"},
+          "section_count": {"type": "integer", "minimum": 1},
+          "provenance": {"type": "object"}
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overconcentrated", "maximum_sections_per_document", "fewer_than_requested", "missing_metadata", "non_citable_evidence"],
+      "properties": {
+        "overconcentrated": {"type": "boolean"},
+        "maximum_sections_per_document": {"type": "integer", "minimum": 0},
+        "fewer_than_requested": {"type": "boolean"},
+        "missing_metadata": {"type": "array", "items": {"type": "object"}},
+        "non_citable_evidence": {"type": "boolean"}
+      }
+    },
+    "synthesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sentences", "can_answer", "cannot_answer"],
+      "properties": {
+        "sentences": {"type": "array", "minItems": 3, "maxItems": 5, "items": {"type": "string", "minLength": 1}},
+        "can_answer": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "cannot_answer": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "next_skills": {"type": "array", "items": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"}}
+  }
+}

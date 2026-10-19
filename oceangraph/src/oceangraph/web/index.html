@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OceanGraph Research Workbench</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ocean-glow ocean-glow-a"></div>
+  <div class="ocean-glow ocean-glow-b"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div><strong>OceanGraph</strong><small>Research Workbench</small></div>
+      </div>
+      <button class="new-workspace" id="new-workspace">＋ 新建研究空间</button>
+      <div class="sidebar-label">研究空间</div>
+      <nav id="workspace-list" class="workspace-list" aria-label="研究空间"></nav>
+      <div class="connection-card">
+        <div class="connection-row"><span id="connection-dot" class="status-dot"></span><strong id="connection-label">正在连接</strong></div>
+        <p id="connection-detail">读取本地配置…</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Ocean science, traceable by design</p>
+          <h1 id="workspace-title">从一个研究问题开始</h1>
+        </div>
+        <div class="mode-pill" id="mode-pill">LOADING</div>
+      </header>
+
+      <section class="ask-card">
+        <div class="ask-heading">
+          <div><span class="spark">✦</span><strong>你想探索什么？</strong></div>
+          <span>Agent 会选择合适的工作流</span>
+        </div>
+        <textarea id="question" rows="4" placeholder="例如：基于当前证据提出三个可检验的珊瑚白化研究假设"></textarea>
+        <div class="input-strip">
+          <label class="file-button" for="file-input">＋ 添加研究文件</label>
+          <input id="file-input" class="visually-hidden" type="file" multiple accept=".pdf,.xml,.tei,.json,.jsonl,.nc,.cdf">
+          <span>PDF · XML/TEI · JSON/JSONL · NetCDF/CDF，单文件最大 128 MB</span>
+        </div>
+        <div id="upload-list" class="upload-list" aria-live="polite"></div>
+        <div class="ask-actions">
+          <div class="controls">
+            <label>模式
+              <select id="workflow-mode">
+                <option value="auto">自动</option>
+                <option value="flash">快速</option>
+                <option value="standard">标准</option>
+                <option value="full">完整</option>
+              </select>
+            </label>
+            <label>API 上限
+              <input id="max-requests" type="number" min="0" max="20" placeholder="自动">
+            </label>
+          </div>
+          <button class="primary" id="plan-button">规划任务 <span>→</span></button>
+        </div>
+        <div id="example-list" class="examples"></div>
+      </section>
+
+      <section id="plan-panel" class="plan-panel hidden">
+        <div class="section-heading">
+          <div><p class="eyebrow">READY TO REVIEW</p><h2>执行计划</h2></div>
+          <button class="primary" id="execute-button">确认并执行</button>
+        </div>
+        <div id="plan-summary" class="plan-summary"></div>
+      </section>
+
+      <section id="checkpoint-panel" class="checkpoint-panel hidden" aria-live="polite">
+        <div>
+          <p class="eyebrow">RESUME CHECKPOINT</p>
+          <h2 id="checkpoint-title">任务等待继续</h2>
+          <p id="checkpoint-detail"></p>
+          <div id="checkpoint-requirements" class="checkpoint-requirements"></div>
+        </div>
+        <button class="primary" id="checkpoint-button">继续任务</button>
+      </section>
+
+      <section id="job-panel" class="job-panel hidden" role="status" aria-live="polite">
+        <span class="job-spinner" aria-hidden="true"></span>
+        <div><strong id="job-title">任务排队中</strong><p id="job-detail"></p></div>
+      </section>
+
+      <section class="metrics" id="metrics">
+        <article><span>证据</span><strong id="metric-evidence">0</strong><small>Workspace evidence</small></article>
+        <article><span>运行</span><strong id="metric-runs">0</strong><small>Completed research runs</small></article>
+        <article><span>产物</span><strong id="metric-artifacts">0</strong><small>Traceable artifacts</small></article>
+        <article><span>分支</span><strong id="metric-branches">1</strong><small>Research branches</small></article>
+      </section>
+
+      <section class="panel research-views-panel">
+        <div class="section-heading research-heading">
+          <div><p class="eyebrow">SCIENTIFIC VIEWS</p><h2>研究视图</h2></div>
+          <div id="research-tabs" class="research-tabs" role="tablist"></div>
+        </div>
+        <div id="research-view" class="research-view empty-state" role="tabpanel" tabindex="0">
+          <div class="empty-icon">⌬</div>
+          <strong>选择 Workspace 查看科研产物</strong>
+          <p>Evidence、Claim、研究图、Gap Map、Hypothesis Card 和 Observation Plan 会保留来源与边界。</p>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel result-panel" id="result-panel" tabindex="-1">
+          <div class="section-heading"><div><p class="eyebrow">LATEST RESULT</p><h2>任务结果</h2></div><div class="result-actions"><button id="retry-job" class="secondary hidden">重试任务</button><span id="result-status" class="tag">等待任务</span></div></div>
+          <div id="result-content" class="empty-state">
+            <div class="empty-icon">⌁</div>
+            <strong>研究轨迹将在这里展开</strong>
+            <p>先输入问题。系统会展示选择的工作流、状态、预算、产物和下一步。</p>
+          </div>
+        </article>
+        <article class="panel artifact-panel">
+          <div class="section-heading"><div><p class="eyebrow">WORKSPACE MEMORY</p><h2>研究产物</h2></div><span id="artifact-count" class="tag">0</span></div>
+          <div id="artifact-list" class="artifact-list"></div>
+        </article>
+      </section>
+
+      <section class="panel timeline-panel">
+        <div class="section-heading"><div><p class="eyebrow">PROVENANCE</p><h2>最近活动</h2></div></div>
+        <div id="timeline" class="timeline"><p class="muted">选择一个 Workspace 查看可追踪历史。</p></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="workspace-dialog">
+    <form method="dialog" id="workspace-form">
+      <button class="dialog-close" value="cancel" aria-label="关闭">×</button>
+      <p class="eyebrow">NEW WORKSPACE</p>
+      <h2>建立研究空间</h2>
+      <p>写下你的研究目标，后续问题、证据和产物会持续保存在这里。</p>
+      <label>研究目标<textarea id="workspace-goal" rows="4" required placeholder="例如：探索海洋热浪对珊瑚恢复力的影响"></textarea></label>
+      <button class="primary" id="create-workspace" value="default">创建并进入</button>
+    </form>
+  </dialog>
+
+  <dialog id="artifact-dialog" class="artifact-dialog">
+    <div class="artifact-dialog-head"><div><p class="eyebrow">ARTIFACT PREVIEW</p><h2 id="artifact-title">研究产物</h2></div><button class="dialog-close" id="artifact-close" aria-label="关闭">×</button></div>
+    <pre id="artifact-preview"></pre>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

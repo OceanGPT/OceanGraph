@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/phase-map-1.0.schema.json",
+  "title": "OceanGraph Retrieved Publication Phase Map",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "workspace_id", "branch_id", "counts", "documents", "phases", "retrieved_emerging_term_candidates", "weak_single_document_signals", "unknown_publication_year_documents", "boundaries"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "skill_id": {"const": "ocean-trend-report"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "branch_id": {"type": "string", "minLength": 1},
+    "counts": {"type": "object", "additionalProperties": false, "required": ["documents", "known_publication_year_documents", "unknown_publication_year_documents", "sections", "phases", "rejected_records_excluded"], "properties": {
+      "documents": {"type": "integer", "minimum": 0},
+      "known_publication_year_documents": {"type": "integer", "minimum": 0},
+      "unknown_publication_year_documents": {"type": "integer", "minimum": 0},
+      "sections": {"type": "integer", "minimum": 0},
+      "phases": {"type": "integer", "minimum": 0},
+      "rejected_records_excluded": {"type": "integer", "minimum": 0}
+    }},
+    "documents": {"type": "array", "items": {"$ref": "#/$defs/document"}},
+    "phases": {"type": "array", "items": {"$ref": "#/$defs/phase"}},
+    "retrieved_emerging_term_candidates": {"type": "array", "items": {"$ref": "#/$defs/term"}},
+    "weak_single_document_signals": {"type": "array", "items": {"$ref": "#/$defs/term"}},
+    "unknown_publication_year_documents": {"type": "array", "items": {"$ref": "#/$defs/document_id"}},
+    "boundaries": {"type": "array", "minItems": 4, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "document_id": {"type": "string", "pattern": "^DOC-[a-f0-9]{20}$"},
+    "term": {"type": "object", "additionalProperties": false, "required": ["term", "document_support", "document_ids"], "properties": {
+      "term": {"type": "string", "minLength": 1},
+      "document_support": {"type": "integer", "minimum": 1},
+      "document_ids": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/document_id"}}
+    }},
+    "document": {"type": "object", "additionalProperties": false, "required": ["document_id", "title", "url", "paper_id", "publication_year", "study_periods", "keywords", "method_signals", "section_evidence_ids", "section_count", "occurrences", "retrieval_score", "pinned"], "properties": {
+      "document_id": {"$ref": "#/$defs/document_id"},
+      "title": {"type": "string", "minLength": 1},
+      "url": {"type": "string"},
+      "paper_id": {"type": "string"},
+      "publication_year": {"type": ["integer", "null"]},
+      "study_periods": {"type": "array", "items": {"type": "object"}},
+      "keywords": {"type": "array", "items": {"type": "string", "minLength": 1}},
+      "method_signals": {"type": "array", "items": {"type": "string", "minLength": 1}},
+      "section_evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^E-[a-f0-9]{20}$"}},
+      "section_count": {"type": "integer", "minimum": 1},
+      "occurrences": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["run_id", "action_id", "rank", "evidence_id"]}},
+      "retrieval_score": {"type": "number"},
+      "pinned": {"type": "boolean"}
+    }},
+    "phase": {"type": "object", "additionalProperties": false, "required": ["phase_id", "name", "start_publication_year", "end_publication_year", "boundary_basis", "document_ids", "document_count", "section_count", "term_profile", "method_profile", "representative_documents"], "properties": {
+      "phase_id": {"type": "string", "pattern": "^PHASE-[0-9]{2}$"},
+      "name": {"type": "string", "pattern": "^retrieved_publication_phase_[1-9][0-9]*$"},
+      "start_publication_year": {"type": "integer"},
+      "end_publication_year": {"type": "integer"},
+      "boundary_basis": {"type": "string", "minLength": 1},
+      "document_ids": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/document_id"}},
+      "document_count": {"type": "integer", "minimum": 1},
+      "section_count": {"type": "integer", "minimum": 1},
+      "term_profile": {"type": "array", "items": {"$ref": "#/$defs/term"}},
+      "method_profile": {"type": "array", "items": {"type": "object", "required": ["method", "document_support"]}},
+      "representative_documents": {"type": "array", "maxItems": 2, "items": {"type": "object", "required": ["document_id", "selection_basis"]}}
+    }}
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/hypothesis-candidate-seeds-1.0.schema.json",
+  "title": "OceanGraph Hypothesis Candidate Seeds",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generation_id", "workspace_id", "goal", "seeds", "coverage", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "generation_id": {"type": "string", "pattern": "^HGEN-[A-Za-z0-9._-]+$"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "goal": {"type": "string", "minLength": 1},
+    "seeds": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["seed_id", "generation_path", "claim_ids", "evidence_ids", "unresolved_connection", "scope", "dataset_hints"],
+        "properties": {
+          "seed_id": {"type": "string", "pattern": "^HS-[a-f0-9]{20}$"},
+          "generation_path": {"enum": ["graph_derived", "conflict_derived", "gap_derived", "analogy_derived"]},
+          "claim_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "evidence_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+          "unresolved_connection": {"type": "string", "minLength": 1},
+          "scope": {"type": "object"},
+          "dataset_hints": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claims_considered", "evidence_considered", "graph_available", "gap_map_used", "limitations"],
+      "properties": {
+        "claims_considered": {"type": "integer", "minimum": 0},
+        "evidence_considered": {"type": "integer", "minimum": 0},
+        "graph_available": {"type": "boolean"},
+        "gap_map_used": {"type": "boolean"},
+        "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      }
+    },
+    "created_at": {"type": "string", "minLength": 1}
+  }
+}

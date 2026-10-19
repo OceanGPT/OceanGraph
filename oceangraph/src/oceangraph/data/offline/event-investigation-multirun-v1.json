@@ -1,0 +1,87 @@
+{
+  "goal": "Investigate the 2026 Northern Reef bleaching event",
+  "event_name": "2026 Northern Reef bleaching event",
+  "aliases": ["Northern Reef bleaching", "NRB 2026"],
+  "runs": [
+    {
+      "run_id": "RUN-EVENT-NEWS",
+      "source": "news_wiki",
+      "response": {
+        "news": [
+          {
+            "id": "article-a",
+            "event_id": "event-nrb-2026",
+            "title": "Severe coral bleaching event reported across northern reef monitoring sites",
+            "summary": "Researchers reported severe coral bleaching across northern reef monitoring sites after prolonged ocean heat stress this summer",
+            "news_source": "Ocean Daily",
+            "event_date": "2026-05-18",
+            "published_at": "2026-05-20T08:00:00Z",
+            "url": "https://ocean.example/story/bleaching?utm_source=feed",
+            "score": 0.95
+          },
+          {
+            "id": "article-b",
+            "event_id": "event-nrb-2026",
+            "title": "Severe coral bleaching event reported across northern reef monitoring sites",
+            "summary": "Researchers reported severe coral bleaching across northern reef monitoring sites after prolonged ocean heat stress this summer",
+            "news_source": "Ocean Daily",
+            "event_date": "2026-05-19",
+            "published_at": "2026-05-21T09:00:00Z",
+            "url": "https://ocean.example/story/bleaching#update",
+            "score": 0.90
+          },
+          {
+            "id": "article-c",
+            "event_id": "event-nrb-2026",
+            "title": "Severe coral bleaching event reported across northern reef survey sites",
+            "summary": "Researchers reported severe coral bleaching across northern reef survey sites after prolonged ocean heat stress this summer",
+            "news_source": "Coast Wire",
+            "event_date": "2026-05-18",
+            "published_at": "2026-05-22T10:00:00Z",
+            "url": "https://wire.example/marine/nrb-bleaching",
+            "score": 0.85
+          },
+          {
+            "id": "article-d",
+            "title": "Local divers document pale colonies near eastern shelf",
+            "summary": "A local dive team independently documented pale colonies near the eastern shelf during a routine reef survey",
+            "news_source": "Island Journal",
+            "published_at": "2026-05-23T07:00:00Z",
+            "url": "https://island.example/environment/diver-observations",
+            "score": 0.70
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "RUN-EVENT-PAPERS",
+      "source": "paper_wiki",
+      "response": {
+        "evidence": [
+          {
+            "id": "paper-mechanism",
+            "section_id": "paper-mechanism#abstract",
+            "type": "paper_section",
+            "title": "Physiological mechanism of heat-driven coral bleaching",
+            "summary": "This study describes the physiological mechanism and cellular pathway linking prolonged heat stress to symbiont loss.",
+            "publication_year": 2024,
+            "study_start_year": 2019,
+            "study_end_year": 2022,
+            "url": "https://doi.org/10.0000/mechanism",
+            "score": 0.92
+          },
+          {
+            "id": "paper-candidate",
+            "section_id": "paper-candidate#abstract",
+            "type": "paper_section",
+            "title": "Regional coral condition survey",
+            "summary": "A regional survey records coral condition across repeated field stations.",
+            "publication_year": 2023,
+            "url": "https://doi.org/10.0000/survey",
+            "score": 0.75
+          }
+        ]
+      }
+    }
+  ]
+}

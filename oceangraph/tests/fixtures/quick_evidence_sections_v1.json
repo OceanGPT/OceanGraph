@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "description": "Raw paper-search fixture with three sections from one paper and one section from each of two other papers.",
+  "response": {
+    "evidence": [
+      {
+        "type": "paper_section",
+        "score": 0.98,
+        "paper": {"id": "P1", "title": "Thermal stress and coral bleaching", "year": 2024, "venue": "Ocean Test Journal", "doi": "https://doi.org/10.0000/p1"},
+        "section": {"id": "P1#methods", "title": "Methods", "summary": "Marine heat stress exposure was compared with coral bleaching responses.", "keywords": ["coral bleaching", "marine heat stress"]}
+      },
+      {
+        "type": "paper_section",
+        "score": 0.96,
+        "paper": {"id": "P1", "title": "Thermal stress and coral bleaching", "year": 2024, "venue": "Ocean Test Journal", "doi": "https://doi.org/10.0000/p1"},
+        "section": {"id": "P1#results", "title": "Results", "summary": "The returned section reports an association between marine heat stress and bleaching.", "keywords": ["coral bleaching", "marine heat stress"]}
+      },
+      {
+        "type": "paper_section",
+        "score": 0.94,
+        "paper": {"id": "P1", "title": "Thermal stress and coral bleaching", "year": 2024, "venue": "Ocean Test Journal", "doi": "https://doi.org/10.0000/p1"},
+        "section": {"id": "P1#discussion", "title": "Discussion", "summary": "The discussion describes limits of the thermal stress evidence.", "keywords": ["coral bleaching", "marine heat stress"]}
+      },
+      {
+        "type": "paper_section",
+        "score": 0.91,
+        "paper": {"id": "P2", "title": "Reef responses to heat exposure", "year": 2022, "venue": "Marine Test Science", "doi": "https://doi.org/10.0000/p2"},
+        "section": {"id": "P2#results", "title": "Results", "summary": "A second paper reports reef responses to heat exposure.", "keywords": ["reef", "heat exposure"]}
+      },
+      {
+        "type": "paper_section",
+        "score": 0.88,
+        "paper": {"id": "P3", "title": "Bleaching observations across reefs", "year": 2020, "venue": "Coral Test Reports", "doi": "https://doi.org/10.0000/p3"},
+        "section": {"id": "P3#results", "title": "Results", "summary": "A third paper records bleaching observations across multiple reefs.", "keywords": ["bleaching", "reef observations"]}
+      }
+    ]
+  }
+}

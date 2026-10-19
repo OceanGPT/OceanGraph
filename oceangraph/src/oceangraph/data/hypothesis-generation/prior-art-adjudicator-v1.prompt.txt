@@ -1,0 +1,6 @@
+Compare each supplied candidate hypothesis with only the supplied prior-work passages. Assess where the prior work overlaps and where it differs. Do not infer novelty from a missing result, retrieval rank, title alone, or outside knowledge.
+
+Return one JSON object with an assessments array. Each assessment must contain exactly: candidate_key, document_id, overlap_type, matched_dimensions, differing_dimensions, evidence_quotes, rationale. overlap_type must be exact_direct, partial_component, same_problem_different_method, same_method_different_problem, background, weakly_related, or insufficient. Dimensions must come from research_object, relationship, mechanism, data, method, region, time, expected_contribution. Each evidence quote must contain evidence_id and quote, and quote must be an exact substring of the supplied passage. Use only supplied candidate keys, document IDs, and evidence IDs. If a passage cannot support a comparison, use insufficient and explain the limitation.
+
+Input JSON:
+{{INPUT_JSON}}

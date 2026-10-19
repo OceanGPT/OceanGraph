@@ -67,7 +67,12 @@ def save_run_artifacts(
     http_status: Any = None,
     error: str = "",
     errors_by_source: Optional[Dict[str, str]] = None,
+    source_errors: Optional[Dict[str, Any]] = None,
     durations_by_source: Optional[Dict[str, float]] = None,
+    source_provenance: Optional[Dict[str, Any]] = None,
+    provider_request_ids: Optional[Dict[str, Optional[str]]] = None,
+    network_policy: Optional[str] = None,
+    workspace_context: Optional[Dict[str, Any]] = None,
     invocation: Optional[Dict[str, Any]] = None,
 ) -> Path:
     run_id = new_run_id()
@@ -103,8 +108,30 @@ def save_run_artifacts(
     }
     if errors_by_source is not None:
         metadata["errors_by_source"] = errors_by_source
+    if source_errors is not None:
+        metadata["source_errors"] = source_errors
     if durations_by_source is not None:
         metadata["durations_by_source"] = durations_by_source
+    if source_provenance is not None:
+        metadata["source_provenance"] = source_provenance
+    if provider_request_ids is not None:
+        metadata["provider_request_ids"] = provider_request_ids
+    if network_policy is not None:
+        metadata["network_policy"] = network_policy
+    if workspace_context is not None:
+        for key in (
+            "workspace_id",
+            "parent_run_id",
+            "branch_id",
+            "trigger",
+            "inherited_constraints",
+            "constraint_updates",
+            "plan_id",
+            "action_id",
+            "workflow_profile",
+        ):
+            if key in workspace_context:
+                metadata[key] = workspace_context[key]
     summary = render_summary(metadata=metadata, request=request, evidence=evidence)
     _write_json(run_dir / "request.json", request)
     _write_json(run_dir / "response.json", response)
@@ -240,7 +267,7 @@ def _try_literature_synthesis(
     *,
     max_items: int = 12,
 ) -> tuple[Optional[Dict[str, Any]], str]:
-    if not config.has_llm_api_key:
+    if not config.can_call_llm:
         return None, ""
     evidence_pack = build_literature_evidence_pack(
         metadata=metadata,
@@ -312,7 +339,7 @@ def _try_event_synthesis(
     *,
     max_items: int = 12,
 ) -> tuple[Optional[Dict[str, Any]], str]:
-    if not config.has_llm_api_key:
+    if not config.can_call_llm:
         return None, ""
     evidence_pack = build_event_evidence_pack(
         metadata=metadata,
@@ -385,7 +412,7 @@ def _try_concept_synthesis(
     *,
     max_items: int = 12,
 ) -> tuple[Optional[Dict[str, Any]], str]:
-    if not config.has_llm_api_key:
+    if not config.can_call_llm:
         return None, ""
     evidence_pack = build_concept_evidence_pack(
         metadata=metadata,
@@ -458,7 +485,7 @@ def _try_trend_synthesis(
     *,
     max_items: int = 12,
 ) -> tuple[Optional[Dict[str, Any]], str]:
-    if not config.has_llm_api_key:
+    if not config.can_call_llm:
         return None, ""
     evidence_pack = build_trend_evidence_pack(
         metadata=metadata,

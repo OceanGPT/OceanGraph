@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-observation-planner",
+  "kind": "agent_skill",
+  "display_name": "Ocean Observation Planner",
+  "description": "Convert a saved Hypothesis Card into a reviewable ocean-observation and data-use plan.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 97,
+    "requires_ocean_context": false,
+    "strong_phrases": ["观测计划", "观测方案", "采样计划", "采样方案", "如何观测", "observation plan", "sampling plan", "design observations"],
+    "keywords": ["观测", "采样", "仪器", "observation", "sampling", "instrument"],
+    "exclude_phrases": ["观测结果", "已有观测数据", "weather observation"]
+  },
+  "input_contract": {"required": ["goal"], "optional": ["workspace_id", "card_id"]},
+  "execution": {
+    "allowed_commands": ["oceangraph ask", "oceangraph skill run ocean-observation-planner"],
+    "cli_presets": ["latest-recommended-card", "selected-card"],
+    "preflight": ["Require a saved Hypothesis Card with at least two observables.", "Keep field safety, permits, budget, instruments, and statistical design under expert review."],
+    "plan_steps": ["Read the selected Hypothesis Card and latest Gap Map.", "Map each observable to Dataset Catalog variables with unit and depth checks.", "Separate existing-data use from new-observation needs.", "Write minimum and enhanced plans, analysis draft, risks, and approvals."]
+  },
+  "required_capabilities": {"all": ["workspace", "dataset_catalog"], "any": []},
+  "output_artifacts": ["observation-plan.json", "variable-mapping.json", "report-observation-plan.md"],
+  "budget": {"default_requests": 0, "maximum_requests": 0, "default_top_k": 1},
+  "next_skills": ["ocean-data-validation"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

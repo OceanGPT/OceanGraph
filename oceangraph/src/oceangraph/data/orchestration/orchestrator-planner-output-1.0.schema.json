@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/orchestrator-planner-output-1.0.schema.json",
+  "title": "OceanGraph Orchestrator Planner Output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decision", "normalized_goal", "tasks", "clarification_question"],
+  "properties": {
+    "decision": {"enum": ["execute", "clarify", "block"]},
+    "normalized_goal": {"type": "string", "minLength": 1},
+    "tasks": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["skill_id", "objective"],
+        "properties": {
+          "skill_id": {"type": "string", "pattern": "^ocean-[a-z0-9-]+$"},
+          "objective": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "clarification_question": {"type": ["string", "null"]}
+  }
+}

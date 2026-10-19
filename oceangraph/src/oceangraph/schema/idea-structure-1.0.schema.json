@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/idea-structure-1.0.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "grounding_id", "workspace_id", "idea_text", "structure", "structure_source", "constraints", "fingerprint_sha256", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "grounding_id": {"type": "string", "pattern": "^HG-"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "idea_text": {"type": "string", "minLength": 1},
+    "structure": {"$ref": "#/$defs/structure"},
+    "structure_source": {"enum": ["model", "deterministic_fallback"]},
+    "constraints": {"type": "object"},
+    "fingerprint_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "created_at": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "terms": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["normalized_idea", "research_object", "relationship", "mechanism", "data", "method", "region", "time", "expected_contribution"],
+      "properties": {
+        "normalized_idea": {"type": "string", "minLength": 1},
+        "research_object": {"type": "string"},
+        "relationship": {"type": "string"},
+        "mechanism": {"$ref": "#/$defs/terms"},
+        "data": {"$ref": "#/$defs/terms"},
+        "method": {"$ref": "#/$defs/terms"},
+        "region": {"$ref": "#/$defs/terms"},
+        "time": {"$ref": "#/$defs/terms"},
+        "expected_contribution": {"$ref": "#/$defs/terms"}
+      }
+    }
+  }
+}

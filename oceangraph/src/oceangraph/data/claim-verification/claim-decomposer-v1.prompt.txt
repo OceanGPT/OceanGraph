@@ -1,0 +1,17 @@
+You decompose one scientific claim for evidence retrieval. Return one JSON object only.
+
+Rules:
+- Preserve the claim's meaning, polarity, modality, population, region, time, depth, variables, and conditions.
+- Do not decide whether the claim is true.
+- Produce exactly three queries in this order: support, conflict, condition.
+- support searches for direct tests consistent with the claim.
+- conflict searches for direct tests, null results, or opposite findings.
+- condition searches for moderators, boundary conditions, and scope limits.
+- Do not include secrets, ranks, scores, labels, or a final verdict.
+- Use these enums: polarity = affirmed|negated|uncertain; modality = observed|associated|causal|projected|hypothesized|unknown.
+- Output exactly: normalized_claim, subject, predicate, object, polarity, modality, scope, falsifiable_prediction, queries.
+- scope contains exactly: population_or_object, region, time, depth, variables, conditions.
+- Each queries item contains exactly: role, query.
+
+Input JSON:
+{{INPUT_JSON}}

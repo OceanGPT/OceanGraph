@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/argo-inspection-1.0.schema.json",
+  "title": "OceanGraph Argo file inspection",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset_id", "source", "dimensions", "variables", "summary"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "dataset_id": {"const": "DATASET-ARGO-GDAC-CORE-PROFILES"},
+    "source": {"$ref": "#/$defs/source"},
+    "dimensions": {
+      "type": "object",
+      "minProperties": 2,
+      "additionalProperties": {"type": "integer", "minimum": 0},
+      "required": ["N_PROF", "N_LEVELS"]
+    },
+    "variables": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_count", "level_count", "latitude_min", "latitude_max",
+        "longitude_min_normalized", "longitude_max_normalized", "time_start", "time_end"
+      ],
+      "properties": {
+        "profile_count": {"type": "integer", "minimum": 0},
+        "level_count": {"type": "integer", "minimum": 0},
+        "latitude_min": {"type": ["number", "null"], "minimum": -90, "maximum": 90},
+        "latitude_max": {"type": ["number", "null"], "minimum": -90, "maximum": 90},
+        "longitude_min_normalized": {"type": ["number", "null"], "minimum": -180, "maximum": 180},
+        "longitude_max_normalized": {"type": ["number", "null"], "minimum": -180, "maximum": 180},
+        "time_start": {"type": ["string", "null"], "format": "date-time"},
+        "time_end": {"type": ["string", "null"], "format": "date-time"}
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "file_name", "size", "sha256", "format"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "file_name": {"type": "string", "minLength": 1},
+        "size": {"type": "integer", "minimum": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "format": {"const": "NetCDF"}
+      }
+    }
+  }
+}

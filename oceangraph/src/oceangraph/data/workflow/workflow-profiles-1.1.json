@@ -1,0 +1,434 @@
+{
+  "schema_version": "1.0",
+  "profile_version": "1.1",
+  "verification_query_suffixes": {
+    "core_relation": "independent replication observational validation",
+    "mechanism": "competing pathways mediation physiological response",
+    "region": "independent site-specific regional observations",
+    "time": "independent longitudinal time-series validation",
+    "event_evidence": "independent primary-source event reporting",
+    "conflict": "replication failure contradictory findings scope limitations"
+  },
+  "skills": {
+    "ocean-quick-evidence": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 1,
+          "default_top_k": 3,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "standard": {
+          "request_ceiling": 1,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "full": {
+          "request_ceiling": 2,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 2,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        }
+      }
+    },
+    "ocean-literature-review": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 2,
+          "default_top_k": 3,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "mechanism"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "standard": {
+          "request_ceiling": 6,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "mechanism",
+            "region",
+            "time",
+            "conflict"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "full": {
+          "request_ceiling": 12,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 2,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "mechanism",
+            "region",
+            "time",
+            "conflict"
+          ],
+          "enable_verification_stage": true,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        }
+      }
+    },
+    "ocean-event-investigator": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 2,
+          "default_top_k": 3,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "event_evidence",
+            "mechanism"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "standard": {
+          "request_ceiling": 4,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "event_evidence",
+            "mechanism",
+            "core_relation",
+            "region",
+            "time",
+            "conflict"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "full": {
+          "request_ceiling": 10,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 2,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "event_evidence",
+            "mechanism",
+            "core_relation",
+            "region",
+            "time",
+            "conflict"
+          ],
+          "enable_verification_stage": true,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        }
+      }
+    },
+    "ocean-trend-report": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 2,
+          "default_top_k": 3,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "event_evidence"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "standard": {
+          "request_ceiling": 4,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "event_evidence",
+            "mechanism",
+            "time",
+            "region",
+            "conflict"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "full": {
+          "request_ceiling": 10,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 2,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "event_evidence",
+            "mechanism",
+            "time",
+            "region",
+            "conflict"
+          ],
+          "enable_verification_stage": true,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        }
+      }
+    },
+    "ocean-claim-verifier": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 1,
+          "default_top_k": 3,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        },
+        "standard": {
+          "request_ceiling": 3,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "mechanism",
+            "conflict"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        },
+        "full": {
+          "request_ceiling": 5,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 2,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "mechanism",
+            "region",
+            "time",
+            "conflict"
+          ],
+          "enable_verification_stage": true,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        }
+      }
+    },
+    "ocean-data-validation": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "standard": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "full": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        }
+      }
+    },
+    "ocean-hypothesis-grounding": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 3,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        },
+        "standard": {
+          "request_ceiling": 6,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "mechanism",
+            "region",
+            "time"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        },
+        "full": {
+          "request_ceiling": 8,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 2,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation",
+            "mechanism",
+            "region",
+            "time",
+            "conflict"
+          ],
+          "enable_verification_stage": true,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        }
+      }
+    },
+    "ocean-hypothesis-generator": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 1,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        },
+        "standard": {
+          "request_ceiling": 3,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        },
+        "full": {
+          "request_ceiling": 3,
+          "default_top_k": 5,
+          "max_no_gain_rounds": 2,
+          "min_new_documents": 1,
+          "base_coverage_order": [
+            "core_relation"
+          ],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 2
+        }
+      }
+    },
+    "ocean-research-gap-map": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "standard": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "full": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        }
+      }
+    },
+    "ocean-observation-planner": {
+      "modes": {
+        "flash": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "standard": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        },
+        "full": {
+          "request_ceiling": 0,
+          "default_top_k": 1,
+          "max_no_gain_rounds": 1,
+          "min_new_documents": 1,
+          "base_coverage_order": [],
+          "enable_verification_stage": false,
+          "fulltext_document_budget": 0,
+          "client_model_call_budget": 0
+        }
+      }
+    }
+  }
+}

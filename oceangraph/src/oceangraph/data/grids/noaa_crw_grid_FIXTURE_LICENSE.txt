@@ -1,0 +1,9 @@
+OceanGraph OG-403 synthetic NOAA CRW-like grid fixture
+
+The file noaa_crw_grid_v1.nc is generated entirely from invented values by
+tests/fixtures/generate_noaa_crw_grid_fixture.py. It is not an official NOAA
+product and contains no observations from NOAA or any other external dataset.
+
+To the extent possible under law, the authors dedicate this fixture and its
+generator to the public domain under CC0 1.0:
+https://creativecommons.org/publicdomain/zero/1.0/

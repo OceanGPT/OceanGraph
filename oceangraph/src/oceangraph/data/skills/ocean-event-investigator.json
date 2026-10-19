@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "skill_id": "ocean-event-investigator",
+  "kind": "agent_skill",
+  "display_name": "Ocean Event Investigator",
+  "description": "Investigate a named marine event across news evidence, time semantics, sources, and supporting papers.",
+  "implementation_status": "available",
+  "routing": {
+    "priority": 75,
+    "requires_ocean_context": true,
+    "strong_phrases": ["事件调查", "调查事件", "调查 2023", "调查2023", "发生了什么", "新闻调查", "事件时间线", "追踪事件", "报道时间线", "event investigation", "investigate the event", "track the event", "what happened", "event timeline"],
+    "keywords": ["事件", "event", "新闻", "news", "报道", "灾害", "事故", "时间线", "timeline", "2023", "2024", "2025", "2026"],
+    "exclude_phrases": ["天气预报", "weather forecast", "翻译", "translate"]
+  },
+  "input_contract": {
+    "required": ["goal"],
+    "optional": ["workspace_id", "branch", "event_name", "aliases", "time_scope", "region", "max_requests"]
+  },
+  "execution": {
+    "allowed_commands": ["oceangraph config", "oceangraph search-events", "oceangraph search-papers", "oceangraph workspace create", "oceangraph workspace plan create", "oceangraph workspace retrieve run", "oceangraph skill run ocean-event-investigator", "oceangraph resource export", "oceangraph resource validate"],
+    "cli_presets": ["event-news-pass", "source-deduplication", "mechanism-paper-pass"],
+    "preflight": ["Check event and paper search capabilities.", "Check credentials only when the hosted source is selected."],
+    "plan_steps": ["Normalize only the user-provided event name, aliases, time window, and region.", "Collect saved news evidence and group reposts without discarding variants.", "Keep article publication time, reported event time, unknown time, and conflicts separate.", "Assess source independence conservatively from content, publisher, and host provenance.", "Collect mechanism papers as background without asserting event occurrence or causality.", "Write and validate the investigation artifacts."]
+  },
+  "required_capabilities": {"all": ["paper_search", "event_search", "workspace", "research_plan", "multi_round_retrieval"], "any": []},
+  "output_artifacts": ["event.json", "event-timeline.json", "source-table.json", "mechanism-evidence.json", "report-event-investigation.md"],
+  "budget": {"default_requests": 4, "maximum_requests": 10, "default_top_k": 5},
+  "next_skills": ["ocean-claim-verifier", "ocean-trend-report"],
+  "failure_codes": ["capability_unavailable", "insufficient_evidence", "partial_completion", "needs_user_input", "internal_error"]
+}

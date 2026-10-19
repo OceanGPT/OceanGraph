@@ -1,0 +1,225 @@
+{
+  "schema_version": "1.0",
+  "catalog_id": "oceangraph-ocean-observation-catalog",
+  "catalog_version": "2026-10-13",
+  "checked_at": "2026-10-13",
+  "entries": [
+    {
+      "dataset_id": "DATASET-ARGO-GDAC-CORE-PROFILES",
+      "provider": "International Argo Program / Argo GDAC",
+      "title": "Argo GDAC core profile data",
+      "dataset_type": "profile",
+      "summary": "Quality-controlled in-situ profiles of pressure, temperature, and salinity from autonomous Argo floats.",
+      "version": "dynamic GDAC collection with monthly DOI snapshots",
+      "status": "ongoing",
+      "variables": [
+        {
+          "canonical_name": "sea_water_pressure",
+          "source_names": ["PRES", "PRES_ADJUSTED"],
+          "aliases": ["pressure", "ocean pressure"],
+          "units": "dbar"
+        },
+        {
+          "canonical_name": "sea_water_temperature",
+          "source_names": ["TEMP", "TEMP_ADJUSTED"],
+          "aliases": ["temperature", "ocean temperature", "water temperature"],
+          "units": "degree_C"
+        },
+        {
+          "canonical_name": "sea_water_practical_salinity",
+          "source_names": ["PSAL", "PSAL_ADJUSTED"],
+          "aliases": ["salinity", "practical salinity", "ocean salinity"],
+          "units": "1e-3"
+        }
+      ],
+      "coordinate_system": {
+        "horizontal": "WGS84 geographic latitude/longitude",
+        "vertical": "sea pressure in dbar; approximate depth requires an explicit conversion",
+        "temporal": "UTC observation time"
+      },
+      "coverage": {
+        "temporal": {
+          "start": "2000-01-01",
+          "end": null,
+          "ongoing": true
+        },
+        "spatial": {
+          "global": true,
+          "west": -180.0,
+          "south": -90.0,
+          "east": 180.0,
+          "north": 90.0
+        },
+        "depth": {
+          "kind": "profile",
+          "min_m": 0.0,
+          "max_m": 2000.0
+        }
+      },
+      "resolution": {
+        "spatial": "moving profiles; target array spacing is approximately 3 degrees",
+        "temporal": "nominal 10-day float cycle",
+        "vertical": "irregular profile levels, float and cycle dependent"
+      },
+      "quality_control": {
+        "summary": "Real-time automatic QC and delayed-mode scientific QC are represented by per-variable flags; adjusted variables should be preferred when valid.",
+        "flags": ["*_QC", "*_ADJUSTED_QC", "DATA_MODE"]
+      },
+      "license": {
+        "name": "Freely available without restriction; acknowledgement and DOI citation requested",
+        "url": "https://argo.ucsd.edu/data/acknowledging-argo/"
+      },
+      "citation": "Argo (2000). Argo float data and metadata from Global Data Assembly Centre (Argo GDAC). SEANOE. https://doi.org/10.17882/42182",
+      "access_methods": [
+        {
+          "kind": "https",
+          "url": "https://data-argo.ifremer.fr/",
+          "formats": ["NetCDF"]
+        },
+        {
+          "kind": "https",
+          "url": "https://usgodae.org/pub/outgoing/argo/",
+          "formats": ["NetCDF"]
+        },
+        {
+          "kind": "doi_snapshot",
+          "url": "https://doi.org/10.17882/42182",
+          "formats": ["NetCDF"]
+        }
+      ],
+      "availability": {
+        "state": "discoverable",
+        "checked_at": "2026-10-13"
+      },
+      "source_metadata": {
+        "landing_page": "https://argo.ucsd.edu/data/data-from-gdacs/",
+        "metadata_url": "https://argo.ucsd.edu/data/data-faq/",
+        "checked_at": "2026-10-13"
+      },
+      "suitability": [
+        "subsurface temperature and salinity profiles",
+        "upper-ocean vertical structure",
+        "regional and basin-scale hydrographic analyses after spatial and QC checks"
+      ],
+      "limitations": [
+        "Global catalog coverage does not guarantee a profile at every location or date.",
+        "Core Argo measures profiles rather than a gap-free surface grid.",
+        "The nominal 0-2000 m range varies by float and cycle; Deep Argo is not represented by this entry.",
+        "Pressure is not identical to geometric depth and must be converted explicitly.",
+        "Local availability remains discoverable until files are downloaded and indexed by OG-402."
+      ]
+    },
+    {
+      "dataset_id": "DATASET-NOAA-CRW-5KM-V3.1",
+      "provider": "NOAA Coral Reef Watch / NOAA National Centers for Environmental Information",
+      "title": "NOAA Coral Reef Watch Daily Global 5 km Heat Stress Product Suite v3.1",
+      "dataset_type": "gridded_satellite",
+      "summary": "Daily global 0.05-degree satellite sea-surface temperature and coral bleaching heat-stress products.",
+      "version": "3.1",
+      "status": "ongoing",
+      "variables": [
+        {
+          "canonical_name": "sea_surface_temperature",
+          "source_names": ["CRW_SST", "CoralTemp"],
+          "aliases": ["sst", "surface temperature", "sea surface temperature", "temperature"],
+          "units": "degree_C"
+        },
+        {
+          "canonical_name": "sea_surface_temperature_anomaly",
+          "source_names": ["CRW_SSTA"],
+          "aliases": ["sst anomaly", "ssta", "surface temperature anomaly"],
+          "units": "degree_C"
+        },
+        {
+          "canonical_name": "coral_bleaching_hotspot",
+          "source_names": ["CRW_HOTSPOT"],
+          "aliases": ["hotspot", "coral heat stress hotspot"],
+          "units": "degree_C"
+        },
+        {
+          "canonical_name": "degree_heating_week",
+          "source_names": ["CRW_DHW"],
+          "aliases": ["dhw", "degree heating weeks", "accumulated coral heat stress"],
+          "units": "degree_C_week"
+        },
+        {
+          "canonical_name": "bleaching_alert_area",
+          "source_names": ["CRW_BAA"],
+          "aliases": ["baa", "bleaching alert"],
+          "units": "category"
+        }
+      ],
+      "coordinate_system": {
+        "horizontal": "global regular geographic latitude/longitude grid",
+        "vertical": "sea surface only",
+        "temporal": "daily UTC composites"
+      },
+      "coverage": {
+        "temporal": {
+          "start": "1985-01-01",
+          "end": null,
+          "ongoing": true
+        },
+        "spatial": {
+          "global": true,
+          "west": -180.0,
+          "south": -90.0,
+          "east": 180.0,
+          "north": 90.0
+        },
+        "depth": {
+          "kind": "surface",
+          "min_m": 0.0,
+          "max_m": 0.0
+        }
+      },
+      "resolution": {
+        "spatial": "0.05 degree, approximately 5 km",
+        "temporal": "daily",
+        "vertical": "surface only"
+      },
+      "quality_control": {
+        "summary": "Satellite SST and derived products follow the CRW v3.1 methodology and carry product-specific fill values and quality metadata.",
+        "flags": ["product-specific quality metadata", "fill value", "valid range"]
+      },
+      "license": {
+        "name": "Public access with NOAA/CRW citation and use constraints",
+        "url": "https://coralreefwatch.noaa.gov/satellite/docs/recommendations_crw_citation.php"
+      },
+      "citation": "Liu, G. et al. (2018). NOAA Coral Reef Watch Daily Global 5-km Satellite Coral Bleaching Heat Stress Monitoring Product Suite. NOAA NCEI. https://doi.org/10.25921/6jgr-pt28",
+      "access_methods": [
+        {
+          "kind": "https",
+          "url": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:CRW-5km-HeatStressProducts",
+          "formats": ["NetCDF-4", "PNG"]
+        },
+        {
+          "kind": "thredds",
+          "url": "https://www.ncei.noaa.gov/thredds-ocean/catalog/crw/catalog.html",
+          "formats": ["NetCDF-4"]
+        }
+      ],
+      "availability": {
+        "state": "discoverable",
+        "checked_at": "2026-10-13"
+      },
+      "source_metadata": {
+        "landing_page": "https://coralreefwatch.noaa.gov/product/5km/",
+        "metadata_url": "https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.nodc:CRW-5km-HeatStressProducts",
+        "checked_at": "2026-10-13"
+      },
+      "suitability": [
+        "sea-surface temperature and anomaly monitoring",
+        "coral heat-stress screening",
+        "spatially continuous surface-grid summaries after fill-value handling"
+      ],
+      "limitations": [
+        "This is a surface satellite product and cannot provide a 0-200 m vertical profile.",
+        "Heat-stress indices are derived products and must not be treated as in-situ coral response observations.",
+        "Cloud handling, fill values, valid ranges, and product-specific start dates must be checked in each file.",
+        "A global grid does not imply that every pixel is valid on every day.",
+        "Local availability remains discoverable until files are downloaded and indexed by OG-403."
+      ]
+    }
+  ]
+}

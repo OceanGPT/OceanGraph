@@ -180,6 +180,20 @@ Do not treat news article publication dates as a statistical trend dataset. Trea
 
 Agent-enhanced trend reports may emphasize direction-of-change, evidence strength, time semantics, or next-step dataset needs depending on the user request. Do not estimate rates or statistical significance unless saved evidence supports it.
 
+## Local Observation Data Validation
+
+Use `ocean-data-validation` when the user asks whether an already approved
+local observation analysis tests a Claim. Require all four frozen inputs:
+Claim, Dataset Match, approved AnalysisPlan, and successful Analysis Result.
+Read `validation.json` and `analysis-claim-relation.json` before answering.
+
+Keep the evidence level exactly as recorded. A descriptive summary or OLS
+trend may establish only descriptive consistency. If the analysis measures a
+thermal predictor but not an ecological outcome such as coral bleaching, say
+that the validation is partial and keep the outcome unresolved. Do not rewrite
+the original Claim and do not describe the relation as association or
+causality.
+
 ## Multi-Command Tasks
 
 If the user asks for a broad research task that includes multiple needs, compose commands.

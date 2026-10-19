@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/prior-art-adjudication-output-1.0.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["assessments"],
+  "properties": {
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["candidate_key", "document_id", "overlap_type", "matched_dimensions", "differing_dimensions", "evidence_quotes", "rationale"],
+        "properties": {
+          "candidate_key": {"type": "string", "minLength": 1},
+          "document_id": {"type": "string", "minLength": 1},
+          "overlap_type": {"enum": ["exact_direct", "partial_component", "same_problem_different_method", "same_method_different_problem", "background", "weakly_related", "insufficient"]},
+          "matched_dimensions": {"$ref": "#/$defs/dimensions"},
+          "differing_dimensions": {"$ref": "#/$defs/dimensions"},
+          "evidence_quotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["evidence_id", "quote"],
+              "properties": {
+                "evidence_id": {"type": "string", "minLength": 1},
+                "quote": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "rationale": {"type": "string"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "dimensions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["research_object", "relationship", "mechanism", "data", "method", "region", "time", "expected_contribution"]}
+    }
+  }
+}

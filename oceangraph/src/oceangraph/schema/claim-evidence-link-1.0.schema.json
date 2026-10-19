@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/claim-evidence-link-1.0.schema.json",
+  "title": "OceanGraph Claim-Evidence Link Revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "workspace_id", "link_id", "revision_id", "revision",
+    "previous_revision_id", "claim_id", "claim_revision_id", "relation",
+    "rationale", "source_ref", "context_scope", "review_status", "origin", "created_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "link_id": {"type": "string", "pattern": "^CEL-[a-f0-9]{20}$"},
+    "revision_id": {"type": "string", "pattern": "^REV-[a-f0-9]{20}$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "previous_revision_id": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "pattern": "^REV-[a-f0-9]{20}$"}
+      ]
+    },
+    "claim_id": {"type": "string", "pattern": "^C-[a-f0-9]{20}$"},
+    "claim_revision_id": {"type": "string", "pattern": "^REV-[a-f0-9]{20}$"},
+    "relation": {"enum": ["supports", "contradicts", "qualifies", "insufficient"]},
+    "rationale": {"type": "string", "minLength": 1},
+    "source_ref": {"$ref": "claim-revision-1.0.schema.json#/$defs/source_ref"},
+    "context_scope": {"enum": ["api_passage", "user_fulltext"]},
+    "review_status": {
+      "enum": ["machine_extracted", "human_confirmed", "human_corrected", "rejected"]
+    },
+    "origin": {"enum": ["human", "structured_import", "model_extracted"]},
+    "created_at": {"type": "string", "minLength": 1}
+  }
+}

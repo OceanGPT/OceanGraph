@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/observation-variable-mapping-1.0.schema.json",
+  "title": "OceanGraph Observation Variable Mapping",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_id", "workspace_id", "card_id", "variables", "created_at"],
+  "properties": {
+    "schema_version": {"const": "1.0"}, "plan_id": {"type": "string", "pattern": "^OPLAN-"}, "workspace_id": {"type": "string", "minLength": 1}, "card_id": {"type": "string", "pattern": "^HC-"},
+    "variables": {"type": "array", "minItems": 2, "items": {"$ref": "observation-plan-1.0.schema.json#/$defs/variable"}},
+    "created_at": {"type": "string", "minLength": 1}
+  }
+}

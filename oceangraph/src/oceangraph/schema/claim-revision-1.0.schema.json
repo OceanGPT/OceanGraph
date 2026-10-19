@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/claim-revision-1.0.schema.json",
+  "title": "OceanGraph Workspace Claim Revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "workspace_id", "claim_id", "revision_id", "revision",
+    "previous_revision_id", "review_status", "quoted_claim", "normalized_claim",
+    "synthesized_claim", "subject", "predicate", "object", "polarity",
+    "modality", "scope", "source_refs", "context_scope", "origin",
+    "fingerprint_sha256", "created_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "claim_id": {"type": "string", "pattern": "^C-[a-f0-9]{20}$"},
+    "revision_id": {"type": "string", "pattern": "^REV-[a-f0-9]{20}$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "previous_revision_id": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "string", "pattern": "^REV-[a-f0-9]{20}$"}
+      ]
+    },
+    "review_status": {
+      "enum": ["machine_extracted", "human_confirmed", "human_corrected", "rejected"]
+    },
+    "quoted_claim": {"type": "string", "minLength": 1},
+    "normalized_claim": {"type": "string", "minLength": 1},
+    "synthesized_claim": {"type": ["string", "null"]},
+    "subject": {"type": "string", "minLength": 1},
+    "predicate": {"type": "string", "minLength": 1},
+    "object": {"type": "string", "minLength": 1},
+    "polarity": {"enum": ["affirmed", "negated", "uncertain"]},
+    "modality": {
+      "enum": ["observed", "associated", "causal", "projected", "hypothesized", "unknown"]
+    },
+    "scope": {"$ref": "#/$defs/scope"},
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/source_ref"}
+    },
+    "context_scope": {"enum": ["api_passage", "user_fulltext", "mixed"]},
+    "origin": {"enum": ["human", "structured_import", "model_extracted"]},
+    "fingerprint_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "created_at": {"type": "string", "minLength": 1}
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["population_or_object", "region", "time", "depth", "variables", "conditions"],
+      "properties": {
+        "population_or_object": {"type": "string"},
+        "region": {"type": "string"},
+        "time": {"type": "string"},
+        "depth": {"type": "string"},
+        "variables": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "conditions": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      }
+    },
+    "source_ref": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source_type", "evidence_id", "run_ids", "text_sha256"],
+          "properties": {
+            "source_type": {"const": "api_passage"},
+            "evidence_id": {"type": "string", "pattern": "^E-"},
+            "run_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+            "text_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_type", "document_id", "span_id", "source_sha256",
+            "page_start", "page_end", "char_start", "char_end"
+          ],
+          "properties": {
+            "source_type": {"const": "user_fulltext"},
+            "document_id": {"type": "string", "pattern": "^DOC-[a-f0-9]{20}$"},
+            "span_id": {"type": "string", "pattern": "^SPAN-[a-f0-9]{20}$"},
+            "evidence_id": {"type": "string", "pattern": "^E-"},
+            "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "page_start": {"type": ["integer", "null"], "minimum": 1},
+            "page_end": {"type": ["integer", "null"], "minimum": 1},
+            "char_start": {"type": "integer", "minimum": 0},
+            "char_end": {"type": "integer", "minimum": 1}
+          }
+        }
+      ]
+    }
+  }
+}

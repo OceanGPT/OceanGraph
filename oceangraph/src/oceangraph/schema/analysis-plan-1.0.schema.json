@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.local/schema/analysis-plan-1.0.schema.json",
+  "title": "OceanGraph Approved Analysis Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_id", "configuration_fingerprint", "status", "created_at", "approved_at", "input", "dataset_match", "variable", "unit_conversion", "operations", "group_by", "baseline", "quality_gates", "expected_outputs", "limitations"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "plan_id": {"type": "string", "pattern": "^AP-[a-f0-9]{20}$"},
+    "configuration_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "status": {"enum": ["draft", "approved"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "approved_at": {"type": ["string", "null"], "format": "date-time"},
+    "input": {"$ref": "#/$defs/inputReference"},
+    "dataset_match": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/datasetMatchReference"}]},
+    "variable": {"$ref": "#/$defs/variable"},
+    "unit_conversion": {"$ref": "#/$defs/unitConversion"},
+    "operations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["summary", "temporal_mean", "anomaly", "linear_trend"]}},
+    "group_by": {"enum": ["day", "month"]},
+    "baseline": {"$ref": "#/$defs/baseline"},
+    "quality_gates": {"$ref": "#/$defs/qualityGates"},
+    "expected_outputs": {"type": "array", "minItems": 5, "maxItems": 5, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "allOf": [
+    {"if": {"properties": {"status": {"const": "draft"}}}, "then": {"properties": {"approved_at": {"type": "null"}}}},
+    {"if": {"properties": {"status": {"const": "approved"}}}, "then": {"properties": {"approved_at": {"type": "string", "format": "date-time"}}}}
+  ],
+  "$defs": {
+    "nullableFraction": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "inputReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "kind", "schema_version", "dataset_id", "source_path", "source_sha256", "selection", "record_count", "selected_variable_record_count", "coverage_fraction"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "kind": {"enum": ["argo_observation_result", "grid_subset_result"]},
+        "schema_version": {"const": "1.0"},
+        "dataset_id": {"enum": ["DATASET-ARGO-GDAC-CORE-PROFILES", "DATASET-NOAA-CRW-5KM-V3.1"]},
+        "source_path": {"type": "string", "minLength": 1},
+        "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "selection": {"type": "object"},
+        "record_count": {"type": "integer", "minimum": 0},
+        "selected_variable_record_count": {"type": "integer", "minimum": 1},
+        "coverage_fraction": {"$ref": "#/$defs/nullableFraction"}
+      }
+    },
+    "datasetMatchReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "match_id", "claim_id", "claim_fingerprint_sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "match_id": {"type": "string", "pattern": "^DM-[a-f0-9]{20}$"},
+        "claim_id": {"type": ["string", "null"], "pattern": "^C-[a-f0-9]{20}$"},
+        "claim_fingerprint_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["canonical_name", "semantic_type", "source_units"],
+      "properties": {
+        "canonical_name": {"type": "string", "minLength": 1},
+        "semantic_type": {"type": "string", "minLength": 1},
+        "source_units": {"type": "string", "minLength": 1}
+      }
+    },
+    "unitConversion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from_units", "to_units", "method"],
+      "properties": {
+        "from_units": {"type": "string", "minLength": 1},
+        "to_units": {"type": "string", "minLength": 1},
+        "method": {"enum": ["identity", "add_273.15", "multiply_10000"]}
+      }
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "start_date", "end_date"],
+      "properties": {
+        "mode": {"enum": ["not_requested", "full_input_mean", "date_range"]},
+        "start_date": {"type": ["string", "null"], "format": "date"},
+        "end_date": {"type": ["string", "null"], "format": "date"}
+      }
+    },
+    "qualityGates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_records", "min_time_points", "min_coverage_fraction"],
+      "properties": {
+        "min_records": {"type": "integer", "minimum": 1},
+        "min_time_points": {"type": "integer", "minimum": 1},
+        "min_coverage_fraction": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}

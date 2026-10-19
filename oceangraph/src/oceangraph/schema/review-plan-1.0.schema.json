@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oceangraph.example/schema/review-plan-1.0.schema.json",
+  "title": "OceanGraph Literature Review Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "status", "workspace_id", "branch_id", "question", "scope", "depth", "request_budget", "passes", "source_run_ids", "coverage_summary", "stop_reason", "source_failures", "missing_required_roles", "generation"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "skill_id": {"const": "ocean-literature-review"},
+    "status": {"enum": ["success", "partial_completion", "insufficient_evidence"]},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "branch_id": {"type": "string", "minLength": 1},
+    "question": {"type": "string", "minLength": 1},
+    "scope": {"type": "object"},
+    "depth": {"enum": ["exploratory", "standard", "deep"]},
+    "request_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_requests", "used_requests", "default_top_k"],
+      "properties": {
+        "max_requests": {"type": "integer", "minimum": 0, "maximum": 12},
+        "used_requests": {"type": "integer", "minimum": 0},
+        "default_top_k": {"type": "integer", "minimum": 0}
+      }
+    },
+    "passes": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["pass_type", "action_ids", "run_ids", "status"],
+        "properties": {
+          "pass_type": {"enum": ["precision", "coverage", "conflict"]},
+          "action_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "run_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "status": {"enum": ["executed", "not_executed", "not_planned"]}
+        }
+      }
+    },
+    "source_run_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "coverage_summary": {"type": "object"},
+    "stop_reason": {"type": ["string", "null"]},
+    "source_failures": {"type": "array", "items": {"type": "object"}},
+    "missing_required_roles": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "client_model_calls", "network_requests"],
+      "properties": {
+        "mode": {"const": "deterministic-v1"},
+        "client_model_calls": {"const": 0},
+        "network_requests": {"const": 0}
+      }
+    }
+  }
+}
