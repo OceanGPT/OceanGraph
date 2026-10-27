@@ -24,17 +24,12 @@
 
 ## ✨ Overview
 
-OceanGraph CLI focuses on a simple user path:
+OceanGraph provides two parallel entry paths:
 
-1. Install the `oceangraph` command.
-2. Configure an OceanGraph API token.
-3. Check API health and local configuration.
-4. Search paper or news evidence.
-5. Save every search as a local `runs/<run_id>/` artifact package.
-6. Generate literature, event, concept, or trend reports from saved evidence.
-7. Use `oceangraph ask` when you want the built-in Agent to select and sequence research Skills.
-8. Reuse a `WS-...` Workspace ID to continue the same investigation across multiple rounds.
-9. Export the resulting evidence, claims, graph, and analysis references as a reusable Resource.
+- **Unified Agent (recommended):** describe the research outcome with `oceangraph ask`. The built-in Agent selects Skills, retrieves evidence, creates task-specific artifacts, and saves multi-round state in a Workspace.
+- **Direct CLI (optional):** call `search-*` or `report *` when you already know the exact retrieval or report operation you want.
+
+The direct CLI is not a prerequisite for the Agent. After installation and API configuration, you can start with `oceangraph ask` immediately; you do not need to run a search or generate a report first.
 
 Reports always include deterministic, source-backed evidence sections. If you configure your own OpenAI-compatible LLM provider, selected report sections can also include LLM-assisted synthesis grounded in the saved evidence.
 
@@ -49,7 +44,7 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [🧭 Unified Agent Workflow](#-unified-agent-workflow)
 - [🔎 Evidence Search Commands](#-evidence-search-commands)
 - [🧠 Evidence Report Commands](#-evidence-report-commands)
-- [🛠 CLI-First Workflow](#-cli-first-workflow)
+- [🛠 Optional Direct CLI Workflow](#-optional-direct-cli-workflow)
 - [📦 Outputs and Artifacts](#-outputs-and-artifacts)
 - [🧑‍💻 Agent Skills](#agent-skills)
 - [🚨 Troubleshooting](#-troubleshooting)
@@ -58,6 +53,19 @@ Reports always include deterministic, source-backed evidence sections. If you co
 - [📄 License](#-license)
 
 ## 🚀 Quick Start
+
+### What is required?
+
+| Item | Requirement |
+| --- | --- |
+| Python 3.9+ and the `oceangraph` package | **Required.** |
+| OceanGraph API token | **Required for online retrieval.** Not required for `--offline --plan-only`. |
+| Research question | **Required** when using `ask`. |
+| OpenAI-compatible LLM | **Optional.** `ask` routing, Hosted API retrieval, Workspaces, deterministic reports, and Resources work without it. |
+| Local PDF/XML/JSON/NetCDF/Resource files | **Optional.** Add them only when the task needs local material. |
+| `--workspace-id` | **Optional for the first request.** Use the returned ID only when continuing the same investigation. |
+| `search-*` and `report *` commands | **Optional direct interfaces.** They do not need to run before `ask`. |
+| Observation dependencies | **Optional.** Install the `observations` extra only for local NetCDF analysis. |
 
 ### 1. Install
 
@@ -73,6 +81,12 @@ For local development:
 git clone https://github.com/OceanGPT/OceanGraph.git
 cd OceanGraph
 python -m pip install -e ./oceangraph
+```
+
+To use local NetCDF/observation analysis, install the optional dependencies instead:
+
+```bash
+python -m pip install -e "./oceangraph[observations]"
 ```
 
 You should now have:
@@ -96,15 +110,13 @@ export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 export OCEANGRAPH_API_KEY="og_live_your_token_here"
 export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
-export OCEANGRAPH_LLM_BASE_URL="https://your-provider.example/v1"  # optional
-export OCEANGRAPH_LLM_API_KEY="your_llm_api_key_here"              # optional
-export OCEANGRAPH_LLM_MODEL="your-model-name"                     # optional
-export OCEANGRAPH_LLM_TIMEOUT=120                                 # optional
 ```
+
+No LLM configuration is required for the first run. Add the `OCEANGRAPH_LLM_*` variables later only if you want model-assisted synthesis or adjudication.
 
 > For details, see [🤖 Optional LLM Synthesis](#-optional-llm-synthesis) and [⚙️ Configuration](#️-configuration).
 
-### 4. Test
+### 4. Check the Connection (Recommended)
 
 ```bash
 oceangraph health
@@ -113,31 +125,11 @@ oceangraph auth status
 oceangraph auth usage
 ```
 
+The first three checks are recommended before an online task. `auth usage` is optional and only displays account usage information.
+
 > For details, see [🧪 Environment and Auth Test](#-environment-and-auth-test).
 
-### 5. Run Your First Search
-
-```bash
-oceangraph search-events \
-  --query "coral bleaching" \
-  --top-k 5
-```
-
-The command saves a full artifact package under `runs/<run_id>/`.
-
-> Service overview: [🧩 Supported User Services](#-supported-user-services).
-
-### 6. Generate a Report
-
-```bash
-oceangraph report trend \
-  --query "coral bleaching trends under warming oceans" \
-  --top-k 5
-```
-
-The report is saved as `runs/<run_id>/report-trend.md`.
-
-### 7. Use the Unified Agent
+### 5. Use the Unified Agent (Recommended)
 
 ```bash
 oceangraph ask \
@@ -146,7 +138,11 @@ oceangraph ask \
   --max-requests 4
 ```
 
-The Agent selects the appropriate Skills and returns a `WS-...` Workspace ID. Continue the same research thread with:
+The Agent selects the appropriate Skills, performs the required retrieval, creates a Workspace, and returns a `WS-...` ID. No earlier search or report command is needed.
+
+### 6. Continue the Same Investigation (Optional)
+
+Reuse the returned Workspace ID only when you want a follow-up to use the same evidence and research state:
 
 ```bash
 oceangraph ask \
@@ -155,11 +151,35 @@ oceangraph ask \
   --max-requests 2
 ```
 
-Use `--workflow-mode flash`, `standard`, or `full` to control depth. Use `--plan-only` to preview routing without calling the hosted API.
+Use `--workflow-mode flash`, `standard`, or `full` to control depth. Use `--plan-only` to preview routing without calling the Hosted API.
+
+### Optional: Run a Direct Search
+
+Use this path when you explicitly want one retrieval operation without Agent task planning:
+
+```bash
+oceangraph search-events \
+  --query "coral bleaching" \
+  --top-k 5
+```
+
+The command saves a search artifact package under `runs/<run_id>/`.
+
+### Optional: Generate a Fixed Report
+
+Use this path when you explicitly want one of the predefined report types:
+
+```bash
+oceangraph report trend \
+  --query "coral bleaching trends under warming oceans" \
+  --top-k 5
+```
+
+The report is saved as `runs/<run_id>/report-trend.md`. This command is independent of `ask`.
 
 ## 🔑 API Token
 
-OceanGraph searches require a personal `og_live_...` API token.
+Online retrieval through `ask`, `search-*`, or query-based `report` commands requires a personal `og_live_...` API token. Offline planning and local-only operations do not.
 
 1. Open the [OceanGraph API Access page](http://111.228.56.206:8688/#quick-start).
 2. Go to the **API Access** section.
@@ -170,7 +190,7 @@ The token is shown only once. Do not commit it to git, paste it into README exam
 
 ## 🤖 Optional LLM Synthesis
 
-OceanGraph CLI does **not** ship with a shared LLM key. Users who want LLM-assisted synthesis should configure their own OpenAI-compatible provider.
+OceanGraph CLI does **not** ship with a shared LLM key. The built-in Agent does not require one for deterministic routing and Hosted API retrieval. Configure your own OpenAI-compatible provider only when you want LLM-assisted synthesis or adjudication.
 
 Leave these variables empty if you only want deterministic evidence reports.
 
@@ -428,7 +448,9 @@ oceangraph report event <run_id>
 | `--types` | search commands | Optional evidence type hints passed to the API. |
 | `--llm-max-items` | report commands | Maximum evidence items packed into optional LLM synthesis. Default: `12`. |
 
-## 🛠 CLI-First Workflow
+## 🛠 Optional Direct CLI Workflow
+
+This is an optional low-level path for users who want to choose each retrieval command themselves. It is not part of the required `ask` workflow.
 
 ```bash
 # 1. Check the hosted API

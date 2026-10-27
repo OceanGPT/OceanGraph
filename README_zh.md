@@ -24,17 +24,12 @@
 
 ## ✨ 总览
 
-OceanGraph CLI 关注一条清晰的用户路径：
+OceanGraph 提供两条并行入口：
 
-1. 安装 `oceangraph` 命令。
-2. 配置 OceanGraph API token。
-3. 检查 API health 和本地配置。
-4. 检索 paper 或 news evidence。
-5. 把每次检索保存为 `runs/<run_id>/` 本地 artifact 包。
-6. 基于已保存 evidence 生成 literature、event、concept 或 trend 报告。
-7. 通过 `oceangraph ask` 让内置 Agent 自动选择并编排研究 Skills。
-8. 复用 `WS-...` Workspace ID，在多轮对话中继续同一项研究。
-9. 把证据、Claim、研究图谱和分析引用导出为可复用 Resource。
+- **统一 Agent（推荐）：** 使用 `oceangraph ask` 描述研究目标。内置 Agent 会选择 Skills、检索证据、生成任务产物，并把多轮状态保存在 Workspace 中。
+- **直接 CLI（可选）：** 当你已经确定要执行哪一种检索或报告时，可以直接使用 `search-*` 或 `report *`。
+
+直接 CLI 不是 Agent 的前置步骤。完成安装和 API 配置后，可以立即使用 `oceangraph ask`，不需要先手动检索或生成报告。
 
 报告一定会包含 deterministic、可核验的 evidence 部分。如果用户配置了自己的 OpenAI-compatible LLM provider，部分报告还会尝试生成基于 evidence 的 LLM synthesis。
 
@@ -49,7 +44,7 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [🧭 统一 Agent 工作流](#-统一-agent-工作流)
 - [🔎 Evidence 检索命令](#-evidence-检索命令)
 - [🧠 Evidence 报告命令](#-evidence-报告命令)
-- [🛠 CLI-First 工作流](#-cli-first-工作流)
+- [🛠 可选的直接 CLI 工作流](#-可选的直接-cli-工作流)
 - [📦 输出与 Artifacts](#-输出与-artifacts)
 - [🧑‍💻 Agent Skills](#agent-skills)
 - [🚨 常见问题](#-常见问题)
@@ -58,6 +53,19 @@ OceanGraph CLI 关注一条清晰的用户路径：
 - [📄 License](#-license)
 
 ## 🚀 快速开始
+
+### 哪些是必需条件？
+
+| 项目 | 要求 |
+| --- | --- |
+| Python 3.9+ 和 `oceangraph` 包 | **必需。** |
+| OceanGraph API Token | **在线检索时必需。** `--offline --plan-only` 不需要。 |
+| 研究问题 | 使用 `ask` 时**必需**。 |
+| OpenAI-compatible LLM | **可选。** `ask` 路由、Hosted API 检索、Workspace、确定性报告和 Resource 不依赖它。 |
+| 本地 PDF/XML/JSON/NetCDF/Resource 文件 | **可选。** 只有任务需要本地材料时才输入。 |
+| `--workspace-id` | **首次提问不需要。** 继续同一项研究时才复用返回的 ID。 |
+| `search-*` 和 `report *` 命令 | **可选的直接接口。** 使用 `ask` 前不需要运行。 |
+| Observation 依赖 | **可选。** 只有本地 NetCDF 分析需要安装 `observations` extra。 |
 
 ### 1. 安装
 
@@ -73,6 +81,12 @@ pip install "git+https://github.com/OceanGPT/OceanGraph.git#subdirectory=oceangr
 git clone https://github.com/OceanGPT/OceanGraph.git
 cd OceanGraph
 python -m pip install -e ./oceangraph
+```
+
+需要本地 NetCDF/观测分析时，再安装可选依赖：
+
+```bash
+python -m pip install -e "./oceangraph[observations]"
 ```
 
 安装后应能运行：
@@ -96,15 +110,13 @@ export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
 export OCEANGRAPH_API_KEY="og_live_your_token_here"
 export OCEANGRAPH_RUNS_DIR="./runs"
 export OCEANGRAPH_TIMEOUT=300
-export OCEANGRAPH_LLM_BASE_URL="https://your-provider.example/v1"  # optional
-export OCEANGRAPH_LLM_API_KEY="your_llm_api_key_here"              # optional
-export OCEANGRAPH_LLM_MODEL="your-model-name"                     # optional
-export OCEANGRAPH_LLM_TIMEOUT=120                                 # optional
 ```
+
+首次运行不需要配置 LLM。只有需要模型辅助的综合或判定时，再添加 `OCEANGRAPH_LLM_*` 变量。
 
 > 详细说明见 [🤖 可选 LLM Synthesis](#-可选-llm-synthesis) 和 [⚙️ 配置](#️-配置)。
 
-### 4. 检查
+### 4. 检查连接（推荐）
 
 ```bash
 oceangraph health
@@ -113,31 +125,11 @@ oceangraph auth status
 oceangraph auth usage
 ```
 
+在线任务开始前建议运行前三项检查；`auth usage` 只是可选的账户用量查询。
+
 > 详细说明见 [🧪 环境与认证检查](#-环境与认证检查)。
 
-### 5. 第一次检索
-
-```bash
-oceangraph search-events \
-  --query "coral bleaching" \
-  --top-k 5
-```
-
-命令会把完整 artifact 包保存到 `runs/<run_id>/`。
-
-> 服务全览可见 [🧩 支持的用户服务](#-支持的用户服务)。
-
-### 6. 生成报告
-
-```bash
-oceangraph report trend \
-  --query "coral bleaching trends under warming oceans" \
-  --top-k 5
-```
-
-报告会保存为 `runs/<run_id>/report-trend.md`。
-
-### 7. 使用统一 Agent
+### 5. 使用统一 Agent（推荐）
 
 ```bash
 oceangraph ask \
@@ -146,7 +138,11 @@ oceangraph ask \
   --max-requests 4
 ```
 
-Agent 会选择合适的 Skills，并返回一个 `WS-...` Workspace ID。复用这个 ID 即可继续研究：
+Agent 会选择合适的 Skills、完成所需检索、创建 Workspace，并返回 `WS-...` ID。不需要提前执行任何检索或报告命令。
+
+### 6. 继续同一项研究（可选）
+
+只有需要让后续问题复用相同证据和研究状态时，才使用返回的 Workspace ID：
 
 ```bash
 oceangraph ask \
@@ -157,9 +153,33 @@ oceangraph ask \
 
 用 `--workflow-mode flash`、`standard` 或 `full` 控制研究深度；用 `--plan-only` 在不调用 Hosted API 的情况下预览路由。
 
+### 可选：直接检索
+
+当你明确只需要一次检索、不需要 Agent 规划研究任务时，使用这条路径：
+
+```bash
+oceangraph search-events \
+  --query "coral bleaching" \
+  --top-k 5
+```
+
+命令会把检索产物保存到 `runs/<run_id>/`。
+
+### 可选：生成固定报告
+
+当你明确需要某一种预定义报告时，使用这条路径：
+
+```bash
+oceangraph report trend \
+  --query "coral bleaching trends under warming oceans" \
+  --top-k 5
+```
+
+报告会保存为 `runs/<run_id>/report-trend.md`。这个命令与 `ask` 相互独立。
+
 ## 🔑 API Token
 
-OceanGraph 检索需要个人 `og_live_...` API token。
+通过 `ask`、`search-*` 或 query 模式 `report` 进行在线检索时，需要个人 `og_live_...` API token；离线规划和纯本地操作不需要。
 
 1. 打开 [OceanGraph API Access 页面](http://111.228.56.206:8688/#quick-start)。
 2. 进入页面中的 **API Access** 区域。
@@ -170,7 +190,7 @@ token 明文只展示一次。不要把真实 token 提交到 git、写进 READM
 
 ## 🤖 可选 LLM Synthesis
 
-OceanGraph CLI **不会**内置共享 LLM key。希望使用 LLM-assisted synthesis 的用户，需要配置自己的 OpenAI-compatible provider。
+OceanGraph CLI **不会**内置共享 LLM key。内置 Agent 的确定性路由和 Hosted API 检索不依赖 LLM；只有需要 LLM-assisted synthesis 或 adjudication 时，才配置自己的 OpenAI-compatible provider。
 
 如果只需要 deterministic evidence report，可以保持这些变量为空。
 
@@ -428,7 +448,9 @@ oceangraph report event <run_id>
 | `--types` | search 命令 | 传给 API 的可选 evidence type hints。 |
 | `--llm-max-items` | report 命令 | 打包给可选 LLM synthesis 的 evidence 上限，默认 `12`。 |
 
-## 🛠 CLI-First 工作流
+## 🛠 可选的直接 CLI 工作流
+
+这是供用户自行选择每个检索命令的可选底层路径，不属于 `ask` 的必经流程。
 
 ```bash
 # 1. 检查托管 API
