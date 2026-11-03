@@ -31,6 +31,10 @@ class OceanGraphConfig:
     llm_api_key: str
     llm_model: str
     llm_timeout: int
+    llm_response_format: str = "json_object"
+    llm_thinking: str = "default"
+    session_summary: bool = True
+    session_summary_retries: int = 2
 
     @property
     def has_api_key(self) -> bool:
@@ -143,6 +147,21 @@ def load_config(
         if llm_timeout is not None
         else _parse_timeout(environment.get("OCEANGRAPH_LLM_TIMEOUT"), default=DEFAULT_LLM_TIMEOUT_SECONDS)
     )
+    response_format = (environment.get("OCEANGRAPH_LLM_RESPONSE_FORMAT") or "json_object").strip().lower()
+    if response_format not in {"json_object", "prompt"}:
+        raise ValueError("OCEANGRAPH_LLM_RESPONSE_FORMAT must be json_object or prompt.")
+    thinking = (environment.get("OCEANGRAPH_LLM_THINKING") or "default").strip().lower()
+    if thinking not in {"default", "enabled", "disabled"}:
+        raise ValueError("OCEANGRAPH_LLM_THINKING must be default, enabled, or disabled.")
+    summary_setting = (environment.get("OCEANGRAPH_SESSION_SUMMARY") or "true").strip().lower()
+    if summary_setting not in {"1", "0", "true", "false", "yes", "no", "on", "off"}:
+        raise ValueError("OCEANGRAPH_SESSION_SUMMARY must be true or false.")
+    try:
+        summary_retries = int(environment.get("OCEANGRAPH_SESSION_SUMMARY_RETRIES", "2"))
+    except (ValueError, TypeError) as exc:
+        raise ValueError("OCEANGRAPH_SESSION_SUMMARY_RETRIES must be 0, 1, or 2.") from exc
+    if summary_retries not in {0, 1, 2}:
+        raise ValueError("OCEANGRAPH_SESSION_SUMMARY_RETRIES must be 0, 1, or 2.")
     return OceanGraphConfig(
         api_base_url=base_url,
         api_key=key.strip(),
@@ -155,4 +174,8 @@ def load_config(
         llm_api_key=llm_key.strip(),
         llm_model=model.strip(),
         llm_timeout=int(llm_timeout_value),
+        llm_response_format=response_format,
+        llm_thinking=thinking,
+        session_summary=summary_setting in {"1", "true", "yes", "on"},
+        session_summary_retries=summary_retries,
     )

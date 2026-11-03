@@ -15,6 +15,7 @@ from .dataset_catalog import load_catalog
 from .graph_ledger import GraphLedger
 from .hypothesis_grounding import DIMENSIONS, OVERLAP_TYPES
 from .llm import OpenAICompatibleLLMClient, extract_chat_message_content
+from .quotes import source_quote
 from .retrieval import stable_document_id
 from .sources import EvidenceSource, PAPER_SEARCH, SearchRequest, SourceResult
 from .workspace import WorkspaceStore, stable_evidence_id
@@ -44,7 +45,7 @@ SEEDS_FILE = "hypothesis-candidate-seeds.json"
 CARDS_FILE = "hypothesis-cards.json"
 GROUNDING_FILE = "hypothesis-grounding-summary.json"
 REPORT_FILE = "report-hypotheses.md"
-GENERATOR_PROMPT_FILE = "candidate-generator-v1.prompt.txt"
+GENERATOR_PROMPT_FILE = "candidate-generator-v2.prompt.txt"
 ADJUDICATOR_PROMPT_FILE = "prior-art-adjudicator-v1.prompt.txt"
 GENERATOR_FIELDS = {
     "candidate_key",
@@ -559,10 +560,11 @@ def validate_prior_art_assessments(
                 for quote in item.get("evidence_quotes") or []:
                     evidence_id = str(quote.get("evidence_id") or "") if isinstance(quote, Mapping) else ""
                     text = str(quote.get("quote") or "") if isinstance(quote, Mapping) else ""
-                    if evidence_id not in evidence or not text or text not in evidence[evidence_id]:
+                    matched_quote = source_quote(evidence.get(evidence_id, ""), text)
+                    if evidence_id not in evidence or matched_quote is None:
                         reason = "quote_not_exact"
                         break
-                    quotes.append({"evidence_id": evidence_id, "quote": text})
+                    quotes.append({"evidence_id": evidence_id, "quote": matched_quote})
                 if reason is None:
                     reason = _classification_error(
                         str(item["overlap_type"]), set(matched), set(differing), quotes
@@ -931,6 +933,17 @@ def render_report(package: Mapping[str, Any]) -> str:
                 "",
             ]
         )
+    if not cards["counts"]["model_calls"] or cards["rejected_candidates"] or package["grounding"]["invalid_assessments"]:
+        lines.extend(["## Generation and assessment diagnostics", ""])
+        if not cards["counts"]["seeds"]:
+            lines.append("- No evidence-linked seed was available; add accepted Claims and a research graph or gap map to the Workspace.")
+        elif not cards["counts"]["model_calls"]:
+            lines.append("- No model output was recorded; configure OCEANGRAPH_LLM_BASE_URL, OCEANGRAPH_LLM_API_KEY and OCEANGRAPH_LLM_MODEL, or inspect the rejected candidates for a model request failure.")
+        for rejected in cards["rejected_candidates"]:
+            lines.append(f"- Candidate `{rejected['candidate_key']}` rejected: {', '.join(rejected['reasons'])}.")
+        for invalid in package["grounding"]["invalid_assessments"]:
+            lines.append(f"- Prior-art assessment for `{invalid['candidate_key']}` / `{invalid['document_id']}` rejected: `{invalid['reason']}`.")
+        lines.append("")
     lines.extend(
         [
             "## Boundary",
@@ -1456,6 +1469,8 @@ def _required_text(value: Any, label: str, maximum: int) -> str:
 def _unique_strings(
     values: Iterable[Any], *, maximum: int = 500
 ) -> list[str]:
+    if isinstance(values, str):
+        values = [values]
     result = []
     for value in values:
         item = _text(value, maximum)

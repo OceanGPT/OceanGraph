@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from copy import deepcopy
 import io
 import json
@@ -41,6 +41,7 @@ from .claim_verifier import (
     run_claim_verification,
 )
 from .config import load_config
+from .conversation import ConversationStore, prior_documents
 from .dataset_catalog import (
     AVAILABILITY_STATES,
     DATASET_TYPES,
@@ -1029,6 +1030,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ask.add_argument("request", help="Natural-language ocean research request.")
     ask.add_argument("--workspace-id", help="Resume or attach to an existing Workspace.")
+    ask.add_argument("--new-topic", action="store_true", help="Create an isolated Workspace for a new topic; do not reuse the previous topic's evidence.")
     ask.add_argument(
         "--workflow-mode",
         choices=("auto", "flash", "standard", "full"),
@@ -1059,6 +1061,17 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--output", help="Write a new plan-only JSON file.")
     ask.add_argument("--json", action="store_true")
     ask.set_defaults(func=cmd_ask)
+
+    session = subparsers.add_parser("session", help="Open or resume a named research conversation.")
+    session.add_argument("name", help="Session name, for example coral-bleaching or 珊瑚白化.")
+    session.add_argument("question", nargs="?", help="Optional one-shot question; omit to enter the interactive session.")
+    session.add_argument("--workspace-id", help="Attach a new Session to an existing Workspace.")
+    session.add_argument("--workflow-mode", choices=("auto", "flash", "standard", "full"), default=None)
+    session.add_argument("--max-requests", type=int, help="Per-question search ceiling, saved for this Session.")
+    session.add_argument("--json", action="store_true", help="Structured output for a one-shot question.")
+    session.add_argument("--delete", action="store_true", help="Move this Session to local trash; keep its research Workspace.")
+    session.add_argument("--yes", action="store_true", help="Confirm --delete without an interactive prompt.")
+    session.set_defaults(func=cmd_session)
 
     web = subparsers.add_parser(
         "web", help="Open the local OceanGraph Research Workbench."
@@ -1142,6 +1155,11 @@ def _add_search_parser(
 
 
 def _config_from_args(args: argparse.Namespace):
+    # Preserve the complete configuration snapshot when reusing the Session runner.
+    from .config import OceanGraphConfig
+    runtime_config = getattr(args, "_runtime_config", None)
+    if isinstance(runtime_config, OceanGraphConfig):
+        return runtime_config
     return load_config(
         api_base_url=args.base_url,
         api_key=args.api_key,
@@ -1203,6 +1221,10 @@ def cmd_config(args: argparse.Namespace) -> int:
     print(f"OCEANGRAPH_LLM_API_KEY masked: {config.masked_llm_api_key or '(empty)'}")
     print(f"OCEANGRAPH_LLM_MODEL: {config.llm_model}")
     print(f"OCEANGRAPH_LLM_TIMEOUT: {config.llm_timeout}")
+    print(f"OCEANGRAPH_LLM_RESPONSE_FORMAT: {config.llm_response_format}")
+    print(f"OCEANGRAPH_LLM_THINKING: {config.llm_thinking}")
+    print(f"OCEANGRAPH_SESSION_SUMMARY: {config.session_summary}")
+    print(f"OCEANGRAPH_SESSION_SUMMARY_RETRIES: {config.session_summary_retries}")
     return 0
 
 
@@ -2858,7 +2880,100 @@ def cmd_skill_list(args: argparse.Namespace) -> int:
     return 0
 
 
+def make_session_console(args, config, session, *, emit=print):
+    """Use the same research runner and English presenter in terminal and Web Sessions."""
+    from .sessions import SessionConsole
+    from .session_presenter import SessionPresenter
+
+    def runner(question, workspace_id, settings, inputs, approve):
+        task = argparse.Namespace(**vars(args))
+        task._runtime_config = config
+        task.request, task.workspace_id = question, workspace_id
+        task.workflow_mode, task.max_requests = settings["workflow_mode"], settings["max_requests"]
+        task.input, task.approve = inputs, approve
+        task.json = True
+        task.plan_only = task.resume = task.new_topic = False
+        task.analysis_artifact = task.output = None
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            try:
+                code = cmd_ask(task)
+            except OceanGraphClientError as exc:
+                return {}, 2, str(exc)
+            except requests.RequestException as exc:
+                return {}, 3, str(exc)
+            except FileNotFoundError as exc:
+                return {}, 4, str(exc)
+            except ValueError as exc:
+                return {}, 5, str(exc)
+        try:
+            payload = json.loads(stdout.getvalue())
+        except json.JSONDecodeError:
+            return {}, 5, "The task did not return parseable JSON. No automatic retry was made."
+        if not isinstance(payload, dict):
+            return {}, 5, "The task did not return a valid result object."
+        return payload, code, None
+
+    presenter = SessionPresenter(OpenAICompatibleLLMClient(config), max_retries=config.session_summary_retries) if config.can_call_llm and config.session_summary else None
+    return SessionConsole(session, runner, emit=emit, presenter=presenter)
+
+
+def cmd_session(args: argparse.Namespace) -> int:
+    from .sessions import NamedSession
+    deleting = getattr(args, "delete", False)
+    if args.json and args.question is None and not deleting:
+        raise ValueError("--json requires a one-shot question; omit it for an interactive Session.")
+    if getattr(args, "yes", False) and not deleting:
+        raise ValueError("--yes requires --delete.")
+    config = _config_from_args(args)
+    store = WorkspaceStore(config.workspaces_dir)
+    session = NamedSession(store, args.name)
+
+    if deleting:
+        if args.question is not None or args.workspace_id or args.workflow_mode is not None or args.max_requests is not None:
+            raise ValueError("Deletion cannot be combined with a question or Session settings.")
+        if not session.path.is_file():
+            raise ValueError("Session not found. Nothing was deleted.")
+        if args.json and not args.yes:
+            raise ValueError("Use --delete --yes with --json.")
+        if not args.yes:
+            try:
+                answer = input("Move this Session to local trash? Research files will be kept. [y/N]: ")
+            except (EOFError, KeyboardInterrupt):
+                answer = ""
+            if answer.strip().lower() not in {"y", "yes"}:
+                print("Deletion cancelled.")
+                return 0
+        result = session.delete()
+        print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else "Session deleted. History moved to local trash; research files kept.")
+        return 0
+
+    with session.opened(workspace_id=args.workspace_id, workflow_mode=args.workflow_mode, max_requests=args.max_requests):
+        console = make_session_console(args, config, session)
+        if args.question is not None:
+            payload, code, error = console.send(args.question)
+            if args.json:
+                response = {**payload, "session": {"name": session.name, "workspace_id": session.state["workspace_id"], "turn_count": len(session.state["turns"])}}
+                if error:
+                    response["error"] = error
+                print(json.dumps(response, ensure_ascii=False, indent=2))
+            else:
+                console.display(payload, code, error)
+            return code
+        return console.interact()
+
+
 def cmd_ask(args: argparse.Namespace) -> int:
+    if args.workspace_id and not args.plan_only:
+        from .conversation import conversation_lock
+        store = WorkspaceStore(_config_from_args(args).workspaces_dir)
+        store.load(args.workspace_id)
+        with conversation_lock(store.workspace_dir(args.workspace_id)):
+            return _cmd_ask_with_conversation(args)
+    return _cmd_ask_with_conversation(args)
+
+
+def _cmd_ask_with_conversation(args: argparse.Namespace) -> int:
     if args.plan_only and args.resume:
         raise ValueError("Do not combine --plan-only with --resume.")
     if args.plan_only and args.approve:
@@ -2869,22 +2984,98 @@ def cmd_ask(args: argparse.Namespace) -> int:
         raise ValueError("--resume requires --workspace-id.")
     if args.output and not args.plan_only:
         raise ValueError("--output is only supported with --plan-only.")
+    if getattr(args, "new_topic", False) and (args.resume or args.approve):
+        raise ValueError("Do not combine --new-topic with --resume or --approve.")
     config = _config_from_args(args)
     store = WorkspaceStore(config.workspaces_dir)
+    args._conversation_resolution = None
+    args._conversation_documents = []
+    args._conversation_selected_ids = []
+    if not args.resume and not args.approve:
+        original = args.request
+        if getattr(args, "new_topic", False) or re.match(r"^(?:新问题|另一个问题|换个研究方向|new topic)[:：\s]", original, re.I):
+            args.workspace_id = None
+        if args.workspace_id:
+            resolution = ConversationStore(store, args.workspace_id).resolve(original, new_topic=getattr(args, "new_topic", False))
+        else:
+            resolution = {"original_request": original, "resolved_request": original, "mode": "new_topic", "base_revision": 0,
+                          "parent_turn_id": None, "selected_document_ids": [], "reused_documents": [], "clarification": None,
+                          "research_goal": original, "previous_gaps": []}
+        args._conversation_resolution = resolution
+        if resolution["mode"] == "history":
+            conversation = ConversationStore(store, args.workspace_id)
+            payload = conversation.history_response(resolution)
+            if not args.plan_only:
+                _record_ask_conversation(store, args, payload)
+            if args.output:
+                write_orchestration_preview(Path(args.output), payload["plan"])
+            if args.json:
+                print(json.dumps(payload, ensure_ascii=False, indent=2))
+            else:
+                print(payload["result"]["summary"]["conversation_response"]["answer"])
+                for path in payload["result"]["artifacts"]:
+                    print("Artifact: " + path)
+            return 0
+        if resolution["clarification"]:
+            result = {"schema_version": "2.0", "orchestration_id": "SM-clarification", "workspace_id": args.workspace_id,
+                      "workflow_id": "ocean-conversation", "status": "awaiting_input", "input_bindings": [], "artifacts": [],
+                      "pending_requirements": [{"kind": "clarification", "role": "conversation", "message": resolution["clarification"]}],
+                      "budget": {"api_requests_used": 0, "model_calls_used": 0}, "resume": None,
+                      "summary": {"conversation": {"original_request": original, "resolved_request": None}}, "next_workflows": []}
+            payload = {"plan": {"decision": "clarify", "request": original, "clarification_question": resolution["clarification"]}, "state": None, "result": result}
+            if args.output:
+                write_orchestration_preview(Path(args.output), payload["plan"])
+            if args.json:
+                print(json.dumps(payload, ensure_ascii=False, indent=2))
+            else:
+                print("Status: awaiting_input")
+                print("Clarification: " + resolution["clarification"])
+                print("OceanGraph API request(s): 0")
+                print("Client-side model call(s): 0")
+            return 0 if args.plan_only else 1
+        args.request = resolution["resolved_request"]
+        if args.workspace_id:
+            args._conversation_documents = prior_documents(resolution, store, args.workspace_id)
+            args._conversation_selected_ids = resolution["selected_document_ids"]
+            resolution["eligible_reused_document_ids"] = [doc["document_id"] for doc in args._conversation_documents]
+        if not args.json and resolution["mode"] != "new_topic":
+            print("Resolved request: " + args.request)
 
-    simple = run_simple_mode(
-        store=store,
-        request=args.request,
-        input_paths=args.input,
-        workspace_id=args.workspace_id,
-        approve=args.approve,
-        workflow_mode=args.workflow_mode,
-        max_requests=args.max_requests,
-        plan_only=args.plan_only,
-        evidence_source=_selected_evidence_source(config),
-        llm_client=OpenAICompatibleLLMClient(config) if config.can_call_llm else None,
-    )
+    simple = None
+    if args.resume and not args.input:
+        workspace = store.load(args.workspace_id)
+        relative = workspace.get("artifacts", {}).get("latest_simple_task")
+        current = ConversationStore(store, args.workspace_id).load()
+        if relative and current["turns"]:
+            turn = ConversationStore(store, args.workspace_id).latest_research_turn(current)
+            latest = turn["result"] if turn else None
+            saved = json.loads((store.workspace_dir(args.workspace_id) / relative / "task-result.json").read_text())
+            if latest and latest["orchestration_id"] != saved["orchestration_id"]:
+                relative = None
+        if relative:
+            directory = store.workspace_dir(args.workspace_id) / relative
+            saved_result = json.loads((directory / "task-result.json").read_text())
+            saved_plan = json.loads((directory / "orchestration-plan.json").read_text())
+            original = saved_result.get("summary", {}).get("conversation", {}).get("original_request")
+            if args.request not in {saved_plan["request"], original}:
+                raise ValueError("Resume request differs from the saved task; use --workspace-id without --resume for a new follow-up.")
+            simple = {"plan": saved_plan, "state": json.loads((directory / "orchestration-state.json").read_text()), "result": saved_result}
+    if simple is None:
+        simple = run_simple_mode(
+            store=store,
+            request=args.request,
+            input_paths=args.input,
+            workspace_id=args.workspace_id,
+            approve=args.approve,
+            workflow_mode=args.workflow_mode,
+            max_requests=args.max_requests,
+            plan_only=args.plan_only,
+            evidence_source=_selected_evidence_source(config),
+            llm_client=OpenAICompatibleLLMClient(config) if config.can_call_llm else None,
+            conversation_context={"documents": args._conversation_documents, "selected_document_ids": args._conversation_selected_ids},
+        )
     if simple is not None:
+        _record_ask_conversation(store, args, simple)
         if args.output:
             output = Path(args.output)
             if output.exists():
@@ -2899,8 +3090,14 @@ def cmd_ask(args: argparse.Namespace) -> int:
             print(json.dumps(simple, ensure_ascii=False, indent=2, sort_keys=True))
         else:
             result = simple["result"]
+            if result.get("summary", {}).get("conversation_response", {}).get("answer"):
+                print(result["summary"]["conversation_response"]["answer"])
             print(f"Workflow: {result['workflow_id']}")
             print(f"Status: {result['status']}")
+            print(f"Task acceptance: {result.get('summary', {}).get('task_acceptance', {}).get('status', 'not_evaluated')}")
+            acceptance_report = result.get("summary", {}).get("task_acceptance", {}).get("report")
+            if acceptance_report:
+                print(f"Acceptance report: {acceptance_report}")
             if result.get("workspace_id"):
                 print(f"Workspace: {result['workspace_id']}")
             for artifact in result.get("artifacts") or []:
@@ -2950,6 +3147,9 @@ def cmd_ask(args: argparse.Namespace) -> int:
         validate_orchestration_plan(plan)
         state = create_orchestration_state(plan, workspace_id)
         workspace_dir = store.workspace_dir(workspace_id)
+        if getattr(args, "_conversation_resolution", None) is not None:
+            from .conversation import prepare_orchestration_turn
+            prepare_orchestration_turn(store, workspace_id)
         write_orchestration_files(workspace_dir, plan, state)
         store.register_artifacts(
             workspace_id,
@@ -2975,10 +3175,11 @@ def cmd_ask(args: argparse.Namespace) -> int:
         store.register_artifacts(
             state["workspace_id"], {"orchestration_report": ORCHESTRATOR_REPORT_FILE}
         )
-        _, result_path = write_legacy_task_result(workspace_dir, plan, state)
+        failed_result, result_path = write_legacy_task_result(workspace_dir, plan, state)
         store.register_artifacts(
             state["workspace_id"], {"task_result": result_path.name}
         )
+        _record_ask_conversation(store, args, {"plan": plan, "state": state, "result": failed_result})
         raise
 
     state["status"] = _final_orchestration_status(state)
@@ -2993,6 +3194,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
     store.register_artifacts(
         state["workspace_id"], {"task_result": result_path.name}
     )
+    _record_ask_conversation(store, args, {"plan": plan, "state": state, "result": result})
     if args.json:
         print(
             json.dumps(
@@ -3015,7 +3217,61 @@ def cmd_ask(args: argparse.Namespace) -> int:
         print(f"State: {state_path}")
         print(f"Report: {report_path}")
         print(f"Result: {result_path}")
+        acceptance = result.get("summary", {}).get("task_acceptance", {})
+        print(f"Task acceptance: {acceptance.get('status', 'not_evaluated')}")
+        if acceptance.get("report"):
+            print(f"Acceptance report: {acceptance['report']}")
     return 0 if state["status"] == "completed" else 1
+
+
+def _record_ask_conversation(store, args, payload):
+    result = payload.get("result") or {}
+    workspace_id = result.get("workspace_id")
+    if args.plan_only or not workspace_id:
+        return
+    resolution = getattr(args, "_conversation_resolution", None)
+    conversation = ConversationStore(store, workspace_id)
+    if resolution is None:
+        state = conversation.load()
+        if args.approve:
+            resolution = {"original_request": args.request, "resolved_request": payload["plan"]["request"], "mode": "approval_resume",
+                          "research_goal": state["active"]["goal"], "base_revision": state["revision"],
+                          "parent_turn_id": state["turns"][-1]["turn_id"] if state["turns"] else None,
+                          "selected_document_ids": [], "reused_documents": [], "clarification": None, "previous_gaps": state["active"].get("unresolved", [])}
+            conversation.record(resolution, payload)
+        elif state["turns"]:
+            for entry in reversed(state["turns"]):
+                last = json.loads((conversation.root / entry["path"]).read_text())
+                if last["result"].get("orchestration_id") != result.get("orchestration_id"):
+                    continue
+                result.setdefault("summary", {})["conversation"] = last["result"]["summary"]["conversation"]
+                if last["result"]["summary"].get("conversation_response"):
+                    result["summary"]["conversation_response"] = last["result"]["summary"]["conversation_response"]
+                for path in last["result"].get("artifacts", []):
+                    if Path(path).name == "report-conversation.md" and path not in result["artifacts"]:
+                        result["artifacts"].append(path)
+                break
+    else:
+        conversation.record(resolution, payload)
+    workspace = store.load(workspace_id)
+    # Only synchronize this task's current result, never older turn snapshots.
+    for key in ("simple_task_result", "task_result"):
+        raw = workspace.get("artifacts", {}).get(key)
+        if not raw:
+            continue
+        path = Path(raw)
+        path = path if path.is_absolute() else conversation.root / path
+        if path.is_file():
+            saved = json.loads(path.read_text())
+            if saved.get("orchestration_id") == result.get("orchestration_id"):
+                path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def write_orchestration_preview(path: Path, plan: Mapping[str, Any]) -> None:
+    if path.exists():
+        raise ValueError(f"Refusing to overwrite orchestration plan: {path}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def cmd_web(args: argparse.Namespace) -> int:
@@ -3112,7 +3368,14 @@ def _prepare_and_run_orchestration_retrieval(
 ) -> None:
     plan_store = ResearchPlanStore(store)
     plan_path = store.workspace_dir(workspace_id) / "research-plan.json"
-    if plan_path.exists():
+    if getattr(args, "_conversation_resolution", None) is not None and not args.resume:
+        from .conversation import prepare_retrieval_turn
+        prepare_retrieval_turn(store, workspace_id)
+        research_plan = plan_store.create_profiled(
+            workspace_id, skill_id=owner["skill_id"], workflow_mode=workflow_mode,
+            max_requests=owner["request_budget"], replace=plan_path.exists(), goal=args.request,
+        )
+    elif plan_path.exists():
         research_plan = plan_store.load(workspace_id)
         profile = research_plan.get("workflow_profile") or {}
         if profile.get("skill_id") != owner["skill_id"]:
@@ -3556,6 +3819,8 @@ def _cmd_claim_verifier_skill(args: argparse.Namespace) -> int:
         mode=args.workflow_mode,
         max_requests=args.max_requests,
         llm_client=llm_client,
+        reused_documents=getattr(args, "_conversation_documents", []),
+        selected_document_ids=getattr(args, "_conversation_selected_ids", []),
     )
     result = package["result"]
     print(f"Skill: {args.skill_id}")

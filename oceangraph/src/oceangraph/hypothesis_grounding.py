@@ -10,6 +10,8 @@ from typing import Any, Dict, Iterable, Mapping, Optional, Sequence
 from urllib.parse import urlsplit, urlunsplit
 
 from .llm import OpenAICompatibleLLMClient, extract_chat_message_content
+from .query_strategy import AdaptiveSearch, QueryOptionsExhausted
+from .quotes import source_quote
 from .retrieval import stable_document_id
 from .sources import EvidenceSource, PAPER_SEARCH, SearchRequest, SourceResult
 from .workspace import WorkspaceStore, stable_evidence_id
@@ -41,7 +43,7 @@ IDEA_FILE = "idea-structure.json"
 MATRIX_FILE = "prior-art-matrix.json"
 REPORT_FILE = "report-hypothesis-grounding.md"
 DECOMPOSER_PROMPT_FILE = "idea-decomposer-v1.prompt.txt"
-ADJUDICATOR_PROMPT_FILE = "overlap-adjudicator-v1.prompt.txt"
+ADJUDICATOR_PROMPT_FILE = "overlap-adjudicator-v3.prompt.txt"
 
 
 class HypothesisGroundingError(ValueError):
@@ -278,10 +280,11 @@ def validate_assessments(
             for quote in quotes:
                 evidence_id = str(quote.get("evidence_id") or "") if isinstance(quote, Mapping) else ""
                 text = str(quote.get("quote") or "") if isinstance(quote, Mapping) else ""
-                if set(quote) != {"evidence_id", "quote"} or evidence_id not in evidence or not text or text not in evidence[evidence_id]:
+                matched_quote = source_quote(evidence.get(evidence_id, ""), text)
+                if not isinstance(quote, Mapping) or set(quote) != {"evidence_id", "quote"} or evidence_id not in evidence or matched_quote is None:
                     reason = "quote_not_exact"
                     break
-                normalized_quotes.append({"evidence_id": evidence_id, "quote": text})
+                normalized_quotes.append({"evidence_id": evidence_id, "quote": matched_quote})
             if reason is None:
                 reason = _classification_error(overlap, set(matched), set(differing), normalized_quotes)
         if reason:
@@ -355,10 +358,12 @@ def assemble_grounding(
         for dimension in query["dimensions"]
     }
     next_queries = _next_queries(normalized, rows, nonempty - executed_coverage, failed_queries)
+    next_queries = list(dict.fromkeys(next_queries + [query["query"] for query in unexecuted]))[:8]
     status = "success"
-    if not model_used or failed_queries or invalid or any(row["assessment_status"] != "assessed" for row in rows):
+    if not rows or not model_used or failed_queries or invalid or any(row["assessment_status"] != "assessed" for row in rows):
         status = "partial_completion"
-    if queries and all(item["status"] == "error" for item in queries if item["status"] != "planned_not_executed"):
+    executed = [item for item in queries if item["status"] != "planned_not_executed"]
+    if executed and all(item["status"] == "error" for item in executed):
         status = "internal_error"
     idea = {
         "schema_version": SCHEMA_VERSION,
@@ -440,6 +445,8 @@ def run_hypothesis_grounding(
     llm_client: Optional[OpenAICompatibleLLMClient] = None,
     grounding_id: Optional[str] = None,
     created_at: Optional[str] = None,
+    reused_documents: Optional[Sequence[Mapping[str, Any]]] = None,
+    selected_document_ids: Optional[Sequence[str]] = None,
 ) -> tuple[Dict[str, Any], Path]:
     store.load(workspace_id)
     idea_text = _text(idea_text, 6000)
@@ -468,9 +475,30 @@ def run_hypothesis_grounding(
         source_name = "deterministic_fallback"
     structure = validate_decomposition(structure)
     queries = build_query_plan(structure, mode=mode)
+    from .conversation import merge_documents, seed_items
+    reused_documents = list(reused_documents or [])
+    search_policy = AdaptiveSearch(source, idea_text, structure=structure, prior_items=seed_items(reused_documents))
+    stop_reason = None
     results: list[tuple[Mapping[str, Any], SourceResult]] = []
-    for query in queries[:limit]:
-        response = source.search(SearchRequest(query=query["query"], kind=PAPER_SEARCH, top_k=top_k))
+    scheduled_queries = queries[:limit]
+    for index, query in enumerate(scheduled_queries):
+        if index == len(scheduled_queries) - 1 and results and all(response.ok and not response.evidence.get("items") for _, response in results):
+            query = {
+                "query_id": f"Q-{len(queries) + 1:04d}", "role": "context_fallback",
+                "query": structure["research_object"] or structure["normalized_idea"],
+                "dimensions": ["research_object"] if structure["research_object"] else [],
+                "status": "planned_not_executed", "provider": None,
+                "http_status": None, "error_code": None,
+            }
+            queries.append(query)
+        try:
+            actual, response, decision = search_policy.run(SearchRequest(query=query["query"], kind=PAPER_SEARCH, top_k=top_k), query["role"])
+        except QueryOptionsExhausted as exc:
+            store.append_event(workspace_id, "adaptive_search_stopped", {"reason": str(exc)})
+            stop_reason = "authentication_failed" if search_policy.history[-1]["http_status"] in {401, 403} else "query_options_exhausted"
+            break
+        query["query"] = actual.query
+        store.append_event(workspace_id, "adaptive_query_selected", decision)
         query["status"] = "success" if response.ok and response.evidence.get("items") else ("empty" if response.ok else "error")
         query["provider"] = response.provider
         query["http_status"] = response.http_status
@@ -482,10 +510,16 @@ def run_hypothesis_grounding(
         if item.get("state") == "rejected"
     ]
     documents = collect_documents(results, rejected_ids=rejected)
+    documents = merge_documents(documents, reused_documents)
+    if selected_document_ids:
+        documents = [doc for doc in documents if doc["document_id"] in selected_document_ids]
+    for doc in documents:
+        doc["evidence"] = [unit for unit in doc["evidence"] if unit["evidence_id"] not in rejected]
+    documents = [doc for doc in documents if doc["evidence"]]
     adjudication = None
     adjudication_input, _ = select_adjudication_input(structure, documents)
     successful_requests = any(query["status"] in {"success", "empty"} for query in queries[:limit])
-    if model_used and documents and successful_requests:
+    if model_used and documents and (successful_requests or reused_documents):
         adjudication, audit = _model_json(
             llm_client,
             render_prompt(ADJUDICATOR_PROMPT_FILE, adjudication_input),
@@ -510,6 +544,8 @@ def run_hypothesis_grounding(
         model_audits=audits,
     )
     output = write_package(store, workspace_id, package)
+    progress = search_policy.save_progress(output, budget=limit, stop_reason=stop_reason, report_file=REPORT_FILE)
+    store.register_artifacts(workspace_id, {"latest_grounding_retrieval_progress": str(progress.relative_to(store.workspace_dir(workspace_id)))})
     return package, output
 
 
@@ -581,6 +617,8 @@ def render_report(package: Mapping[str, Any]) -> str:
         f"- API requests: {matrix['counts']['api_requests']}",
         f"- Evidence-source requests: {matrix['counts']['source_requests']}",
         f"- Documents: {matrix['counts']['documents']}",
+        f"- Documents assessed: {matrix['counts']['assessed']}",
+        f"- Rejected assessments: {matrix['counts']['invalid_assessments']}",
         "",
         "## Prior-work matrix",
         "",
@@ -592,6 +630,7 @@ def render_report(package: Mapping[str, Any]) -> str:
             [
                 f"### {row['title'] or row['document_id']}",
                 "",
+                f"- Source identifier: {row['doi_or_url'] or '(missing)'}",
                 f"- Assessment: `{row['assessment_status']}`",
                 f"- Overlap: `{row['overlap_type'] or 'unassessed'}`",
                 f"- Matched dimensions: {', '.join(row['matched_dimensions']) or '(none)' }",
@@ -600,7 +639,31 @@ def render_report(package: Mapping[str, Any]) -> str:
                 "",
             ]
         )
+    if not matrix["model_used"] or matrix["coverage"]["unassessed_documents"] or matrix["invalid_assessments"]:
+        lines.extend(["## Assessment diagnostics", ""])
+        if not matrix["model_used"]:
+            lines.append("- Semantic assessment was not run: configure OCEANGRAPH_LLM_BASE_URL, OCEANGRAPH_LLM_API_KEY and OCEANGRAPH_LLM_MODEL.")
+        elif not matrix["counts"]["assessed"]:
+            lines.append("- No model assessment passed validation; no semantic conclusion can be derived from the retrieved documents.")
+        rejected_ids = set()
+        for invalid in matrix["invalid_assessments"]:
+            document_id = invalid["document_id"]
+            rejected_ids.add(document_id)
+            detail = ""
+            if invalid["reason"] == "invalid_dimensions":
+                detail = "; dimension arrays must contain only " + ", ".join(DIMENSIONS) + ", with no dimension in both arrays"
+            lines.append(f"- Rejected assessment for `{document_id}`: `{invalid['reason']}`{detail}.")
+        if matrix["model_used"]:
+            for row in matrix["documents"]:
+                if row["assessment_status"] != "assessed" and row["document_id"] not in rejected_ids:
+                    reason = "assessment input budget exceeded" if row["assessment_status"] == "unassessed_due_to_budget" else "model returned no assessment for this document"
+                    lines.append(f"- `{row['document_id']}`: {reason}.")
+        lines.append("")
     lines.extend(["## Coverage limits", ""])
+    if any(query["role"] == "context_fallback" and query["status"] != "planned_not_executed" for query in matrix["queries"]):
+        lines.append("- The last available request was broadened to background context after empty targeted searches; context retrieval does not by itself establish a direct precedent.")
+    if any(not str(row.get("doi_or_url") or "").startswith(("http://", "https://", "doi:", "10.")) for row in matrix["documents"]):
+        lines.append("- Some records lack a resolvable source URL/DOI; verify original sources before citing them as prior work.")
     coverage = matrix["coverage"]
     lines.append(f"- Uncovered dimensions: {', '.join(coverage['uncovered_dimensions']) or '(none)'}")
     lines.append(f"- Unexecuted queries: {', '.join(coverage['unexecuted_query_ids']) or '(none)'}")

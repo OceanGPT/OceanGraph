@@ -387,6 +387,7 @@ class ResearchPlanStore:
         branch_id: Optional[str] = None,
         max_requests: Optional[int] = None,
         replace: bool = False,
+        goal: Optional[str] = None,
     ) -> Dict[str, Any]:
         manifests = load_skill_manifests()
         manifest = manifests.get(skill_id)
@@ -423,7 +424,8 @@ class ResearchPlanStore:
 
         branch = workspace["branches"][selected_branch_id]
         constraints = deepcopy(branch.get("constraints") or {})
-        scope = _build_scope(workspace["goal"], constraints, _MODE_DEPTH[workflow_mode])
+        selected_goal = str(goal).strip() if goal is not None else workspace["goal"]
+        scope = _build_scope(selected_goal, constraints, _MODE_DEPTH[workflow_mode])
         now = utc_now_iso()
         previous_revision = 0
         if path.exists():
@@ -433,7 +435,7 @@ class ResearchPlanStore:
             "plan_id": new_plan_id(),
             "workspace_id": workspace_id,
             "branch_id": selected_branch_id,
-            "goal": workspace["goal"],
+            "goal": selected_goal,
             "status": "active",
             "revision": previous_revision + 1,
             "created_at": now,
@@ -453,7 +455,7 @@ class ResearchPlanStore:
             "actions": [],
         }
         applicable_specs = _profile_coverage_specs(
-            scope, profile["base_coverage_order"]
+            scope, profile["base_coverage_order"], review_roles=skill_id == "ocean-literature-review"
         )
         _append_base_profile_actions(plan, applicable_specs, profile, profile_revision=1)
         _append_verification_profile_actions(plan, profile, profile_revision=1)
@@ -548,7 +550,7 @@ class ResearchPlanStore:
                     )
 
         applicable_specs = _profile_coverage_specs(
-            plan["scope"], profile["base_coverage_order"]
+            plan["scope"], profile["base_coverage_order"], review_roles=skill_id == "ocean-literature-review"
         )
         _append_base_profile_actions(
             plan, applicable_specs, profile, profile_revision=profile_revision
@@ -778,6 +780,20 @@ class ResearchPlanStore:
             event_data={"action_id": action_id},
         )
         return deepcopy(action)
+
+    def adapt_action_query(self, workspace_id: str, action_id: str, *, query: str, reason: str) -> Dict[str, Any]:
+        """Rewrite one unexecuted query, preserving its role, scope and request budget."""
+        plan, action = self.prepare_action(workspace_id, action_id)
+        if action.get("executions") or action["status"] != "planned":
+            raise ResearchPlanError("Only an unexecuted planned action may be adapted.")
+        actual = _find_action(plan, action_id)
+        old_query = actual["query"]
+        actual["query"] = _build_query(query, "", plan["scope"]["hard_constraints"])
+        self._touch(plan)
+        self._save(workspace_id, plan, event_type="research_plan_query_adapted",
+                   event_data={"action_id": action_id, "original_query": old_query,
+                               "actual_query": actual["query"], "reason": reason})
+        return deepcopy(actual)
 
     def prepare_action(self, workspace_id: str, action_id: str) -> Tuple[Dict[str, Any], Dict[str, Any]]:
         plan = self.load(workspace_id)
@@ -1235,9 +1251,13 @@ def _coverage_cell_specs(scope: Mapping[str, Any]) -> List[Tuple[str, str, str, 
 
 
 def _profile_coverage_specs(
-    scope: Mapping[str, Any], order: Sequence[str]
+    scope: Mapping[str, Any], order: Sequence[str], *, review_roles: bool = False
 ) -> List[Tuple[str, str, str, str, str]]:
     available = {spec[0]: spec for spec in _coverage_cell_specs(scope)}
+    if review_roles:
+        available.setdefault("region", ("region", "Regional context and study methods",
+            "Compare regional studies and their monitoring or experimental methods without inventing a geographic constraint.",
+            "regional field observations monitoring methods remote sensing experiment", "papers"))
     available.setdefault(
         "event_evidence",
         (
@@ -1452,6 +1472,9 @@ def _build_workspace_workflow_profile(
 
 
 def _build_query(goal: str, focus: str, constraints: Mapping[str, Any]) -> str:
+    if focus:
+        from .query_strategy import scientific_query
+        goal = scientific_query(goal)
     parts = [str(goal).strip(), str(focus).strip()]
     result: List[str] = []
     seen: set[str] = set()

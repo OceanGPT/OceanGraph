@@ -94,34 +94,7 @@ _METHOD_MARKERS = {
     "experiment": ("experiment", "experimental", "实验"),
     "modeling": ("modelling", "modeling", "simulation model", "模型"),
 }
-_KNOWN_REGION_MARKERS = (
-    "great barrier reef",
-    "tropical pacific",
-    "western pacific",
-    "eastern pacific",
-    "north atlantic",
-    "south atlantic",
-    "indian ocean",
-    "southern ocean",
-    "arctic ocean",
-    "mediterranean",
-    "caribbean",
-    "south china sea",
-    "coral sea",
-    "大堡礁",
-    "热带太平洋",
-    "西太平洋",
-    "东太平洋",
-    "北大西洋",
-    "南大西洋",
-    "印度洋",
-    "南大洋",
-    "北冰洋",
-    "地中海",
-    "加勒比海",
-    "南海",
-    "珊瑚海",
-)
+from .geography import REGION_MARKERS as _KNOWN_REGION_MARKERS
 
 
 class LiteratureReviewError(ValueError):

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
 
 import requests
 
@@ -16,6 +17,8 @@ class OceanGraphLLMError(RuntimeError):
 class LLMResponse:
     status_code: int
     data: Any
+    headers: Dict[str, str] = field(default_factory=dict)
+    request_parameters: Dict[str, Any] = field(default_factory=dict)
 
 
 class OpenAICompatibleLLMClient:
@@ -51,8 +54,16 @@ class OpenAICompatibleLLMClient:
             "messages": messages,
             "temperature": temperature,
         }
-        if response_format:
+        # Some vision providers do not accept server-side JSON mode. The
+        # workflow's JSON prompt and response validation still apply.
+        if response_format and self.config.llm_response_format != "prompt":
             body["response_format"] = response_format
+        if self.config.llm_thinking != "default":
+            host = (urlsplit(self.config.llm_base_url).hostname or "").lower()
+            if host in {"dashscope.aliyuncs.com", "dashscope-intl.aliyuncs.com", "dashscope-us.aliyuncs.com"} or host.endswith(".maas.aliyuncs.com"):
+                body["enable_thinking"] = self.config.llm_thinking == "enabled"
+            else:
+                body["thinking"] = {"type": self.config.llm_thinking}
         if max_tokens is not None:
             body["max_tokens"] = int(max_tokens)
         response = requests.post(
@@ -61,7 +72,10 @@ class OpenAICompatibleLLMClient:
             headers=self._headers(),
             timeout=self.config.llm_timeout,
         )
-        return LLMResponse(response.status_code, _decode_response(response))
+        trace_headers = {str(key).lower(): str(value) for key, value in getattr(response, "headers", {}).items()
+                         if str(key).lower() in {"x-request-id", "request-id", "x-trace-id", "trace-id", "cf-ray", "retry-after"}}
+        parameters = {key: value for key, value in body.items() if key != "messages"}
+        return LLMResponse(response.status_code, _decode_response(response), trace_headers, parameters)
 
     def _headers(self) -> Dict[str, str]:
         return {

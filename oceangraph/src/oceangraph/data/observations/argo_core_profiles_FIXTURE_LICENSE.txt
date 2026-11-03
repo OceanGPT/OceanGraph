@@ -1,9 +1,0 @@
-OceanGraph OG-402 synthetic Argo fixture
-
-The file argo_core_profiles_v1.nc is generated entirely from invented values by
-tests/fixtures/generate_argo_core_profiles_fixture.py. It contains no
-observations from Argo floats or any other external dataset.
-
-To the extent possible under law, the authors dedicate this fixture and its
-generator to the public domain under CC0 1.0:
-https://creativecommons.org/publicdomain/zero/1.0/

@@ -200,7 +200,33 @@ class RetrievalController:
             self.stop(workspace_id, "no_actions_remaining")
             return None
         candidates.sort(key=lambda value: (value[0], value[1], value[2]))
-        return deepcopy(candidates[0][3])
+        selected = deepcopy(candidates[0][3])
+        if (plan.get("workflow_profile") or {}).get("skill_id") == "ocean-literature-review":
+            trace = self.read_trace(workspace_id)
+            if trace:
+                from .query_strategy import scientific_query
+                from .task_acceptance import source_quality
+                last = trace[-1]
+                evidence_path = self._resolve_run_dir(workspace_id, last["run_id"]) / "evidence.json"
+                items = _read_json(evidence_path).get("items", []) if evidence_path.is_file() else []
+                cells = {cell["cell_id"]: cell for cell in plan["coverage_cells"]}
+                role = cells[selected["coverage_cell_ids"][0]]["kind"]
+                reason = None
+                if not items:
+                    reason = "broaden_after_empty"
+                elif not any(source_quality(item)["scientific"] for item in items):
+                    reason = "seek_scientific_sources"
+                elif not last["new_document_count"]:
+                    reason = "change_angle_after_duplicates"
+                if reason:
+                    focus = {"core_relation": "direct evidence", "mechanism": "physiological mechanism",
+                             "region": "regional field observations", "conflict": "null results boundary conditions"}.get(role, role)
+                    focus += " research article" if reason == "seek_scientific_sources" else " comparative study"
+                    query = scientific_query(plan["goal"], focus, broad=reason == "broaden_after_empty")
+                    used = {execution["actual_query"] for action in plan["actions"] for execution in action["executions"]}
+                    if query not in used and query != selected["query"]:
+                        selected = self.plan_store.adapt_action_query(workspace_id, selected["action_id"], query=query, reason=reason)
+        return selected
 
     def observe_run(
         self,
@@ -770,6 +796,11 @@ def _assess_cell(
         }
     if kind == "region":
         regions = [str(value).casefold() for value in scope.get("regions", [])]
+        if not regions:
+            from .literature_review import _KNOWN_REGION_MARKERS
+            combined = " ".join(normalized_evidence_text(item) for item in candidates).casefold()
+            covered = any(region.casefold() in combined for region in _KNOWN_REGION_MARKERS)
+            return {"covered": covered, "reason": "regional_context_signal" if covered else "missing_regional_context_signal"}
         combined = " ".join(_searchable_text(item) for item in candidates).casefold()
         covered = bool(regions) and all(region in combined for region in regions)
         return {

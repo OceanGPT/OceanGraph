@@ -530,6 +530,12 @@ def _score_manifest(
 ) -> Dict[str, Any]:
     routing = manifest["routing"]
     strong_hits = [phrase for phrase in routing["strong_phrases"] if phrase in text]
+    if manifest["skill_id"] == "ocean-claim-verifier":
+        # A leading label is an explicit task entry point. Mentions inside a
+        # translation, review, or paper description remain ordinary keywords.
+        label = re.match(r"^(?:claim|statement|主张|说法)\s*[:：]\s*(?=\S)", text)
+        if label:
+            strong_hits.append(label.group(0).strip())
     keyword_hits = [keyword for keyword in routing["keywords"] if keyword in text]
     exclude_hits = [phrase for phrase in routing["exclude_phrases"] if phrase in text]
     composite_hits = []

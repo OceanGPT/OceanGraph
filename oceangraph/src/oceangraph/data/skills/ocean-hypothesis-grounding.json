@@ -8,7 +8,7 @@
   "routing": {
     "priority": 110,
     "requires_ocean_context": true,
-    "strong_phrases": ["假设查重", "研究想法查重", "已有先例", "先验工作", "已有工作重叠", "hypothesis grounding", "prior art", "novelty check", "check whether this idea already exists"],
+    "strong_phrases": ["假设查重", "研究想法查重", "已有先例", "已有类似研究", "先验工作", "已有工作重叠", "hypothesis grounding", "prior art", "novelty check", "check whether this idea already exists"],
     "keywords": ["假设", "想法", "先例", "查重", "重叠", "已有工作", "prior art", "novelty", "overlap", "idea"],
     "exclude_phrases": ["生成假设", "提出假设", "generate hypotheses", "propose hypotheses"]
   },

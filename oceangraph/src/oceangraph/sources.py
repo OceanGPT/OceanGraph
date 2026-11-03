@@ -287,6 +287,7 @@ class FixtureEvidenceSource:
         snapshot: str = "test-snapshot",
         citable: Optional[bool] = None,
         purpose: str = "",
+        unavailable_reason: str = "",
     ):
         self.name = name
         self._fixtures = dict(fixtures)
@@ -294,6 +295,7 @@ class FixtureEvidenceSource:
         self._snapshot = snapshot
         self._citable = citable
         self._purpose = purpose
+        self._unavailable_reason = unavailable_reason
 
     def capabilities(self) -> SourceCapabilities:
         search_kinds = tuple(
@@ -322,7 +324,7 @@ class FixtureEvidenceSource:
                 evidence=_empty_evidence(),
                 error=SourceError(
                     code="capability_unavailable",
-                    message=f"Fixture source does not support {request.kind} search.",
+                    message=self._unavailable_reason or f"Fixture source does not support {request.kind} search.",
                 ),
                 provenance=provenance,
             )
@@ -380,6 +382,11 @@ class FixtureEvidenceSource:
         )
 
     def health(self) -> SourceResult:
+        if self._unavailable_reason:
+            return _unsupported_result(
+                provider=self.name, logical_source="service", source_version=self.source_version,
+                operation="health", message=self._unavailable_reason, snapshot=self._snapshot,
+            )
         provenance = self._provenance("service", _utc_now_iso())
         return SourceResult(
             provider=self.name,
@@ -432,6 +439,12 @@ class EvidenceSourceRegistry:
 
 def build_packaged_fixture_source() -> FixtureEvidenceSource:
     data_root = resources.files("oceangraph").joinpath("data", "offline")
+    if not all(data_root.joinpath(name).is_file() for name in ("paper_demo.json", "news_demo.json")):
+        return FixtureEvidenceSource(
+            {}, name=PACKAGED_FIXTURE_SOURCE, snapshot="not-packaged", citable=False,
+            purpose="software-demonstration",
+            unavailable_reason="Offline demonstration data is not included in this distribution. Use the hosted source for retrieval or --plan-only for a local preview.",
+        )
     paper = json.loads(data_root.joinpath("paper_demo.json").read_text(encoding="utf-8"))
     news = json.loads(data_root.joinpath("news_demo.json").read_text(encoding="utf-8"))
     return FixtureEvidenceSource(

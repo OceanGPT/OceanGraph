@@ -274,6 +274,8 @@ def select_simple_workflow(
         (
             "假设查重",
             "研究想法查重",
+            "已有先例",
+            "已有类似研究",
             "先验工作",
             "已有工作重叠",
             "prior art",
@@ -340,6 +342,7 @@ def run_simple_mode(
     plan_only: bool = False,
     evidence_source: Optional[Any] = None,
     llm_client: Optional[Any] = None,
+    conversation_context: Optional[Mapping[str, Any]] = None,
 ) -> Optional[Dict[str, Any]]:
     adapters = load_workflow_adapters()
     if approve:
@@ -428,6 +431,7 @@ def run_simple_mode(
             package,
             evidence_source=evidence_source,
             llm_client=llm_client,
+            conversation_context=conversation_context,
         )
     elif workflow_id == "ocean-hypothesis-generator":
         _run_hypothesis_generator_simple(
@@ -461,6 +465,9 @@ def render_simple_result(package: Mapping[str, Any]) -> str:
         "",
     ]
     artifacts = result.get("artifacts") or []
+    acceptance = result.get("summary", {}).get("task_acceptance", {})
+    if acceptance:
+        lines[7:7] = [f"- Task acceptance: `{acceptance['status']}`", f"- Acceptance report: {acceptance['report']}"]
     lines.extend(f"- `{value}`" for value in artifacts)
     if not artifacts:
         lines.append("- None")
@@ -985,6 +992,7 @@ def _run_hypothesis_grounding_simple(
     *,
     evidence_source: Any,
     llm_client: Any,
+    conversation_context=None,
 ) -> None:
     if evidence_source is None:
         package["state"]["status"] = "blocked"
@@ -1014,6 +1022,8 @@ def _run_hypothesis_grounding_simple(
         max_requests=package["plan"]["budget"]["api_request_ceiling"],
         top_k=5,
         llm_client=llm_client,
+        reused_documents=(conversation_context or {}).get("documents", []),
+        selected_document_ids=(conversation_context or {}).get("selected_document_ids", []),
     )
     matrix = grounding["matrix"]
     package["state"]["api_requests_used"] = matrix["counts"]["api_requests"]
@@ -1032,6 +1042,7 @@ def _run_hypothesis_grounding_simple(
                 str(output / "idea-structure.json"),
                 str(output / "prior-art-matrix.json"),
                 str(output / "report-hypothesis-grounding.md"),
+                str(output / "retrieval-progress.json"),
             ],
             "pending_requirements": [],
             "summary": {
@@ -1316,6 +1327,9 @@ def _persist_package(
         "api_requests_used": package["state"]["api_requests_used"],
         "model_calls_used": package["state"]["model_calls_used"],
     }
+    from .task_acceptance import save_acceptance
+    save_acceptance(package["plan"]["request"], package["result"], run_dir,
+                    workspace_dir=store.workspace_dir(package["state"]["workspace_id"]))
     _write_json(run_dir / PLAN_FILE, package["plan"])
     _write_json(run_dir / STATE_FILE, package["state"])
     _write_json(run_dir / RESULT_FILE, package["result"])
@@ -1686,6 +1700,16 @@ def build_legacy_task_result(
             f'oceangraph ask {json.dumps(str(plan.get("request") or ""), ensure_ascii=False)} '
             f'--workspace-id {state["workspace_id"]} --resume'
         )
+    api_requests = int(state.get("consumed_requests") or 0)
+    model_calls = int(bool((plan.get("planner") or {}).get("model_used")))
+    # The standalone verifier has saved request/audit records; allocation is not usage.
+    if workflows == ["ocean-claim-verifier"]:
+        for artifact in artifacts:
+            path = Path(artifact)
+            if path.name == "claim-verification-plan.json" and path.is_file():
+                verification = _read_json(path)
+                api_requests = sum(request.get("provider") == "hosted" for request in verification.get("requests", []))
+                model_calls += len(verification.get("model_audit_files", []))
     return {
         "schema_version": SIMPLE_MODE_VERSION,
         "orchestration_id": str(plan["orchestration_id"]),
@@ -1696,8 +1720,8 @@ def build_legacy_task_result(
         "artifacts": artifacts,
         "pending_requirements": pending,
         "budget": {
-            "api_requests_used": int(state.get("consumed_requests") or 0),
-            "model_calls_used": int(bool((plan.get("planner") or {}).get("model_used"))),
+            "api_requests_used": api_requests,
+            "model_calls_used": model_calls,
         },
         "resume": resume,
         "summary": {
@@ -1715,6 +1739,19 @@ def write_legacy_task_result(
     workspace_dir: Path, plan: Mapping[str, Any], state: Mapping[str, Any]
 ) -> tuple[Dict[str, Any], Path]:
     result = build_legacy_task_result(plan, state)
+    if result["workflow_id"] == "ocean-claim-verifier" and result["status"] == "failed":
+        workspace = _read_json(Path(workspace_dir) / "workspace.json")
+        relative = workspace.get("artifacts", {}).get("latest_claim_model_failure")
+        errors = "\n".join(str(task.get("error") or "") for task in state.get("tasks", []))
+        if relative:
+            diagnostic = Path(workspace_dir) / relative
+            if diagnostic.is_file() and str(diagnostic.resolve()) in errors:
+                result["budget"] = _read_json(diagnostic)["budget"]
+                result["artifacts"].append(str(diagnostic))
+    from .task_acceptance import save_acceptance
+    save_acceptance(str(plan.get("request") or ""), result,
+                    Path(workspace_dir) / "task-assessments" / str(plan["orchestration_id"]),
+                    workspace_dir=Path(workspace_dir))
     path = Path(workspace_dir) / UNIFIED_RESULT_FILE
     _write_json(path, result)
     return result, path

@@ -1,0 +1,10 @@
+Compare each candidate document with the supplied idea structure using only its supplied evidence text. Assess one document once. Quotes must be exact continuous substrings of the cited evidence. Do not use retrieval rank or score and do not decide the overall threat or novelty. Missing information in a passage does not establish that the underlying study used a different method; use insufficient when the evidence cannot support a classification.
+
+Return one JSON object with an assessments array. Each assessment has exactly: document_id, overlap_type, matched_dimensions, differing_dimensions, evidence_quotes, rationale. Copy document_id and evidence_id from the input. Each evidence quote has exactly evidence_id and quote. Put explanations in rationale.
+
+matched_dimensions and differing_dimensions are arrays of unique field identifiers, not descriptions or translated labels. Their only allowed values are research_object, relationship, mechanism, data, method, region, time, expected_contribution. A field identifier cannot appear in both arrays. Use matched_dimensions for dimensions supported as shared by the idea and the document, and differing_dimensions for dimensions supported as different. Broad similarity and a specific difference within one dimension should be explained in rationale instead of putting that dimension in both arrays.
+
+overlap_type is exact_direct, partial_component, same_problem_different_method, same_method_different_problem, background, weakly_related, or insufficient. For exact_direct, matched_dimensions must include research_object and relationship, and evidence_quotes must be nonempty. For same_problem_different_method, matched_dimensions must include research_object and relationship, and differing_dimensions must include method. For same_method_different_problem, matched_dimensions must include method, and differing_dimensions must include research_object or relationship. Choose a different supported classification if these requirements cannot be met.
+
+Input:
+{{INPUT_JSON}}

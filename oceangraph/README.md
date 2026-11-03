@@ -1,21 +1,28 @@
 # OceanGraph CLI Package
 
-This directory contains the installable OceanGraph Python package.
+Install this directory to use the OceanGraph Agent, persistent Sessions and local Web interface:
 
 ```bash
-python -m pip install -e ".[observations]"
-oceangraph -h
+python -m pip install -e .
+# Optional local NetCDF analysis:
+# python -m pip install -e '.[observations]'
 ```
 
-The recommended interface is the unified Agent command:
+With your API/model environment variables configured:
 
 ```bash
-oceangraph ask \
-  "Find evidence linking marine heatwaves to coral bleaching" \
-  --workflow-mode standard \
-  --max-requests 4
+oceangraph web --no-browser
+# Browser chat: http://127.0.0.1:8765/chat
+# Advanced research workbench: http://127.0.0.1:8765/
+
+oceangraph session "coral research" --workflow-mode standard --max-requests 3
+# /exit saves; reopen the same name to continue.
+# After exiting, remove the conversation with confirmation:
+oceangraph session "coral research" --delete
 ```
 
-It selects task Skills, calls the configured OceanGraph Hosted API, and saves multi-round state under `workspaces/`. Direct `search-*` and `report` commands remain available.
+One-shot `oceangraph ask`, direct `search-*` and `report` commands remain available. Retrieval uses your OceanGraph API credentials; scientific assessment and English summaries use your own OpenAI-compatible model. Both interfaces share the same `workspaces/` directory. Deleting a Session moves its history to local trash and keeps its research Workspace.
 
-See the repository-level [`README.md`](../README.md) for the user guide and [`docs/HANDOFF.md`](../docs/HANDOFF.md) for configuration, architecture, isolation, and maintenance notes.
+The repository launcher `scripts/oceangraph-local` also reads a local `.env`. The installed `oceangraph` command reads exported environment variables. This package includes no shared credentials.
+
+See the repository-level [README](../README.md) for the two walkthrough GIFs and setup, or [HANDOFF](../docs/HANDOFF.md) for architecture and isolation details.

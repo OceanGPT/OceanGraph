@@ -9,13 +9,13 @@
 </p>
 
 <p align="center">
-  🌊 <a href="https://precise-broadcast-editing-dietary.trycloudflare.com/"><strong>Open the OceanGraph Web Demo</strong></a>
+  🌊 <a href="https://precise-broadcast-editing-dietary.trycloudflare.com/"><strong>Open the OceanGraph Web Demo</strong></a> · <a href="http://111.228.56.206:8688/">Retrieval service &amp; token</a> · <a href="#-quick-start">Start locally</a>
 </p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.9-blue">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Interface" src="https://img.shields.io/badge/interface-CLI--first-purple">
+  <img alt="Interface" src="https://img.shields.io/badge/interface-Web%20%2B%20CLI-purple">
   <img alt="Artifacts" src="https://img.shields.io/badge/outputs-local%20artifacts-orange">
 </p>
 
@@ -24,18 +24,56 @@
 
 ## ✨ Overview
 
-OceanGraph provides two parallel entry paths:
+OceanGraph helps turn an ocean-science question into a research record with sources: retrieve paper and news evidence, verify claims, compare research ideas, continue asking in the same conversation, and save reports and an HTML journal.
 
-- **Unified Agent (recommended):** describe the research outcome with `oceangraph ask`. The built-in Agent selects Skills, retrieves evidence, creates task-specific artifacts, and saves multi-round state in a Workspace.
+Browser Sessions, terminal Sessions and one-shot `ask` calls share the same Agent workflow:
+
+- **Unified Agent (recommended):** ask in the local browser chat, use `oceangraph session`, or describe the outcome with `oceangraph ask`. The built-in Agent selects Skills, retrieves evidence, creates task-specific artifacts, and saves multi-round state in a Workspace.
 - **Direct CLI (optional):** call `search-*` or `report *` when you already know the exact retrieval or report operation you want.
 
-The direct CLI is not a prerequisite for the Agent. After installation and API configuration, you can start with `oceangraph ask` immediately; you do not need to run a search or generate a report first.
+Reports record the evidence obtained, its sources and limitations. Your own OpenAI-compatible model enables the corresponding scientific assessments and English summaries. Insufficient evidence preserves gaps and incomplete status.
 
-Reports always include deterministic, source-backed evidence sections. If you configure your own OpenAI-compatible LLM provider, selected report sections can also include LLM-assisted synthesis grounded in the saved evidence.
+<a id="oceangraph-service"></a>
+
+## 🌊 OceanGraph Service and Research Access
+
+The [hosted OceanGraph service](http://111.228.56.206:8688/) supplies the ocean-science evidence retrieval used by this project. Its paper and news search interfaces return matched passages and source information for topics such as coral bleaching, marine heatwaves, seagrass restoration and blue carbon. The service homepage also provides API access, where users obtain their own tokens.
+
+This repository turns those results into an ongoing research workflow: the Agent selects a task Skill, a Session keeps the research goal and conversation, and a Workspace records evidence and artifacts. Start with a question, follow up on counterexamples or scope conditions, compare prior methods, and inspect a report with sources and limitations.
+
+### Public Resource Statistics
+
+![OceanGraph homepage resource composition and category statistics](docs/assets/oceangraph-statistics.png)
+
+Source: [OceanGraph service homepage](http://111.228.56.206:8688/), captured on 2026-11-03. These are the upstream project's reported release statistics for concepts, papers, news and graph nodes/relations. Online search and map results may use a different deployed version.
+
+### What does each service do?
+
+| Entry | Responsibility | When to use it |
+| --- | --- | --- |
+| [OceanGraph retrieval service and token access](http://111.228.56.206:8688/) | Hosted paper/news retrieval, configured through `OCEANGRAPH_API_BASE_URL` and `OCEANGRAPH_API_KEY`. | Obtain a personal token and connect to retrieval. |
+| [Local Session Chat](http://127.0.0.1:8765/chat) | Questions, follow-ups, English summaries, evidence and an HTML journal. | Start `web` after configuration, then work in your browser. |
+| [Local research workbench](http://127.0.0.1:8765/) | Scientific-file uploads, research views, artifacts and analysis approvals. | Use files or advanced controls for a task. |
+| Your configured model service | Required scientific assessments and English presentation, using `OCEANGRAPH_LLM_*`. | Claim adjudication, idea comparison, hypothesis generation or model-assisted presentation. |
+
+Browser Sessions, terminal Sessions and one-shot `ask` calls share the local Agent workflow. The hosted service returns evidence; the local layer manages tasks, multi-round state and delivery. Required model assessments use your configured model provider.
+
+### Choose a starting route
+
+| Your goal | Suggested entry | Start here |
+| --- | --- | --- |
+| Ask directly and keep exploring | Browser Session | The browser walkthrough in [Quick Start](#-quick-start). |
+| Continue research in a terminal | `session "name"` | The terminal walkthrough in [Quick Start](#-quick-start). |
+| Run one task or integrate a script | `ask "question"` or a direct retrieval API call | [Task menu](#-supported-tasks-and-user-services) and [API reference](#hosted-api). |
+
+For example, verify “Marine heatwaves will cause all corals to die,” follow up with “Focus on survival counterexamples, distinguishing species and water depth,” then ask “What is the current conclusion?” The Session carries forward the research context; a request for the saved conclusion reads existing records.
 
 ## 📑 Table of Contents
 
+- [🌊 Service and Research Access](#oceangraph-service)
 - [🚀 Quick Start](#-quick-start)
+- [🧾 Reading Results and Continuing](#reading-results)
+- [🔌 Hosted and Local Session APIs](#hosted-api)
 - [🔑 API Token](#-api-token)
 - [🤖 Optional LLM Synthesis](#-optional-llm-synthesis)
 - [⚙️ Configuration](#️-configuration)
@@ -61,10 +99,10 @@ Reports always include deterministic, source-backed evidence sections. If you co
 | Python 3.9+ and the `oceangraph` package | **Required.** |
 | OceanGraph API token | **Required for online retrieval.** Not required for `--offline --plan-only`. |
 | Research question | **Required** when using `ask`. |
-| OpenAI-compatible LLM | **Optional.** `ask` routing, Hosted API retrieval, Workspaces, deterministic reports, and Resources work without it. |
+| OpenAI-compatible LLM | **Required for model-based scientific assessment and English summaries.** Optional for basic retrieval, routing, deterministic reports and Resource management. |
 | Local PDF/XML/JSON/NetCDF/Resource files | **Optional.** Add them only when the task needs local material. |
 | `--workspace-id` | **Optional for the first request.** Use the returned ID only when continuing the same investigation. |
-| `search-*` and `report *` commands | **Optional direct interfaces.** They do not need to run before `ask`. |
+| `search-*` and `report *` commands | Direct retrieval and report interfaces, used as needed. |
 | Observation dependencies | **Optional.** Install the `observations` extra only for local NetCDF analysis. |
 
 ### 1. Install
@@ -101,28 +139,42 @@ Open the [OceanGraph API Access page](http://111.228.56.206:8688/#quick-start), 
 
 > For details, see [🔑 API Token](#-api-token).
 
-### 3. Configure
+### 3. Configure Retrieval and the Model
 
-Set your hosted API base URL and personal API token:
+For a local checkout, copy the configuration template:
 
 ```bash
-export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
-export OCEANGRAPH_API_KEY="og_live_your_token_here"
-export OCEANGRAPH_RUNS_DIR="./runs"
-export OCEANGRAPH_TIMEOUT=300
+cp .env.example .env
 ```
 
-No LLM configuration is required for the first run. Add the `OCEANGRAPH_LLM_*` variables later only if you want model-assisted synthesis or adjudication.
+Fill in your own settings in `.env`. All keys and the model name below are placeholders:
 
-> For details, see [🤖 Optional LLM Synthesis](#-optional-llm-synthesis) and [⚙️ Configuration](#️-configuration).
+```dotenv
+OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
+OCEANGRAPH_API_KEY=your_oceangraph_token
+OCEANGRAPH_LLM_BASE_URL=https://your-provider.example/v1
+OCEANGRAPH_LLM_API_KEY=your_llm_api_key
+OCEANGRAPH_LLM_MODEL=your-model-name
+```
+
+| Goal | Configuration needed |
+| --- | --- |
+| Online paper/news retrieval and basic evidence reports | OceanGraph address and personal token. |
+| Scientific assessment of online evidence, idea comparison and English summaries | Retrieval settings plus model endpoint, key and model name. |
+| Open, inspect, resume or delete saved Sessions | Use the original state directory; these local operations add no API/model calls. |
+| Local NetCDF analysis | Your files and the optional `observations` dependencies; required approvals still apply. |
+
+`./scripts/oceangraph-local` reads `.env` automatically. For the installed `oceangraph` command, export the same variables in your shell; see [Configuration](#️-configuration) for platform examples. Scientific assessment requiring a model remains incomplete when that model is not configured.
+
+> Fill the template with your own credentials and keep `.env` local. See the [API reference](#hosted-api) for integration details.
 
 ### 4. Check the Connection (Recommended)
 
 ```bash
-oceangraph health
-oceangraph config
-oceangraph auth status
-oceangraph auth usage
+./scripts/oceangraph-local health
+./scripts/oceangraph-local config
+./scripts/oceangraph-local auth status
+./scripts/oceangraph-local auth usage
 ```
 
 The first three checks are recommended before an online task. `auth usage` is optional and only displays account usage information.
@@ -131,16 +183,58 @@ The first three checks are recommended before an online task. `auth usage` is op
 
 ### 5. Use the Unified Agent (Recommended)
 
+After configuring your API/model settings, choose browser chat or a terminal conversation. Both use the same named Sessions.
+
+**Browser chat**
+
 ```bash
-oceangraph ask \
-  "Find evidence linking marine heatwaves to coral bleaching, then identify the main gaps" \
-  --workflow-mode standard \
-  --max-requests 4
+./scripts/oceangraph-local web --no-browser
 ```
 
-The Agent selects the appropriate Skills, performs the required retrieval, creates a Workspace, and returns a `WS-...` ID. No earlier search or report command is needed.
+Open **http://127.0.0.1:8765/chat**, choose **New session**, enter a name and ask your question. Questions appear on the right; English summaries, evidence and limits appear on the left. Keep typing to follow up. **HTML journal** opens the complete conversation. Refreshing or reopening restores saved history; **Delete session** asks for confirmation. The research workbench at `/` provides uploads and advanced controls. If the server runs on another machine, forward port 8765 over SSH before opening the URL locally.
+
+![Browser Session walkthrough: create, ask, follow up, reopen, and delete](docs/assets/web-session.gif)
+
+**Terminal conversation**
+
+```bash
+./scripts/oceangraph-local session "seagrass-demo" --workflow-mode standard --max-requests 3
+```
+
+Type a question and press Enter. For example, try these three inputs in order:
+
+```text
+Could you give me a short literature review on how seagrass restoration affects blue carbon storage?
+And can you focus on field studies, especially how long the extra carbon stays stored?
+So, what's the takeaway so far?
+```
+
+`/html` returns the HTML journal link; `/papers` lists sources. `/exit` saves and exits. Reopen the same name to continue; `/history` shows earlier questions. To delete after exiting:
+
+```bash
+./scripts/oceangraph-local session "seagrass-demo" --delete
+# Type y to confirm; Enter or n cancels.
+```
+
+![Terminal Session walkthrough: ask, follow up, view HTML, resume, and delete](docs/assets/cli-session.gif)
+
+The walkthroughs replay previously verified online answers locally, with output excerpts and shortened waits. Visible request counts belong to that recorded run; the recordings make no new API/model calls.
+
+The local launcher reads `.env`; the installed `oceangraph` command uses exported environment variables. Both interfaces must use the same `OCEANGRAPH_WORKSPACES_DIR` to share Sessions. Exit the terminal Session before sending through the browser. Deletion moves conversation history to local `.sessions/.trash`; research Workspaces, papers, evidence and reports are kept. Reusing a deleted name starts fresh.
+
+`--max-requests` is a **per-turn retrieval ceiling**, not a model-call limit; workflow modes may impose a lower ceiling. With an LLM configured, the English summary retries invalid output up to twice. It preserves the scientific verdict, source links and delivery status. History reads, reopening and `/html` use cached views without model calls. Set `OCEANGRAPH_SESSION_SUMMARY=false` to disable this extra presentation step.
+
+For a single request:
+
+```bash
+oceangraph ask "Claim: Marine heatwaves will cause all corals to die." --max-requests 3
+```
+
+`Status` describes execution; `Task acceptance` describes delivery checks. `met` passes the current automatic rules, while `needs_more_evidence` and `needs_review` require follow-up. These checks do not replace source verification or expert review.
 
 ### 6. Continue the Same Investigation (Optional)
+
+With Sessions, reopen the same name to continue. The `--workspace-id` examples below apply to individual `ask` calls.
 
 Reuse the returned Workspace ID only when you want a follow-up to use the same evidence and research state:
 
@@ -152,6 +246,17 @@ oceangraph ask \
 ```
 
 Use `--workflow-mode flash`, `standard`, or `full` to control depth. Use `--plan-only` to preview routing without calling the Hosted API.
+
+The Workspace saves conversation state for contextual follow-ups such as “continue,” “what about nighttime cooling rate?” and “the second paper's limitations”:
+
+```bash
+oceangraph ask "What about nighttime cooling rate?" --workspace-id WS-... --max-requests 2
+oceangraph ask "The second paper's limitations?" --workspace-id WS-... --max-requests 0
+```
+
+For hypothesis grounding, the second command reuses saved passages and may still call the configured model; zero search requests does not disable the model. Chinese history questions such as `还缺什么证据？` and `目前结论是什么？` only read saved records and call neither API. Explicit replacements such as `replace temperature recovery rate with salinity change rate` are also supported. Open `report-conversation.md` to inspect the resolved question, paper numbering, and source reuse.
+
+This conversation layer uses bounded rules and asks for clarification when references are ambiguous. Paper limitations are discussed within the supplied passages and research-idea comparison. Use `--new-topic` to create an isolated Workspace. Ordinary follow-ups do not require `--resume`.
 
 ### Optional: Run a Direct Search
 
@@ -175,7 +280,141 @@ oceangraph report trend \
   --top-k 5
 ```
 
-The report is saved as `runs/<run_id>/report-trend.md`. This command is independent of `ask`.
+The report is saved as `runs/<run_id>/report-trend.md`.
+
+<a id="reading-results"></a>
+
+## 🧾 Reading Results and Continuing
+
+Start with the **summary and conclusion**, then inspect **evidence and limits**. Open the HTML journal for the complete trajectory.
+
+| What you see | Meaning | Next step |
+| --- | --- | --- |
+| Conclusion / Verdict | An assessment within the available evidence and scope. | Check the source, population, dates, region and conditions. |
+| Evidence | Passages and sources supporting, contradicting or qualifying a conclusion. | Expand the passage and consult the original paper when needed. |
+| Limits | Uncovered scope, insufficient evidence or outstanding checks. | Follow up on a specific gap. |
+| Next question | A suggested direction from the current result. | Choose whether it serves your research goal. |
+| `success` / `completed` | The current execution step finished. | Also inspect delivery checks; reading saved history can finish successfully. |
+| `partial` | Some artifacts exist, with retrieval, assessment or delivery requirements outstanding. | Read limits and add evidence, configuration or inputs. |
+| `met` / `needs_more_evidence` / `needs_review` | Current delivery rules passed, evidence is still missing, or human review is needed. | Verify scientific sources even after automatic checks pass. |
+
+For example, `not_supported_by_current_evidence` means the retrieved evidence does not support the claim. Interpret it alongside counterexamples and scope conditions; one search cannot establish a universal conclusion across every ocean region and condition.
+
+### Three common next steps
+
+- **Gather more evidence:** `Continue verification, focusing on survival counterexamples and water depth.` Continue searching and assessing the current topic.
+- **Read the saved conclusion:** `What is the current conclusion?` Read saved results without new retrieval or scientific assessment.
+- **Change research topic:** create a differently named Session to keep goals and state separate.
+
+### Budgets and request counts
+
+| Setting or count | Meaning |
+| --- | --- |
+| `--max-requests N` / browser Retrieval ceiling | Per-turn retrieval ceiling, also bounded by the selected Skill and workflow profile. |
+| `--workflow-mode auto/flash/standard/full` | Research mode; depth and ceilings are defined for each task. |
+| Retrieval requests | Retrieval requests actually made in this turn. |
+| Model calls | Scientific assessment and English presentation calls, including presentation validation retries. |
+| Reused sources | Previously saved sources reused in this turn. |
+
+A higher retrieval ceiling does not guarantee a stronger conclusion. `--max-requests 0` may still permit a new model assessment of reusable evidence. History reads use saved results. Check request budgets separately from task delivery.
+
+<a id="hosted-api"></a>
+
+## 🔌 Hosted API Reference
+
+This section is for developers integrating the service directly. Browser and Session users can follow Quick Start; the local client handles authentication, requests and evidence persistence.
+
+<details>
+<summary><strong>Expand: authentication, endpoints, request example and returned evidence</strong></summary>
+
+**Base URL and authentication**
+
+Base URL: `http://111.228.56.206:8688`. Store your personal token in `OCEANGRAPH_API_KEY`. Protected endpoints use:
+
+```http
+Authorization: Bearer YOUR_OCEANGRAPH_TOKEN
+```
+
+JSON retrieval requests also use `Content-Type: application/json`. This token authorizes hosted retrieval and account endpoints. The model provider uses a separate `OCEANGRAPH_LLM_API_KEY`.
+
+**Upstream endpoints currently used by the client**
+
+| Method and path | Purpose | Authentication |
+| --- | --- | --- |
+| `GET /api/health` | Service reachability. | No token required. |
+| `GET /api/auth/me` | Current token status. | Bearer token. |
+| `GET /api/auth/usage` | Usage information returned by the service. | Bearer token. |
+| `POST /v1/search` | Papers and matched passages. | Bearer token. |
+| `POST /v1/search/news` | News and event-related evidence. | Bearer token. |
+
+**Minimal paper-search example**
+
+Export your own `OCEANGRAPH_API_BASE_URL` and `OCEANGRAPH_API_KEY` in the current shell, then run:
+
+```bash
+curl "$OCEANGRAPH_API_BASE_URL/v1/search" \
+  -H "Authorization: Bearer $OCEANGRAPH_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"marine heatwaves and coral bleaching","top_k":3}'
+```
+
+| Input | Meaning |
+| --- | --- |
+| `query` | A research topic or scientific question. |
+| `top_k` | Requested candidate count, controlled separately from the number of retrieval rounds. |
+
+The upstream service defines the raw response. Through the local CLI, it is saved as `response.json` and normalized into `evidence.json`. Common fields in the normalized record include:
+
+| Local normalized field | Meaning |
+| --- | --- |
+| `title`, `summary` | Title and visible evidence content. |
+| `url`, `source` | Source link and paper/news source category. |
+| `score`, `rank` | Returned relevance score and local ordering; missing scores use a default. |
+| `paper` or `news` | Available paper, passage or event metadata. |
+| `provenance` | Provider, retrieval time and raw location recorded by the client. |
+
+Unavailable fields can be empty, and a matched passage may cover only part of a paper. Evidence must be assessed before drawing a scoped conclusion.
+
+**Connection and authentication failures**
+
+For `401/403`, check the token and service authorization. For `429`, check usage and reduce request frequency. For timeouts or `5xx`, check service status. Quotas and available capabilities depend on the service's actual responses.
+
+</details>
+
+<a id="local-session-api"></a>
+
+### Local Session API
+
+These routes are served by `oceangraph web` at `http://127.0.0.1:8765` by default. The browser's Send button uses them to enter the shared Session workflow.
+
+<details>
+<summary><strong>Expand: local endpoints and a minimal message example</strong></summary>
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /api/sessions` | List saved Sessions. |
+| `POST /api/sessions` | Create, reopen or configure a named Session. |
+| `GET /api/session?name=...` | Read the Session and saved English views. |
+| `POST /api/session-jobs` | Submit a question and obtain an asynchronous job ID. |
+| `GET /api/jobs/<id>` | Read job status and result. |
+| `GET /api/session-journal?name=...` | Read the conversation's HTML journal. |
+| `POST /api/session-delete` | Confirm moving a Session to local trash. |
+
+Send JSON requests. Create a Session, then submit a question:
+
+```bash
+curl http://127.0.0.1:8765/api/sessions \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"coral-research","workflow_mode":"standard","max_requests":3}'
+
+curl http://127.0.0.1:8765/api/session-jobs \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"coral-research","request":"Claim: Marine heatwaves will cause all corals to die.","confirmed":true}'
+```
+
+Read the returned `job_id`, then poll `/api/jobs/<id>`. The local server uses your configured retrieval and model credentials. It binds to localhost by default for local use or SSH forwarding; a multi-user deployment needs separate authentication and access controls.
+
+</details>
 
 ## 🔑 API Token
 
@@ -220,6 +459,8 @@ When configured, report commands attempt evidence-grounded synthesis and save re
 | `OCEANGRAPH_LLM_API_KEY` | Optional | empty | Your own LLM provider key. |
 | `OCEANGRAPH_LLM_MODEL` | Optional | empty | LLM model name from your provider. |
 | `OCEANGRAPH_LLM_TIMEOUT` | Optional | `120` | LLM request timeout in seconds. |
+| `OCEANGRAPH_SESSION_SUMMARY` | Optional | `true` | Enable English presentation when an LLM is configured; cached history adds no model calls. |
+| `OCEANGRAPH_SESSION_SUMMARY_RETRIES` | Optional | `2` | Additional attempts for invalid summary output: `0`, `1`, or `2`. Every attempt counts as a model call. |
 
 ### Windows CMD
 
@@ -301,28 +542,31 @@ Run these checks after installation and configuration, especially before your fi
 
 | Command | Scenario | Main Output |
 | --- | --- | --- |
+| `oceangraph web` | Ask and follow up in `/chat`; keep the advanced workbench at `/`. | Persistent Sessions, inline answers and HTML journals. |
+| `oceangraph session "name"` | Continue research in the terminal using a saved name. | The same Session and Workspace state. |
+| `oceangraph session "name" --delete` | Remove a finished conversation after confirmation. | History moved to local trash; research files retained. |
 | `oceangraph run list` | Find previous local searches without opening folders manually. | Run list sorted by creation time. |
 | `oceangraph run show <run_id>` | Review the query, status, evidence count, and artifact paths for one run. | Compact run summary. |
 | `oceangraph run report <run_id>` | Regenerate the base `summary.md` from saved artifacts without searching again. | Updated `summary.md`. |
 
 ### Agent-Orchestrated Research Tasks
 
-These tasks are available through the same `oceangraph ask` entry point. The router chooses one or more Skills from the question and available inputs.
+Browser Sessions, terminal Sessions and `ask` share these tasks. State your goal for the Agent to select a workflow, then make the object or scope of follow-ups explicit. The final column suggests directions; execution depends on current evidence and supplied inputs.
 
-| Task | What It Produces |
-| --- | --- |
-| Quick evidence | A small, decision-oriented set of paper or event evidence. |
-| Literature review | A coverage-aware review plan, paper map, evidence matrix, and review report. |
-| Event investigation | An event timeline, source table, mechanism evidence, and investigation report. |
-| Trend report | Separate research evolution, recent public signals, and assessable observation trends. |
-| Claim verification | A traceable verdict with supporting, conflicting, and missing evidence. |
-| Research gap map | A map of searched, unsearched, sparse, and metadata-unknown areas. |
-| Hypothesis grounding | A prior-art comparison and bounded overlap assessment for an idea. |
-| Hypothesis generation | Testable hypothesis cards derived from evidence gaps and the research graph. |
-| Observation planning | A reviewable dataset and ocean-observation plan for a saved hypothesis. |
-| Data validation | Approved local analysis that records what a dataset can and cannot support. |
+| Task | When to use it / example input | Main output | What to explore next |
+| --- | --- | --- | --- |
+| Quick evidence | “Find three papers about coral bleaching.” | A small evidence set with sources. | Refine keywords or move into a review. |
+| Literature review | “Write a literature review on seagrass restoration and blue carbon.” | Coverage plan, paper map, evidence matrix and review. | Focus on field studies, timescales or disputes. |
+| Event investigation | “Investigate the 2023 North Atlantic marine heatwave.” | Timeline, news sources and mechanism evidence. | Narrow dates, locations or competing explanations. |
+| Trend report | “Are marine heatwaves becoming more intense?” | Research evolution, public signals and assessable observation trends. | Narrow the region, period or metric. |
+| Claim verification | “Claim: Marine heatwaves will cause all corals to die.” | Verdict, supporting/conflicting/conditional evidence and gaps. | Find survival counterexamples by species and depth. |
+| Hypothesis grounding | “Novelty check: use nighttime cooling rate to predict coral bleaching.” | Prior-work comparison and bounded overlap risk. | Compare specific methods, data and timescales. |
+| Hypothesis generation | “Generate testable hypotheses from the coral bleaching evidence.” | Hypothesis Cards with evidence and test directions. | Develop one candidate and its scope. |
+| Research gap map | In an existing investigation: “Map the current research gaps.” | Searched, unsearched, sparse and unknown coverage areas. | Investigate one declared coverage gap. |
+| Observation planning | Supply a saved hypothesis: “Create an observation plan for this hypothesis.” | Data needs, variables, sampling and analysis draft. | Prepare suitable data and review the plan. |
+| Data validation | Supply required files and approved analysis: “Validate analysis result.” | What the data tested, supported scope and limitations. | Inspect metrics, scope and untested components. |
 
-Local PDF, XML/TEI, JSON/JSONL, NetCDF/CDF, and exported Resource files can be supplied with repeated `--input` options.
+Scientific semantic assessment for claim verification, hypothesis grounding and hypothesis generation requires a model. Gap mapping needs existing research state; observation planning needs a hypothesis; data validation needs the relevant files and approvals. Missing prerequisites prompt for input or preserve an incomplete status. Supply PDF, XML/TEI, JSON/JSONL, NetCDF/CDF or Resource files through `ask --input` or the research workbench; terminal Sessions also support `/attach PATH`.
 
 ## 🧭 Unified Agent Workflow
 
@@ -335,7 +579,7 @@ question + optional files
         -> reports, evidence, graph, audit trail, and Resource export
 ```
 
-The hosted OceanGraph API remains the retrieval backend; this client does not retrain its models or replace its vector database. The new layer adds task routing, explicit request budgets, durable state, multi-round continuation, local scientific-file handling, provenance, and reusable artifacts.
+The hosted OceanGraph API provides retrieval. The local Agent layer manages task routing, request budgets, durable state, multi-round continuation, scientific-file handling, provenance and reusable artifacts.
 
 ```bash
 # Preview the selected tasks without network access
@@ -354,7 +598,7 @@ oceangraph resource validate my-resource
 oceangraph web
 ```
 
-The Web Workbench is available at `http://127.0.0.1:8765/` and uses the same planning and execution path as `ask`.
+Session Chat is available at `http://127.0.0.1:8765/chat`; the research workbench is at `/`. Both reuse the existing Agent workflow. Session Chat also shares named conversation state with the terminal.
 
 ## 🔎 Evidence Search Commands
 
@@ -450,7 +694,7 @@ oceangraph report event <run_id>
 
 ## 🛠 Optional Direct CLI Workflow
 
-This is an optional low-level path for users who want to choose each retrieval command themselves. It is not part of the required `ask` workflow.
+Use this path to choose individual retrieval and report commands.
 
 ```bash
 # 1. Check the hosted API
@@ -655,9 +899,11 @@ oceangraph/
     artifacts.py
     evidence.py
     reports.py
-  tests/
 docs/
   HANDOFF.md
+  assets/
+    web-session.gif
+    cli-session.gif
 scripts/
   oceangraph-local
 ```

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OceanGraph · Session Chat</title>
+  <link rel="stylesheet" href="/chat.css">
+  <script src="/chat.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/chat"><span class="logo">OG</span><span>OceanGraph<small>SESSION CHAT</small></span></a>
+    <button id="new-session" class="new-session">＋ New session</button>
+    <p class="eyebrow">YOUR CONVERSATIONS</p>
+    <nav id="sessions" aria-label="Saved sessions"></nav>
+    <div class="sidebar-bottom"><p id="connection">Connecting to your local server…</p><a href="/">Open research workbench ↗</a></div>
+  </aside>
+  <main>
+    <header><div><h1 id="title">OceanGraph</h1><p id="subtitle">One conversation. A growing body of evidence.</p></div><div class="header-actions"><a id="journal" hidden target="_blank" rel="noopener">HTML journal ↗</a><button id="delete-session" hidden>Delete session</button></div></header>
+    <section id="messages" aria-label="Conversation" aria-live="polite">
+      <div class="welcome"><span class="welcome-mark">≈</span><h2>Follow your next research question.</h2><p>Start a session, ask a question, then keep exploring.<br>Your sources and conversation stay together.</p><button id="welcome-create">Start a conversation</button></div>
+    </section>
+    <div class="composer-area">
+      <p id="notice" role="status" hidden></p>
+      <form id="composer">
+        <label class="sr-only" for="question">Your research question</label>
+        <textarea id="question" rows="2" maxlength="20000" placeholder="Ask an ocean science question…" disabled></textarea>
+        <div class="composer-footer"><span id="settings-summary">Create or reopen a session to begin.</span><button id="send" type="submit" disabled>Send ↑</button></div>
+      </form>
+      <details id="settings"><summary>Session settings</summary><div class="settings-row"><label>Workflow <select id="mode"><option value="auto">Auto</option><option value="flash">Flash</option><option value="standard" selected>Standard</option><option value="full">Full</option></select></label><label>Retrieval ceiling per turn <input id="budget" type="number" min="0" max="20" value="3"></label><button id="save-settings">Save settings</button></div><p>The selected workflow may use fewer retrieval requests. Model calls are counted separately.</p></details>
+      <p class="footnote">Sending runs the configured research workflow. Conclusions are limited to the retrieved evidence.</p>
+    </div>
+  </main>
+  <dialog id="session-dialog"><form id="create-form"><h2>Start or reopen a session</h2><p>Use the same name to continue a previous conversation, including one started in the terminal.</p><label for="session-name">Session name</label><input id="session-name" maxlength="80" placeholder="e.g. coral research" required autocomplete="off"><p id="create-error" role="alert"></p><div class="dialog-actions"><button id="cancel-create" type="button">Cancel</button><button type="submit" class="primary">Open session</button></div></form></dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><form id="delete-form"><h2 id="delete-title">Delete this session?</h2><p id="delete-name"></p><p>The conversation and its HTML journal will move to local trash. Research files, papers and evidence will stay in the research workbench.</p><p id="delete-error" role="alert"></p><div class="dialog-actions"><button id="cancel-delete" type="button">Cancel</button><button type="submit" class="danger">Delete session</button></div></form></dialog>
+</body>
+</html>

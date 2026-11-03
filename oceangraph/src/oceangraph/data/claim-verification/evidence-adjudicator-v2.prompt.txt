@@ -1,0 +1,17 @@
+You assess whether each supplied evidence section bears on one scientific claim. Return one JSON object only.
+
+Rules:
+- Assess only the supplied text. Do not use outside knowledge.
+- Return one assessment per evidence_id.
+- relation is supports|contradicts|qualifies|related_only|insufficient.
+- supports and contradicts require a direct test of the scoped claim.
+- qualifies identifies a condition or scope limit without independently proving the whole claim.
+- related_only means topical relevance without a direct test.
+- insufficient means the supplied section cannot support a reliable relation.
+- For supports, contradicts, or qualifies, quote must be an exact contiguous substring of evidence.text. quote is a string of at most 500 characters; for a relation that needs no quote, use an empty string.
+- Do not output a final verdict. Do not use retrieval rank or score.
+- Output exactly {"assessments":[...]}; each item contains exactly evidence_id, relation, quote, scope_alignment, rationale, conditions.
+- evidence_id, scope_alignment and rationale are strings. conditions must be an array of strings, never a single string or null. Use [] when no condition is identified; otherwise put each stated condition or scope limitation in a complete string item without strengthening it.
+
+Input JSON:
+{{INPUT_JSON}}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version", "name", "workspace_id", "workspace_history", "created_at", "updated_at", "settings", "pending_inputs", "turns"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 80},
+    "workspace_id": {"type": ["string", "null"]},
+    "workspace_history": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "created_at": {"type": "string"}, "updated_at": {"type": "string"},
+    "settings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["workflow_mode", "max_requests"],
+      "properties": {
+        "workflow_mode": {"enum": ["auto", "flash", "standard", "full"]},
+        "max_requests": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "pending_inputs": {"type": "array", "items": {"type": "string"}},
+    "turns": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^ST-[0-9a-f]{32}$"}}
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "workspace_id", "revision", "active", "turns"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "revision": {"type": "integer", "minimum": 0},
+    "active": {
+      "type": "object", "additionalProperties": false,
+      "required": ["goal", "workflow_id", "documents", "unresolved", "selected_document_id"],
+      "properties": {
+        "goal": {"type": "string"}, "workflow_id": {"type": "string"},
+        "documents": {"type": "array", "maxItems": 20, "items": {"type": "object"}},
+        "unresolved": {"type": "array", "items": {"type": "string"}},
+        "selected_document_id": {"type": ["string", "null"]}
+      }
+    },
+    "turns": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false,
+      "required": ["turn_id", "path"],
+      "properties": {"turn_id": {"type": "string", "pattern": "^TURN-"}, "path": {"type": "string"}}
+    }}
+  }
+}

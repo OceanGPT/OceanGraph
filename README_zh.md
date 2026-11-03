@@ -9,13 +9,13 @@
 </p>
 
 <p align="center">
-  🌊 <a href="https://precise-broadcast-editing-dietary.trycloudflare.com/"><strong>在线体验 OceanGraph</strong></a>
+  🌊 <a href="https://precise-broadcast-editing-dietary.trycloudflare.com/"><strong>在线体验 OceanGraph</strong></a> · <a href="http://111.228.56.206:8688/">检索服务与 Token</a> · <a href="#-快速开始">本地开始</a>
 </p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.9-blue">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
-  <img alt="Interface" src="https://img.shields.io/badge/interface-CLI--first-purple">
+  <img alt="Interface" src="https://img.shields.io/badge/interface-Web%20%2B%20CLI-purple">
   <img alt="Artifacts" src="https://img.shields.io/badge/outputs-local%20artifacts-orange">
 </p>
 
@@ -24,18 +24,56 @@
 
 ## ✨ 总览
 
-OceanGraph 提供两条并行入口：
+OceanGraph 帮助你把一个海洋科学问题变成有来源的研究记录：查找论文与新闻证据，核验主张、比较研究想法，在同一会话中继续追问，并保存可查阅的报告和 HTML 汇总。
 
-- **统一 Agent（推荐）：** 使用 `oceangraph ask` 描述研究目标。内置 Agent 会选择 Skills、检索证据、生成任务产物，并把多轮状态保存在 Workspace 中。
+你可以通过网页 Session、终端 Session 或单次 `ask` 调用进入共用的 Agent 流程：
+
+- **统一 Agent（推荐）：** 在本地网页直接提问，使用 `oceangraph session` 连续交流，或用 `oceangraph ask` 描述研究目标。内置 Agent 会选择 Skills、检索证据、生成任务产物，并把多轮状态保存在 Workspace 中。
 - **直接 CLI（可选）：** 当你已经确定要执行哪一种检索或报告时，可以直接使用 `search-*` 或 `report *`。
 
-直接 CLI 不是 Agent 的前置步骤。完成安装和 API 配置后，可以立即使用 `oceangraph ask`，不需要先手动检索或生成报告。
+报告记录获得的证据、来源和局限；配置自己的 OpenAI-compatible 模型后，可进行相应的科学语义判定和英文概括。证据不足时，结果会保留缺口与未完成状态。
 
-报告一定会包含 deterministic、可核验的 evidence 部分。如果用户配置了自己的 OpenAI-compatible LLM provider，部分报告还会尝试生成基于 evidence 的 LLM synthesis。
+<a id="oceangraph-service"></a>
+
+## 🌊 OceanGraph 服务与研究入口
+
+[OceanGraph 托管服务](http://111.228.56.206:8688/)提供本项目接入的海洋科学证据检索能力。围绕珊瑚白化、海洋热浪、海草恢复与蓝碳等主题，客户端调用其论文和新闻检索接口，获得匹配文段及来源信息，用于进一步查阅、比较和分析。服务首页同时提供 API 访问入口，用户在此获取自己的 Token。
+
+本仓库将这些检索结果接入可持续开展的研究工作流：Agent 选择任务 Skill，Session 保存研究目标和历次交流，Workspace 记录证据及产物。用户可以从一个问题出发，接着追问反例、补充条件、比较已有方法，再查看带来源和局限的报告。
+
+### 网页公开资源统计
+
+![OceanGraph 网页公开的知识图谱资源构成和分类统计](docs/assets/oceangraph-statistics.png)
+
+来源：[OceanGraph 服务首页](http://111.228.56.206:8688/)，截取于 2026-11-03。图中为上游项目公布的发布资源概览，包含概念、论文、新闻及图谱节点／关系统计；在线检索与地图可能使用不同部署版本。
+
+### 服务地址分别做什么？
+
+| 入口 | 负责什么 | 何时使用 |
+| --- | --- | --- |
+| [OceanGraph 检索服务与 Token 入口](http://111.228.56.206:8688/) | 提供论文、新闻证据检索；对应 `OCEANGRAPH_API_BASE_URL` 和 `OCEANGRAPH_API_KEY`。 | 获取个人 Token、连接托管检索服务。 |
+| [本地 Session 网页](http://127.0.0.1:8765/chat) | 输入问题、连续追问、阅读英文概括与证据、查看 HTML 汇总。 | 完成配置并启动 `web` 后，在浏览器开展研究。 |
+| [本地研究工作台](http://127.0.0.1:8765/) | 上传科学文件、检查研究视图和产物、处理分析审批。 | 任务需要文件或高级操作时。 |
+| 用户配置的模型服务 | 进行所需的科学语义判定和英文概括；使用 `OCEANGRAPH_LLM_*` 配置。 | 任务涉及主张核验、想法比较、假设生成或模型辅助表达时。 |
+
+网页、终端 Session 和单次 `ask` 共用本地 Agent 流程。上游检索服务负责返回证据，本地层负责任务组织、多轮状态和结果交付；所需的模型判定调用用户配置的模型。
+
+### 从哪条路径开始？
+
+| 你的目标 | 建议入口 | 先看哪里 |
+| --- | --- | --- |
+| 直接输入问题，接着追问 | 网页 Session | [快速开始](#-快速开始)中的网页动图。 |
+| 在终端持续开展研究 | `session "名称"` | [快速开始](#-快速开始)中的命令行动图。 |
+| 完成一次任务或写脚本调用 | `ask "问题"`，或直接调用检索 API | [任务菜单](#-支持的任务与用户服务)、[API 接入参考](#hosted-api)。 |
+
+例如：先核验“海洋热浪会导致所有珊瑚死亡”，再追问“重点寻找存活反例，并区分物种和水深”，最后询问“目前结论是什么”。Session 会继承研究上下文；读取已保存的结论时使用已有记录。
 
 ## 📑 目录
 
+- [🌊 服务与研究入口](#oceangraph-service)
 - [🚀 快速开始](#-快速开始)
+- [🧾 阅读结果与继续探索](#reading-results)
+- [🔌 托管 API 与本地会话接口](#hosted-api)
 - [🔑 API Token](#-api-token)
 - [🤖 可选 LLM Synthesis](#-可选-llm-synthesis)
 - [⚙️ 配置](#️-配置)
@@ -61,10 +99,10 @@ OceanGraph 提供两条并行入口：
 | Python 3.9+ 和 `oceangraph` 包 | **必需。** |
 | OceanGraph API Token | **在线检索时必需。** `--offline --plan-only` 不需要。 |
 | 研究问题 | 使用 `ask` 时**必需**。 |
-| OpenAI-compatible LLM | **可选。** `ask` 路由、Hosted API 检索、Workspace、确定性报告和 Resource 不依赖它。 |
+| OpenAI-compatible LLM | **科学语义判定和英文概括需要。** 基础检索、路由、确定性报告和 Resource 管理可不配置。 |
 | 本地 PDF/XML/JSON/NetCDF/Resource 文件 | **可选。** 只有任务需要本地材料时才输入。 |
 | `--workspace-id` | **首次提问不需要。** 继续同一项研究时才复用返回的 ID。 |
-| `search-*` 和 `report *` 命令 | **可选的直接接口。** 使用 `ask` 前不需要运行。 |
+| `search-*` 和 `report *` 命令 | 按需直接调用检索或报告接口。 |
 | Observation 依赖 | **可选。** 只有本地 NetCDF 分析需要安装 `observations` extra。 |
 
 ### 1. 安装
@@ -101,28 +139,42 @@ oceangraph -h
 
 > 详细说明见 [🔑 API Token](#-api-token)。
 
-### 3. 配置
+### 3. 配置检索与模型
 
-设置托管 API 地址和个人 token：
+本地仓库用户先复制配置模板：
 
 ```bash
-export OCEANGRAPH_API_BASE_URL="http://111.228.56.206:8688"
-export OCEANGRAPH_API_KEY="og_live_your_token_here"
-export OCEANGRAPH_RUNS_DIR="./runs"
-export OCEANGRAPH_TIMEOUT=300
+cp .env.example .env
 ```
 
-首次运行不需要配置 LLM。只有需要模型辅助的综合或判定时，再添加 `OCEANGRAPH_LLM_*` 变量。
+在 `.env` 中填写自己的配置。下面所有密钥与模型名均为占位符：
 
-> 详细说明见 [🤖 可选 LLM Synthesis](#-可选-llm-synthesis) 和 [⚙️ 配置](#️-配置)。
+```dotenv
+OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
+OCEANGRAPH_API_KEY=your_oceangraph_token
+OCEANGRAPH_LLM_BASE_URL=https://your-provider.example/v1
+OCEANGRAPH_LLM_API_KEY=your_llm_api_key
+OCEANGRAPH_LLM_MODEL=your-model-name
+```
+
+| 使用目标 | 所需配置 |
+| --- | --- |
+| 在线论文／新闻检索、基础证据报告 | OceanGraph 地址和个人 Token。 |
+| 使用在线证据做科学判定、比较想法，并生成英文概括 | 检索配置，加上模型地址、模型密钥和模型名。 |
+| 打开会话、查看已保存记录、恢复或删除会话 | 使用原来的状态目录；这些本地操作不新增 API／模型调用。 |
+| 本地 NetCDF 分析 | 用户提供的文件和 `observations` 可选依赖；所需审批仍需确认。 |
+
+`./scripts/oceangraph-local` 自动读取 `.env`。使用安装后的 `oceangraph` 时，在终端导出相同环境变量；各平台示例见[配置](#️-配置)。未配置所需模型时，依赖它的科学评估不能视为已完成。
+
+> 配置模板使用自己的凭据填写；`.env` 留在本机。更详细的接口接入见 [API 参考](#hosted-api)。
 
 ### 4. 检查连接（推荐）
 
 ```bash
-oceangraph health
-oceangraph config
-oceangraph auth status
-oceangraph auth usage
+./scripts/oceangraph-local health
+./scripts/oceangraph-local config
+./scripts/oceangraph-local auth status
+./scripts/oceangraph-local auth usage
 ```
 
 在线任务开始前建议运行前三项检查；`auth usage` 只是可选的账户用量查询。
@@ -131,16 +183,58 @@ oceangraph auth usage
 
 ### 5. 使用统一 Agent（推荐）
 
+配置好 API 和模型后，选择网页或终端进行连续对话。两种入口共用命名 Session。
+
+**网页对话**
+
 ```bash
-oceangraph ask \
-  "查找海洋热浪导致珊瑚白化的证据，并识别主要研究缺口" \
-  --workflow-mode standard \
-  --max-requests 4
+./scripts/oceangraph-local web --no-browser
 ```
 
-Agent 会选择合适的 Skills、完成所需检索、创建 Workspace，并返回 `WS-...` ID。不需要提前执行任何检索或报告命令。
+打开 **http://127.0.0.1:8765/chat**，点击 **New session**，填入名称后直接提问。右侧是问题，左侧是英文概括、证据和局限；继续输入即可追问。**HTML journal** 汇总完整过程，刷新或重新打开可恢复记录。右上角 **Delete session** 经确认后删除会话。研究工作台位于 `/`，提供文件上传和高级操作。服务运行在远程机器时，先用 SSH 转发 8765 端口，再在本地浏览器打开。
+
+![网页端完整操作：创建、提问、追问、恢复和删除](docs/assets/web-session.gif)
+
+**命令行对话**
+
+```bash
+./scripts/oceangraph-local session "seagrass-demo" --workflow-mode standard --max-requests 3
+```
+
+进入后输入问题并按 Enter，可按顺序尝试动图中的三次提问：
+
+```text
+Could you give me a short literature review on how seagrass restoration affects blue carbon storage?
+And can you focus on field studies, especially how long the extra carbon stays stored?
+So, what's the takeaway so far?
+```
+
+`/html` 返回 HTML 汇总链接，`/papers` 查看文献，`/exit` 保存退出。之后运行同名命令继续，`/history` 查看历史。退出后可删除会话：
+
+```bash
+./scripts/oceangraph-local session "seagrass-demo" --delete
+# 输入 y 确认；直接回车或 n 取消。
+```
+
+![命令行完整操作：提问、追问、HTML、恢复和删除](docs/assets/cli-session.gif)
+
+动图使用此前在线验证过的答案做本地回放，终端输出作了节选，等待时间缩短。画面中的调用计数属于原测试；录制本身未新增 API 或模型调用。
+
+本地启动脚本自动读取 `.env`；安装后的 `oceangraph` 命令读取已导出的环境变量。两端使用同一个 `OCEANGRAPH_WORKSPACES_DIR` 即可共享会话。切换到网页发送前，先退出占用该会话的终端。删除只把会话历史移入本地 `.sessions/.trash`，研究 Workspace、论文、证据和报告保留；再次使用已删除的名称会新建会话。
+
+`--max-requests` 是**每轮检索上限**，不限制模型调用次数；工作流可能使用更低的上限。配置 LLM 后，英文展示最多重试两次，保留原科学判定、来源和交付状态。读取历史、重新打开和 `/html` 使用缓存，不新增模型调用；可用 `OCEANGRAPH_SESSION_SUMMARY=false` 关闭额外的英文展示步骤。
+
+单次任务：
+
+```bash
+oceangraph ask "Claim: Marine heatwaves will cause all corals to die." --max-requests 3
+```
+
+`Status` 表示执行状态，`Task acceptance` 表示交付验收。`met` 表示通过当前自动规则，`needs_more_evidence`、`needs_review` 仍需补充证据或人工复核；这些检查不能替代原文核验和专家判断。
 
 ### 6. 继续同一项研究（可选）
+
+使用 Session 时，重新进入同名 Session 即可。下面的 `--workspace-id` 用法适用于单次 `ask` 调用。
 
 只有需要让后续问题复用相同证据和研究状态时，才使用返回的 Workspace ID：
 
@@ -152,6 +246,17 @@ oceangraph ask \
 ```
 
 用 `--workflow-mode flash`、`standard` 或 `full` 控制研究深度；用 `--plan-only` 在不调用 Hosted API 的情况下预览路由。
+
+同一工作区保存会话状态，支持“继续查”“那夜间冷却速度呢？”和“第二篇有什么不足？”等有明确上下文的续问：
+
+```bash
+oceangraph ask "那夜间冷却速度呢？" --workspace-id WS-... --max-requests 2
+oceangraph ask "第二篇有什么不足？" --workspace-id WS-... --max-requests 0
+```
+
+后一条在想法查重流程中只复用保存的片段，仍可能调用已配置的模型进行新判定；`--max-requests 0` 不代表关闭模型。“还缺什么证据？”和“目前结论是什么？”只读取历史记录，不调用检索或模型。指标替换不明确时，可写“把夜间海表温度恢复速度换成盐度变化率”。查看 `report-conversation.md` 可核对解析后的问题、文献编号和复用情况。
+
+当前是规则约束的会话层，不能保证理解任意省略句；指代不唯一时会请求澄清。文献不足分析限于保存片段与当前研究想法的比较。用 `--new-topic` 为新主题创建独立 Workspace；普通续问不用 `--resume`。
 
 ### 可选：直接检索
 
@@ -175,7 +280,141 @@ oceangraph report trend \
   --top-k 5
 ```
 
-报告会保存为 `runs/<run_id>/report-trend.md`。这个命令与 `ask` 相互独立。
+报告保存为 `runs/<run_id>/report-trend.md`。
+
+<a id="reading-results"></a>
+
+## 🧾 阅读结果与继续探索
+
+每轮先看**概括和结论**，再核对**证据与局限**。打开 HTML journal 查看完整轨迹。
+
+| 看到的内容 | 表示什么 | 下一步 |
+| --- | --- | --- |
+| Conclusion / Verdict | 当前证据支持范围内的判定。 | 对照来源，检查对象、时间、区域和条件。 |
+| Evidence | 支持、反对或限定结论的文段与来源。 | 展开原文片段，必要时阅读原论文。 |
+| Limits | 未覆盖范围、证据不足或未通过的检查。 | 针对一个明确缺口追问。 |
+| Next question | 基于当前结果提出的探索方向。 | 按自己的研究目标决定是否继续。 |
+| `success` / `completed` | 当前执行步骤完成。 | 继续看交付验收；单纯历史读取完成也会出现该状态。 |
+| `partial` | 有部分产物，仍存在未完成的检索、判定或交付要求。 | 查看局限，补充证据、配置或输入。 |
+| `met` / `needs_more_evidence` / `needs_review` | 任务交付通过当前规则、仍缺证据、或需人工复核。 | 自动规则通过后仍需核对科学来源。 |
+
+例如 `not_supported_by_current_evidence` 表示当前检索证据不支持该主张。需要结合反例和适用条件解释这个判定；不能仅凭一次检索把它扩大到所有海域和情形。
+
+### 三种常见的下一步
+
+- **补证据**：`Continue verification, focusing on survival counterexamples and water depth.` 在当前主题上继续搜索和评估。
+- **读已有结论**：`What is the current conclusion?` 使用保存的结果，不新增检索或科学判定。
+- **换研究主题**：新建一个不同名称的 Session，让目标和状态分别保存。
+
+### 预算与调用计数
+
+| 设置或计数 | 含义 |
+| --- | --- |
+| `--max-requests N` / 网页 Retrieval ceiling | 每轮检索上限；实际还受当前 Skill 与工作流档位限制。 |
+| `--workflow-mode auto/flash/standard/full` | 选择研究档位；不同任务的检索深度和上限各自定义。 |
+| Retrieval requests | 本轮实际发生的检索请求。 |
+| Model calls | 科学判定与英文展示所用的模型调用；英文展示校验重试也计入。 |
+| Reused sources | 当前轮次复用的既有来源。 |
+
+较高的检索上限不保证产生更强结论。`--max-requests 0` 可在有可复用证据的任务中进行新判定，因此仍可能调用模型。历史读取则使用保存结果。预算与任务交付是否达标，需要分别查看。
+
+<a id="hosted-api"></a>
+
+## 🔌 托管 API 接入参考
+
+这一节面向需要直接集成接口的开发者。网页和 Session 用户按快速开始配置；本地客户端封装认证、请求和证据保存。
+
+<details>
+<summary><strong>展开：认证、接口、请求示例和返回内容</strong></summary>
+
+**服务地址与认证**
+
+Base URL：`http://111.228.56.206:8688`。个人 Token 放在 `OCEANGRAPH_API_KEY`，受保护接口使用以下请求头：
+
+```http
+Authorization: Bearer YOUR_OCEANGRAPH_TOKEN
+```
+
+JSON 检索请求同时使用 `Content-Type: application/json`。OceanGraph Token 授权托管检索与账户接口；模型服务使用单独的 `OCEANGRAPH_LLM_API_KEY`。
+
+**客户端当前使用的上游接口**
+
+| 方法与路径 | 用途 | 认证 |
+| --- | --- | --- |
+| `GET /api/health` | 服务可达性检查。 | 不需要 Token。 |
+| `GET /api/auth/me` | 查看当前 Token 状态。 | Bearer Token。 |
+| `GET /api/auth/usage` | 查看服务返回的账户用量。 | Bearer Token。 |
+| `POST /v1/search` | 论文与匹配文段检索。 | Bearer Token。 |
+| `POST /v1/search/news` | 新闻和事件相关证据检索。 | Bearer Token。 |
+
+**最小论文检索示例**
+
+先在当前终端导出自己的 `OCEANGRAPH_API_BASE_URL` 和 `OCEANGRAPH_API_KEY`，然后执行：
+
+```bash
+curl "$OCEANGRAPH_API_BASE_URL/v1/search" \
+  -H "Authorization: Bearer $OCEANGRAPH_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"query":"marine heatwaves and coral bleaching","top_k":3}'
+```
+
+| 输入 | 含义 |
+| --- | --- |
+| `query` | 需要检索的主题或科学问题。 |
+| `top_k` | 请求返回的候选证据条目数，与多轮检索次数分别控制。 |
+
+原始响应由上游服务返回。通过本地 CLI 调用时，它保存在 `response.json`，并转换成 `evidence.json`；后者中的常用字段包括：
+
+| 本地标准化字段 | 含义 |
+| --- | --- |
+| `title`、`summary` | 标题和可见证据内容。 |
+| `url`、`source` | 来源链接与论文/新闻来源类别。 |
+| `score`、`rank` | 服务返回的相关性分数与本地记录顺序；分数缺失时使用默认值。 |
+| `paper` 或 `news` | 可获得的论文、文段或事件元信息。 |
+| `provenance` | 客户端记录的提供方、时间和原始位置等来源信息。 |
+
+服务没有提供的字段可能为空；匹配文段也可能只覆盖论文的一部分。需要结合证据检查，才能形成有范围限制的结论。
+
+**连接或认证失败时**
+
+`401/403` 时检查 Token 与服务授权；`429` 时检查账户用量并降低请求频率；超时或 `5xx` 时检查服务状态。账户额度和可用能力以服务实际返回为准。
+
+</details>
+
+<a id="local-session-api"></a>
+
+### 本地 Session 接口
+
+以下路径由 `oceangraph web` 启动的本地服务器提供，默认地址为 `http://127.0.0.1:8765`。浏览器的 Send 按钮通过这些接口进入共用的 Session 流程。
+
+<details>
+<summary><strong>展开：本地会话接口与最小发送示例</strong></summary>
+
+| 方法与路径 | 用途 |
+| --- | --- |
+| `GET /api/sessions` | 列出保存的会话。 |
+| `POST /api/sessions` | 用名称创建、重新打开或设置会话。 |
+| `GET /api/session?name=...` | 获取当前会话及已保存的英文展示。 |
+| `POST /api/session-jobs` | 发送问题，返回异步任务 ID。 |
+| `GET /api/jobs/<id>` | 查看任务状态和结果。 |
+| `GET /api/session-journal?name=...` | 获取交流记录的 HTML 汇总。 |
+| `POST /api/session-delete` | 经确认将会话移到本地回收目录。 |
+
+使用 JSON 请求，先创建会话，再发送问题：
+
+```bash
+curl http://127.0.0.1:8765/api/sessions \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"coral-research","workflow_mode":"standard","max_requests":3}'
+
+curl http://127.0.0.1:8765/api/session-jobs \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"coral-research","request":"Claim: Marine heatwaves will cause all corals to die.","confirmed":true}'
+```
+
+发送后读取返回的 `job_id`，通过 `/api/jobs/<id>` 查询完成情况。这些本地接口由服务端读取已配置的检索和模型凭据。默认只绑定 localhost，适合本机使用或 SSH 端口转发；多人部署需另行配置认证与访问控制。
+
+</details>
 
 ## 🔑 API Token
 
@@ -220,6 +459,8 @@ export OCEANGRAPH_LLM_TIMEOUT=120
 | `OCEANGRAPH_LLM_API_KEY` | 可选 | 空 | 用户自己的 LLM provider key。 |
 | `OCEANGRAPH_LLM_MODEL` | 可选 | 空 | provider 中的模型名。 |
 | `OCEANGRAPH_LLM_TIMEOUT` | 可选 | `120` | LLM 请求超时时间，单位秒。 |
+| `OCEANGRAPH_SESSION_SUMMARY` | 可选 | `true` | 配置 LLM 后启用 Session 英文概括；历史读取不新增调用。 |
+| `OCEANGRAPH_SESSION_SUMMARY_RETRIES` | 可选 | `2` | 概括输出校验失败后的额外重试次数，只能为 `0`、`1`、`2`；每次尝试均计入模型调用。 |
 
 ### Windows CMD
 
@@ -301,28 +542,31 @@ export OCEANGRAPH_TIMEOUT=300
 
 | 命令 | 使用场景 | 主要输出 |
 | --- | --- | --- |
+| `oceangraph web` | 在 `/chat` 直接提问、追问；`/` 保留高级工作台。 | 持久会话、直接回答、HTML 汇总。 |
+| `oceangraph session "name"` | 在终端用名称继续研究。 | 与网页共享 Session 和 Workspace。 |
+| `oceangraph session "name" --delete` | 经确认后移除已结束的会话。 | 历史移入本地回收目录，研究产物保留。 |
 | `oceangraph run list` | 不手动打开文件夹，也能找到历史检索。 | 按时间排序的 run 列表。 |
 | `oceangraph run show <run_id>` | 查看某次 run 的 query、状态、evidence 数量和 artifact 路径。 | 紧凑 run 摘要。 |
 | `oceangraph run report <run_id>` | 不重新搜索，直接从已有 artifacts 重新生成基础 `summary.md`。 | 更新后的 `summary.md`。 |
 
 ### Agent 编排的研究任务
 
-以下任务都可以从同一个 `oceangraph ask` 入口调用。路由器会根据问题和输入文件选择一个或多个 Skills。
+网页、终端 Session 和 `ask` 共用以下任务。说明研究目标即可让 Agent 选择；后续问题应明确指出关注的条件或对象。表中的续问用于说明探索方向，具体执行仍取决于当前证据和已提供的输入。
 
-| 任务 | 主要产物 |
-| --- | --- |
-| 快速证据 | 少量、面向决策的论文或事件证据。 |
-| 文献综述 | 覆盖计划、论文地图、证据矩阵和综述报告。 |
-| 事件调查 | 事件时间线、来源表、机制证据和调查报告。 |
-| 趋势报告 | 分开呈现研究演变、近期公共信号和可检验的观测趋势。 |
-| Claim 验证 | 带支持证据、冲突证据和证据缺口的可追溯结论。 |
-| 研究缺口图 | 标记已检索、未检索、稀疏和元数据未知的研究区域。 |
-| 假设查重 | 将研究想法与已有工作比较，并给出有边界的重合度判断。 |
-| 假设生成 | 从证据缺口和研究图谱生成可检验的 Hypothesis Cards。 |
-| 观测规划 | 为已保存假设生成可审查的数据集与海洋观测计划。 |
-| 数据验证 | 经审批的本地分析，并记录数据能支持和不能支持的结论。 |
+| 任务 | 什么时候用／输入示例 | 主要产物 | 可以接着探索什么 |
+| --- | --- | --- | --- |
+| 快速证据 | “找三篇关于珊瑚白化的论文。” | 少量论文或事件证据及来源。 | 补充关键词，或转入综述。 |
+| 文献综述 | “写一份海草恢复与蓝碳的文献综述。” | 覆盖计划、论文地图、证据矩阵、综述报告。 | 聚焦野外研究、时间尺度或争议。 |
+| 事件调查 | “调查 2023 年北大西洋海洋热浪事件。” | 事件时间线、新闻来源、机制证据。 | 补查特定时段、地区或不同解释。 |
+| 趋势报告 | “海洋热浪趋势是否增强？” | 研究演变、公共信号、可评估的观测趋势。 | 缩小区域、年代或观测指标。 |
+| 主张核验 | “核验主张：海洋热浪会导致所有珊瑚死亡。” | 判定、支持／反对／条件证据及缺口。 | 查存活反例，区分物种和水深。 |
+| 想法查重 | “检查利用夜间海温恢复速度预测珊瑚白化是否已有先例。” | 既有工作比较和限定范围的重叠风险。 | 对比具体方法、数据和时间尺度。 |
+| 假设生成 | “根据珊瑚白化证据生成可检验假设。” | 带依据与检验方向的 Hypothesis Cards。 | 收敛一个候选，补充研究边界。 |
+| 研究缺口图 | 在已有研究中：“生成当前主题的研究空白地图。” | 已检索、未检索、稀疏和未知区域。 | 补查一个明确的覆盖空缺。 |
+| 观测规划 | 提供已保存假设：“为当前假设生成观测计划。” | 数据需求、变量、采样及分析草案。 | 准备适合的科学数据并审查计划。 |
+| 数据验证 | 提供所需文件与已批准分析：“验证分析结果。” | 数据支持范围、分析关系及局限。 | 审查指标、适用范围和未检验部分。 |
 
-使用可重复的 `--input` 参数，可以输入本地 PDF、XML/TEI、JSON/JSONL、NetCDF/CDF 或已导出的 Resource。
+主张核验、想法查重和假设生成的科学语义判定需要配置模型。研究缺口图需要已有研究状态；观测规划需要假设输入；数据验证需要相应文件与审批。缺少条件时，流程会请求输入或保留未完成状态。用 `ask --input` 或研究工作台提供 PDF、XML/TEI、JSON/JSONL、NetCDF/CDF、Resource 等文件；终端 Session 可使用 `/attach PATH`。
 
 ## 🧭 统一 Agent 工作流
 
@@ -335,7 +579,7 @@ export OCEANGRAPH_TIMEOUT=300
         -> 报告、证据、图谱、审计记录与 Resource
 ```
 
-托管 OceanGraph API 仍是检索后端；本地客户端不会重新训练其模型，也不会替换其向量库。新增层负责任务路由、请求预算、多轮状态、本地科学文件处理、证据来源记录和可复用产物。
+托管 OceanGraph API 提供检索；本地 Agent 层负责任务路由、请求预算、多轮状态、本地科学文件处理、证据来源记录和可复用产物。
 
 ```bash
 # 不联网，预览 Agent 选择的任务
@@ -354,7 +598,7 @@ oceangraph resource validate my-resource
 oceangraph web
 ```
 
-Web 工作台默认位于 `http://127.0.0.1:8765/`，使用与 `ask` 相同的规划和执行路径。
+网页对话位于 `http://127.0.0.1:8765/chat`，研究工作台位于 `/`。两者复用 Agent 流程，网页对话还与终端共享命名 Session 状态。
 
 ## 🔎 Evidence 检索命令
 
@@ -450,7 +694,7 @@ oceangraph report event <run_id>
 
 ## 🛠 可选的直接 CLI 工作流
 
-这是供用户自行选择每个检索命令的可选底层路径，不属于 `ask` 的必经流程。
+使用这条路径可自行选择各次检索和报告命令。
 
 ```bash
 # 1. 检查托管 API
@@ -655,9 +899,11 @@ oceangraph/
     artifacts.py
     evidence.py
     reports.py
-  tests/
 docs/
   HANDOFF.md
+  assets/
+    web-session.gif
+    cli-session.gif
 scripts/
   oceangraph-local
 ```

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "skills": {
+    "ocean-quick-evidence": {"deliverable": "Requested number of distinct, traceable documents", "required_checks": ["requested_document_count", "traceable_sources"]},
+    "ocean-literature-review": {"deliverable": "A scoped review with scientific sources and explicit role coverage", "required_checks": ["scientific_sources", "review_role_coverage"]},
+    "ocean-event-investigator": {"deliverable": "A sourced event timeline with publication and event dates distinguished", "required_checks": ["independent_news_sources", "event_time_verified"]},
+    "ocean-trend-report": {"deliverable": "An observation-backed environmental trend, separate from publication/news signals", "required_checks": ["successful_observation_analysis"]},
+    "ocean-claim-verifier": {"deliverable": "A bounded verdict supported by direct, quoted scientific evidence", "required_checks": ["direct_quoted_scientific_evidence", "semantic_assessment_valid"]},
+    "ocean-hypothesis-grounding": {"deliverable": "A source-backed method comparison, without asserting novelty from absence", "required_checks": ["method_comparison", "scientific_sources", "semantic_assessment_valid"]},
+    "ocean-hypothesis-generator": {"deliverable": "A traceable, falsifiable hypothesis with real evidence and a feasible test", "required_checks": ["real_grounding_evidence", "falsifiable_card", "expert_review"]},
+    "ocean-research-gap-map": {"deliverable": "An explicit coverage denominator separating not-searched cells from searched gaps", "required_checks": ["coverage_denominator", "real_grounding_evidence"]},
+    "ocean-observation-planner": {"deliverable": "A variable-mapped observation plan reviewed by an expert", "required_checks": ["variable_mapping", "expert_review"]},
+    "ocean-data-validation": {"deliverable": "An approved, reproducible analysis testing the requested Claim components", "required_checks": ["complete_claim_test", "approved_analysis"]}
+  }
+}

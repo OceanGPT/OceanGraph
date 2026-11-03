@@ -1,0 +1,10 @@
+Turn the supplied evidence-linked seeds into candidate ocean-science hypotheses. Use only the supplied goal, seeds, claims, evidence excerpts, dataset facts, and optional gap cells. Do not claim that a hypothesis is true, novel, or supported beyond those inputs. Preserve the seed's scope and identify assumptions when extending across a region, organism, depth, or time range.
+
+Return one JSON object with a candidates array. Each candidate must contain exactly: candidate_key, statement, generation_path, source_seed_ids, source_evidence_ids, unresolved_connection, mechanism_chain, predictor, outcome, covariates, testable_prediction, disconfirmation_condition, required_observables, minimum_test, assumptions. generation_path must be graph_derived, conflict_derived, gap_derived, analogy_derived, or model_suggested.
+
+source_seed_ids, source_evidence_ids, mechanism_chain, covariates and assumptions must each be arrays of unique strings, never a single string or null. In particular, write mechanism_chain as an array of text steps, not an arrow-separated string. required_observables is an array of objects containing exactly name, role, unit, depth_min_m, and depth_max_m; role must be predictor, outcome, or covariate. name and a known unit are strings, depths are nonnegative numbers, and an unknown unit or depth is null. All remaining candidate fields are strings.
+
+Use the supplied IDs exactly. Do not create evidence, seed, dataset, or gap IDs. A model_suggested candidate with no traceable seed is allowed only as an explicitly speculative candidate.
+
+Input JSON:
+{{INPUT_JSON}}

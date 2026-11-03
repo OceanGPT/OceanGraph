@@ -17,6 +17,7 @@ from .web_jobs import WebJobError, WebJobManager
 from .web_uploads import WebUploadError, WorkspaceUploadStore
 from .web_views import ResearchViewBuilder, ResearchViewError
 from .workspace import WorkspaceStore
+from .web_sessions import WebSessions
 
 
 MAX_BODY_BYTES = 1_000_000
@@ -34,6 +35,12 @@ class OceanGraphWebWorkbench:
         self.store = WorkspaceStore(config.workspaces_dir)
         self.views = ResearchViewBuilder(self.store)
         self.uploads = WorkspaceUploadStore(self.store)
+        self.sessions = WebSessions(config, self.store, _ASK_LOCK)
+
+    def execute_job(self, payload):
+        if payload.get("_channel") == "session":
+            return self.sessions.execute(payload)
+        return self.ask(payload)
 
     def bootstrap(self) -> Dict[str, Any]:
         return {
@@ -322,6 +329,23 @@ def build_handler(workbench: OceanGraphWebWorkbench, jobs: WebJobManager):
         def do_GET(self) -> None:  # noqa: N802
             try:
                 path = urlsplit(self.path)
+                if path.path == "/api/sessions":
+                    self._json(200, workbench.sessions.list())
+                    return
+                if path.path in {"/api/session", "/api/session-journal"}:
+                    name = (parse_qs(path.query).get("name") or [""])[0]
+                    if path.path == "/api/session":
+                        self._json(200, workbench.sessions.detail(name))
+                    else:
+                        data = workbench.sessions.journal(name).encode("utf-8")
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/html; charset=utf-8")
+                        self.send_header("Content-Length", str(len(data)))
+                        self.send_header("Cache-Control", "no-store")
+                        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'")
+                        self.end_headers()
+                        self.wfile.write(data)
+                    return
                 if path.path == "/api/bootstrap":
                     self._json(200, workbench.bootstrap())
                     return
@@ -357,6 +381,20 @@ def build_handler(workbench: OceanGraphWebWorkbench, jobs: WebJobManager):
         def do_POST(self) -> None:  # noqa: N802
             try:
                 path = urlsplit(self.path)
+                if path.path in {"/api/sessions", "/api/session-jobs", "/api/session-delete"}:
+                    origin = self.headers.get("Origin")
+                    if origin and origin != "http://" + self.headers.get("Host", ""):
+                        raise ValueError("Cross-origin Session writes are not allowed.")
+                    if self.headers.get("Content-Type", "").split(";", 1)[0] != "application/json":
+                        raise ValueError("Session writes require application/json.")
+                    payload = self._body()
+                    if path.path == "/api/sessions":
+                        self._json(201, workbench.sessions.create(payload))
+                    elif path.path == "/api/session-delete":
+                        self._json(200, workbench.sessions.delete(payload))
+                    else:
+                        self._json(202, workbench.sessions.submit(jobs, payload))
+                    return
                 if path.path == "/api/uploads":
                     query = parse_qs(path.query)
                     workspace_id = (query.get("workspace_id") or [""])[0]
@@ -375,6 +413,8 @@ def build_handler(workbench: OceanGraphWebWorkbench, jobs: WebJobManager):
                     self._json(200, workbench.ask(payload))
                     return
                 if path.path == "/api/jobs":
+                    if "_channel" in payload:
+                        raise ValueError("Use the Session message endpoint for Session tasks.")
                     self._json(202, jobs.submit(payload))
                     return
                 self._json(404, {"error": "Not found"})
@@ -404,7 +444,9 @@ def build_handler(workbench: OceanGraphWebWorkbench, jobs: WebJobManager):
 
         def _static(self, path: str) -> None:
             name = "index.html" if path in {"", "/"} else path.lstrip("/")
-            if name not in {"index.html", "app.js", "styles.css"}:
+            if path in {"/chat", "/chat/"}:
+                name = "chat.html"
+            if name not in {"index.html", "app.js", "styles.css", "chat.html", "chat.js", "chat.css"}:
                 self._json(404, {"error": "Not found"})
                 return
             resource = resources.files("oceangraph").joinpath("web", name)
@@ -453,7 +495,7 @@ def create_server(
     if not 0 <= int(port) <= 65535:
         raise WebWorkbenchError("port 必须在 0 到 65535 之间。")
     workbench = OceanGraphWebWorkbench(config)
-    jobs = WebJobManager(workbench.ask)
+    jobs = WebJobManager(workbench.execute_job)
     return WorkbenchHTTPServer((host, int(port)), build_handler(workbench, jobs), jobs)
 
 
@@ -471,6 +513,7 @@ def serve(
     actual_port = server.server_address[1]
     url = f"http://{host}:{actual_port}/"
     print(f"OceanGraph Workbench: {url}")
+    print(f"OceanGraph Session Chat: {url}chat")
     print(f"Network policy: {config.network_policy}; source: {config.evidence_source}")
     print("Press Ctrl+C to stop.")
     if open_browser:

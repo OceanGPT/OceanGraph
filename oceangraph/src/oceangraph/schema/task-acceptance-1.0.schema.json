@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "skill_id", "request", "question_plan", "execution_status", "task_status", "evidence_status", "checks", "unmet_checks", "source_counts", "scientific_documents", "traceable_documents", "sources", "boundary"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "skill_id": {"type": "string"}, "request": {"type": "string"}, "question_plan": {"type": "object"},
+    "execution_status": {"type": ["string", "null"]},
+    "task_status": {"enum": ["met", "needs_more_evidence", "needs_input", "needs_review", "execution_failed", "not_evaluated"]},
+    "evidence_status": {"enum": ["sufficient", "limited", "none"]},
+    "checks": {"type": "array", "items": {"type": "object", "required": ["check", "passed", "detail"], "properties": {"check": {"type": "string"}, "passed": {"type": "boolean"}, "detail": {"type": "string"}}, "additionalProperties": false}},
+    "unmet_checks": {"type": "array", "items": {"type": "string"}},
+    "source_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "scientific_documents": {"type": "integer", "minimum": 0}, "traceable_documents": {"type": "integer", "minimum": 0},
+    "sources": {"type": "array", "items": {"type": "object"}}, "boundary": {"type": "string"}
+  }
+}

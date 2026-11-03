@@ -1,3 +1,0 @@
-The OG-301 document-ingest JSON, TEI/XML, and PDF fixtures are synthetic works
-created for this repository. They are dedicated to the public domain under CC0
-1.0 and contain no third-party publication text.
