@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  🌊 <a href="https://precise-broadcast-editing-dietary.trycloudflare.com/"><strong>在线体验 OceanGraph</strong></a> · <a href="http://111.228.56.206:8688/">检索服务与 Token</a> · <a href="#-快速开始">本地开始</a>
+  <a href="http://111.228.56.206:8688/">检索服务与 Token</a> · <a href="#-快速开始">本地开始</a>
 </p>
 
 <p align="center">

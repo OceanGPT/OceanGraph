@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  🌊 <a href="https://precise-broadcast-editing-dietary.trycloudflare.com/"><strong>Open the OceanGraph Web Demo</strong></a> · <a href="http://111.228.56.206:8688/">Retrieval service &amp; token</a> · <a href="#-quick-start">Start locally</a>
+  <a href="http://111.228.56.206:8688/">Retrieval service &amp; token</a> · <a href="#-quick-start">Start locally</a>
 </p>
 
 <p align="center">
