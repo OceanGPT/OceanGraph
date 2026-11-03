@@ -28,7 +28,7 @@ python -m pip install -e ./oceangraph
 cp .env.example .env
 ```
 
-For local NetCDF analysis, use `python -m pip install -e './oceangraph[observations]'`.
+For PDF and local NetCDF processing, use `python -m pip install -e './oceangraph[full]'`. Individual extras are `[documents]` for PDF and `[observations]` for NumPy/SciPy analysis. PDF requires extractable text; scanned files need external OCR. The observation adapters use SciPy for classic NetCDF; NetCDF-4/HDF5 inputs need conversion.
 
 | Configuration | Purpose |
 | --- | --- |
@@ -37,7 +37,7 @@ For local NetCDF analysis, use `python -m pip install -e './oceangraph[observati
 | `OCEANGRAPH_WORKSPACES_DIR`, `OCEANGRAPH_RUNS_DIR` | Persistent state and run-artifact directories. |
 | `OCEANGRAPH_SESSION_SUMMARY`, `OCEANGRAPH_SESSION_SUMMARY_RETRIES` | English presentation switch and validation retries; defaults are `true` and `2`. |
 
-The local launcher reads `.env`; the installed `oceangraph` command reads exported environment variables. Online retrieval requires an OceanGraph token. Model-dependent assessment requires complete model configuration. Basic retrieval, deterministic reports and local state management are available independently.
+The local launcher reads `.env`; the installed `oceangraph` command reads exported environment variables. Online retrieval requires an OceanGraph token. Model-dependent assessment requires the endpoint, key and model name. `config` lists missing model settings. Basic retrieval, deterministic reports and local state management are available independently.
 
 ```bash
 # Browser interface

@@ -1220,6 +1220,9 @@ def cmd_config(args: argparse.Namespace) -> int:
     print(f"OCEANGRAPH_LLM_API_KEY configured: {'yes' if config.has_llm_api_key else 'no'}")
     print(f"OCEANGRAPH_LLM_API_KEY masked: {config.masked_llm_api_key or '(empty)'}")
     print(f"OCEANGRAPH_LLM_MODEL: {config.llm_model}")
+    print(f"OCEANGRAPH_LLM_CONFIGURATION: {'complete' if not config.missing_llm_settings else 'incomplete'}")
+    if config.missing_llm_settings:
+        print("OCEANGRAPH_LLM_MISSING_SETTINGS: " + ", ".join(config.missing_llm_settings))
     print(f"OCEANGRAPH_LLM_TIMEOUT: {config.llm_timeout}")
     print(f"OCEANGRAPH_LLM_RESPONSE_FORMAT: {config.llm_response_format}")
     print(f"OCEANGRAPH_LLM_THINKING: {config.llm_thinking}")

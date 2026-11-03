@@ -4,8 +4,8 @@ Install this directory to use the OceanGraph Agent, persistent Sessions and loca
 
 ```bash
 python -m pip install -e .
-# Optional local NetCDF analysis:
-# python -m pip install -e '.[observations]'
+# Optional PDF and local NetCDF processing:
+# python -m pip install -e '.[full]'
 ```
 
 With your API/model environment variables configured:

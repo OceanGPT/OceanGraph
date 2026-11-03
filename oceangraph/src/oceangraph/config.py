@@ -58,7 +58,16 @@ class OceanGraphConfig:
 
     @property
     def can_call_llm(self) -> bool:
-        return self.allows_network and self.has_llm_api_key
+        return self.allows_network and not self.missing_llm_settings
+
+    @property
+    def missing_llm_settings(self):
+        required = {
+            "OCEANGRAPH_LLM_BASE_URL": self.llm_base_url,
+            "OCEANGRAPH_LLM_API_KEY": self.llm_api_key,
+            "OCEANGRAPH_LLM_MODEL": self.llm_model,
+        }
+        return tuple(name for name, value in required.items() if not value.strip())
 
     @property
     def masked_llm_api_key(self) -> str:

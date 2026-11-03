@@ -37,23 +37,17 @@ OceanGraph 帮助你把一个海洋科学问题变成有来源的研究记录：
 
 ## 🌊 OceanGraph 服务与研究入口
 
-[OceanGraph 托管服务](http://111.228.56.206:8688/)提供本项目接入的海洋科学证据检索能力。围绕珊瑚白化、海洋热浪、海草恢复与蓝碳等主题，客户端调用其论文和新闻检索接口，获得匹配文段及来源信息，用于进一步查阅、比较和分析。服务首页同时提供 API 访问入口，用户在此获取自己的 Token。
-
-本仓库将这些检索结果接入可持续开展的研究工作流：Agent 选择任务 Skill，Session 保存研究目标和历次交流，Workspace 记录证据及产物。用户可以从一个问题出发，接着追问反例、补充条件、比较已有方法，再查看带来源和局限的报告。
-
 ### 网页公开资源统计
 
 ![OceanGraph 网页公开的知识图谱资源构成和分类统计](docs/assets/oceangraph-statistics.png)
-
-来源：[OceanGraph 服务首页](http://111.228.56.206:8688/)，截取于 2026-11-03。图中为上游项目公布的发布资源概览，包含概念、论文、新闻及图谱节点／关系统计；在线检索与地图可能使用不同部署版本。
 
 ### 服务地址分别做什么？
 
 | 入口 | 负责什么 | 何时使用 |
 | --- | --- | --- |
 | [OceanGraph 检索服务与 Token 入口](http://111.228.56.206:8688/) | 提供论文、新闻证据检索；对应 `OCEANGRAPH_API_BASE_URL` 和 `OCEANGRAPH_API_KEY`。 | 获取个人 Token、连接托管检索服务。 |
-| [本地 Session 网页](http://127.0.0.1:8765/chat) | 输入问题、连续追问、阅读英文概括与证据、查看 HTML 汇总。 | 完成配置并启动 `web` 后，在浏览器开展研究。 |
-| [本地研究工作台](http://127.0.0.1:8765/) | 上传科学文件、检查研究视图和产物、处理分析审批。 | 任务需要文件或高级操作时。 |
+| 本地 Session 网页 | 输入问题、连续追问、阅读英文概括与证据、查看 HTML 汇总。 | 完成配置并启动 `web` 后，在浏览器开展研究。 |
+| 本地研究工作台 | 上传科学文件、检查研究视图和产物、处理分析审批。 | 任务需要文件或高级操作时。 |
 | 用户配置的模型服务 | 进行所需的科学语义判定和英文概括；使用 `OCEANGRAPH_LLM_*` 配置。 | 任务涉及主张核验、想法比较、假设生成或模型辅助表达时。 |
 
 网页、终端 Session 和单次 `ask` 共用本地 Agent 流程。上游检索服务负责返回证据，本地层负责任务组织、多轮状态和结果交付；所需的模型判定调用用户配置的模型。
@@ -103,7 +97,7 @@ OceanGraph 帮助你把一个海洋科学问题变成有来源的研究记录：
 | 本地 PDF/XML/JSON/NetCDF/Resource 文件 | **可选。** 只有任务需要本地材料时才输入。 |
 | `--workspace-id` | **首次提问不需要。** 继续同一项研究时才复用返回的 ID。 |
 | `search-*` 和 `report *` 命令 | 按需直接调用检索或报告接口。 |
-| Observation 依赖 | **可选。** 只有本地 NetCDF 分析需要安装 `observations` extra。 |
+| 文件处理依赖 | **可选。** PDF 使用 `[documents]`，classic NetCDF 使用 `[observations]`，两者一起使用 `[full]`。 |
 
 ### 1. 安装
 
@@ -121,11 +115,13 @@ cd OceanGraph
 python -m pip install -e ./oceangraph
 ```
 
-需要本地 NetCDF/观测分析时，再安装可选依赖：
+需要 PDF 和本地 NetCDF 文件处理时，安装完整功能依赖：
 
 ```bash
-python -m pip install -e "./oceangraph[observations]"
+python -m pip install -e "./oceangraph[full]"
 ```
+
+仅解析 PDF 可安装 `[documents]`；仅进行 NumPy/SciPy 观测分析可安装 `[observations]`。PDF 需包含可提取文本，扫描件需先做 OCR。当前观测适配器通过 SciPy 读取 classic NetCDF，NetCDF-4/HDF5 文件需先转换为支持的格式。
 
 安装后应能运行：
 
@@ -191,7 +187,7 @@ OCEANGRAPH_LLM_MODEL=your-model-name
 ./scripts/oceangraph-local web --no-browser
 ```
 
-打开 **http://127.0.0.1:8765/chat**，点击 **New session**，填入名称后直接提问。右侧是问题，左侧是英文概括、证据和局限；继续输入即可追问。**HTML journal** 汇总完整过程，刷新或重新打开可恢复记录。右上角 **Delete session** 经确认后删除会话。研究工作台位于 `/`，提供文件上传和高级操作。服务运行在远程机器时，先用 SSH 转发 8765 端口，再在本地浏览器打开。
+打开 `http://127.0.0.1:8765/chat`，点击 **New session**，填入名称后直接提问。右侧是问题，左侧是英文概括、证据和局限；继续输入即可追问。**HTML journal** 汇总完整过程，刷新或重新打开可恢复记录。右上角 **Delete session** 经确认后删除会话。研究工作台位于 `/`，提供文件上传和高级操作。服务运行在远程机器时，先用 SSH 转发 8765 端口，再在本地浏览器打开。
 
 ![网页端完整操作：创建、提问、追问、恢复和删除](docs/assets/web-session.gif)
 

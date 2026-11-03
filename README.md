@@ -37,23 +37,17 @@ Reports record the evidence obtained, its sources and limitations. Your own Open
 
 ## 🌊 OceanGraph Service and Research Access
 
-The [hosted OceanGraph service](http://111.228.56.206:8688/) supplies the ocean-science evidence retrieval used by this project. Its paper and news search interfaces return matched passages and source information for topics such as coral bleaching, marine heatwaves, seagrass restoration and blue carbon. The service homepage also provides API access, where users obtain their own tokens.
-
-This repository turns those results into an ongoing research workflow: the Agent selects a task Skill, a Session keeps the research goal and conversation, and a Workspace records evidence and artifacts. Start with a question, follow up on counterexamples or scope conditions, compare prior methods, and inspect a report with sources and limitations.
-
 ### Public Resource Statistics
 
 ![OceanGraph homepage resource composition and category statistics](docs/assets/oceangraph-statistics.png)
-
-Source: [OceanGraph service homepage](http://111.228.56.206:8688/), captured on 2026-11-03. These are the upstream project's reported release statistics for concepts, papers, news and graph nodes/relations. Online search and map results may use a different deployed version.
 
 ### What does each service do?
 
 | Entry | Responsibility | When to use it |
 | --- | --- | --- |
 | [OceanGraph retrieval service and token access](http://111.228.56.206:8688/) | Hosted paper/news retrieval, configured through `OCEANGRAPH_API_BASE_URL` and `OCEANGRAPH_API_KEY`. | Obtain a personal token and connect to retrieval. |
-| [Local Session Chat](http://127.0.0.1:8765/chat) | Questions, follow-ups, English summaries, evidence and an HTML journal. | Start `web` after configuration, then work in your browser. |
-| [Local research workbench](http://127.0.0.1:8765/) | Scientific-file uploads, research views, artifacts and analysis approvals. | Use files or advanced controls for a task. |
+| Local Session Chat | Questions, follow-ups, English summaries, evidence and an HTML journal. | Start `web` after configuration, then work in your browser. |
+| Local research workbench | Scientific-file uploads, research views, artifacts and analysis approvals. | Use files or advanced controls for a task. |
 | Your configured model service | Required scientific assessments and English presentation, using `OCEANGRAPH_LLM_*`. | Claim adjudication, idea comparison, hypothesis generation or model-assisted presentation. |
 
 Browser Sessions, terminal Sessions and one-shot `ask` calls share the local Agent workflow. The hosted service returns evidence; the local layer manages tasks, multi-round state and delivery. Required model assessments use your configured model provider.
@@ -103,7 +97,7 @@ For example, verify “Marine heatwaves will cause all corals to die,” follow 
 | Local PDF/XML/JSON/NetCDF/Resource files | **Optional.** Add them only when the task needs local material. |
 | `--workspace-id` | **Optional for the first request.** Use the returned ID only when continuing the same investigation. |
 | `search-*` and `report *` commands | Direct retrieval and report interfaces, used as needed. |
-| Observation dependencies | **Optional.** Install the `observations` extra only for local NetCDF analysis. |
+| File-processing dependencies | **Optional.** Use `[documents]` for PDF, `[observations]` for classic NetCDF, or `[full]` for both. |
 
 ### 1. Install
 
@@ -121,11 +115,13 @@ cd OceanGraph
 python -m pip install -e ./oceangraph
 ```
 
-To use local NetCDF/observation analysis, install the optional dependencies instead:
+For all file-processing features, including text-based PDF and local NetCDF analysis:
 
 ```bash
-python -m pip install -e "./oceangraph[observations]"
+python -m pip install -e "./oceangraph[full]"
 ```
+
+Install `[documents]` for PDF parsing only, or `[observations]` for NumPy/SciPy observation analysis only. PDF input needs extractable text; scanned pages need external OCR. The current observation adapters read classic NetCDF files through SciPy; NetCDF-4/HDF5 files need conversion to a supported format.
 
 You should now have:
 
@@ -191,7 +187,7 @@ After configuring your API/model settings, choose browser chat or a terminal con
 ./scripts/oceangraph-local web --no-browser
 ```
 
-Open **http://127.0.0.1:8765/chat**, choose **New session**, enter a name and ask your question. Questions appear on the right; English summaries, evidence and limits appear on the left. Keep typing to follow up. **HTML journal** opens the complete conversation. Refreshing or reopening restores saved history; **Delete session** asks for confirmation. The research workbench at `/` provides uploads and advanced controls. If the server runs on another machine, forward port 8765 over SSH before opening the URL locally.
+Open `http://127.0.0.1:8765/chat`, choose **New session**, enter a name and ask your question. Questions appear on the right; English summaries, evidence and limits appear on the left. Keep typing to follow up. **HTML journal** opens the complete conversation. Refreshing or reopening restores saved history; **Delete session** asks for confirmation. The research workbench at `/` provides uploads and advanced controls. If the server runs on another machine, forward port 8765 over SSH before opening the URL locally.
 
 ![Browser Session walkthrough: create, ask, follow up, reopen, and delete](docs/assets/web-session.gif)
 

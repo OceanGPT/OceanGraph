@@ -27,6 +27,14 @@ observations = [
   "numpy>=1.24",
   "scipy>=1.10"
 ]
+documents = [
+  "pypdf>=3.0"
+]
+full = [
+  "pypdf>=3.0",
+  "numpy>=1.24",
+  "scipy>=1.10"
+]
 
 [project.scripts]
 oceangraph = "oceangraph.cli:main"
