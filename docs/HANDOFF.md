@@ -1,126 +1,104 @@
-# OceanGraph 交接说明
+# OceanGraph 功能与运行交接
 
-## 定位与技术路线
+## 功能
 
-保留原 OceanGraph 检索与报告接口，在客户端增加 Agent 路由、10 个任务 Skill、持久 Workspace、多轮 Session、英文结果概括、HTML 汇总和本地网页输入。没有重新训练模型，也没有替换服务端向量库。
+OceanGraph 通过网页、终端 Session 和单次 `ask` 提供海洋科学研究服务。Agent 选择任务 Skill，调用托管 API 检索论文／新闻证据，并使用用户配置的模型完成相应判定和英文概括。Workspace 保存研究数据，Session 保存多轮交流，结果以报告、HTML 汇总和 Resource 交付。
 
-```text
-网页 /chat 或终端 session / ask
-    → 共用任务路由与 Skill
-    → Hosted API 检索论文/新闻 + 用户配置的模型进行判定或概括
-    → Workspace 保存证据、来源、图谱和产物
-    → Session 保存多轮记录与英文展示
-    → HTML journal / 报告 / Resource
-```
+| Skill | 功能 |
+| --- | --- |
+| ocean-quick-evidence | 收集少量可追溯的论文或事件证据。 |
+| ocean-literature-review | 生成覆盖计划、论文地图、证据矩阵和综述。 |
+| ocean-event-investigator | 整理事件时间线、新闻来源和机制证据。 |
+| ocean-trend-report | 分析研究演变、公共信号和可评估的观测趋势。 |
+| ocean-claim-verifier | 根据支持、反对和条件证据核验主张。 |
+| ocean-research-gap-map | 展示研究覆盖、空白和未知区域。 |
+| ocean-hypothesis-grounding | 比较研究想法与已有工作，评估限定范围内的重叠。 |
+| ocean-hypothesis-generator | 根据证据和缺口生成可检验假设。 |
+| ocean-observation-planner | 为已保存假设设计数据需求和观测计划。 |
+| ocean-data-validation | 根据已批准的本地分析判断数据支持范围。 |
 
-## 安装与配置
+科学文件支持 PDF、XML/TEI、JSON/JSONL、NetCDF/CDF 和 Resource。产物包括文献与证据、报告、Claim／研究图谱、观测与分析计划、可复用 Resource。
 
-在仓库根目录执行：
+## 配置与使用
+
+在仓库根目录安装并配置：
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
 python -m pip install -e ./oceangraph
-# 需要本地 NetCDF 分析时，改用：
-# python -m pip install -e './oceangraph[observations]'
 cp .env.example .env
 ```
 
-在 `.env` 填入自己的配置：
+本地 NetCDF 分析使用 `python -m pip install -e './oceangraph[observations]'`。
 
-| 变量 | 用途 |
+| 配置 | 用途 |
 | --- | --- |
-| `OCEANGRAPH_API_BASE_URL`、`OCEANGRAPH_API_KEY` | 在线检索地址与个人 Token。 |
-| `OCEANGRAPH_LLM_BASE_URL`、`OCEANGRAPH_LLM_API_KEY`、`OCEANGRAPH_LLM_MODEL` | OpenAI-compatible 模型，用于科学语义判定和英文概括。 |
-| `OCEANGRAPH_WORKSPACES_DIR`、`OCEANGRAPH_RUNS_DIR` | 本地状态与运行产物目录。 |
-| `OCEANGRAPH_SESSION_SUMMARY` | 是否增加英文展示步骤，默认 true。 |
-| `OCEANGRAPH_SESSION_SUMMARY_RETRIES` | 英文展示校验失败后的额外重试数，默认 2。 |
+| `OCEANGRAPH_API_BASE_URL`、`OCEANGRAPH_API_KEY` | OceanGraph 托管检索服务及个人 Token。 |
+| `OCEANGRAPH_LLM_BASE_URL`、`OCEANGRAPH_LLM_API_KEY`、`OCEANGRAPH_LLM_MODEL` | 科学语义判定与英文概括所用的模型。 |
+| `OCEANGRAPH_WORKSPACES_DIR`、`OCEANGRAPH_RUNS_DIR` | 持久状态与运行产物目录。 |
+| `OCEANGRAPH_SESSION_SUMMARY`、`OCEANGRAPH_SESSION_SUMMARY_RETRIES` | 英文展示开关与校验重试次数，默认 `true`、`2`。 |
 
-仅做基础检索、确定性报告、离线规划和状态管理可不配置模型；需要语义判定的 Skill 在无模型时不会给出已验证的科学结论。本地脚本自动读取 `.env`；安装后的 `oceangraph` 命令需要先导出环境变量。密钥仅保存在用户本地配置中，不应进入代码、产物或 Git。
-
-## 使用入口
+本地启动脚本读取 `.env`；安装后的 `oceangraph` 命令读取已导出的环境变量。在线检索需要 OceanGraph Token，依赖模型的评估需要完整模型配置。基础检索、确定性报告和本地状态管理可独立使用。
 
 ```bash
-# 网页对话：http://127.0.0.1:8765/chat
-# 原研究工作台：http://127.0.0.1:8765/
+# 网页
 ./scripts/oceangraph-local web --no-browser
-
-# 终端持续对话；/exit 保存退出，同名重开可继续
+# 终端持续对话
 ./scripts/oceangraph-local session "coral research" --workflow-mode standard --max-requests 3
-
 # 单次任务
 ./scripts/oceangraph-local ask 'Claim: Marine heatwaves will cause all corals to die.' --max-requests 3
-
-# 退出会话后删除；输入 y 确认
-./scripts/oceangraph-local session "coral research" --delete
 ```
 
-网页：New session → 命名 → 输入问题 → Send。右侧提问、左侧英文概括与证据，HTML journal 汇总交流记录。终端：`/html` 查看 HTML 链接，`/papers` 查看来源，`/history` 查看历史，`/status` 查看设置。原工作台继续提供文件上传、研究视图和审批控件。动图位于 README，介质为 `docs/assets/` 中的两个 GIF；它们回放历史在线答案，不是新一轮在线效果测试。
+网页聊天位于 `http://127.0.0.1:8765/chat`，研究工作台位于 `/`。聊天支持创建会话、提问、追问、查看英文证据概括与 HTML 汇总；工作台提供文件上传、研究视图和审批控件。
 
-网页与终端使用同一会话名称、同一个 `OCEANGRAPH_WORKSPACES_DIR` 即可共享状态。切换到网页发送前，先 `/exit` 退出持有写锁的终端。`--max-requests` 是每轮检索上限，工作流可使用更低上限，不限制模型调用次数。
+终端命令：`/exit` 保存退出，`/history` 查看提问，`/papers` 查看来源，`/html` 查看汇总，`/status` 查看设置，`/budget N` 设置检索上限，`/attach PATH` 附加文件，`/approve ID` 确认检查点。同名会话可恢复。会话管理支持 `session "名称" --delete`，经确认将历史移入本地回收目录，研究 Workspace 保留。
 
-远程服务器可通过 SSH 端口转发访问：`ssh -L 8765:127.0.0.1:8765 user@server`。默认只绑定 localhost。此服务没有多用户登录机制，公开部署需要自行增加认证和访问控制。
+## 状态与执行
 
-## Skill 与执行边界
-
-| Skill | 用途 |
+| 目录 | 内容 |
 | --- | --- |
-| ocean-quick-evidence | 快速收集可追溯证据。 |
-| ocean-literature-review | 文献覆盖、综述、证据矩阵。 |
-| ocean-event-investigator | 事件时间线及机制证据。 |
-| ocean-trend-report | 区分研究变化、公共信号及可评估的观测趋势。 |
-| ocean-claim-verifier | 支持、反对、条件和不足证据的主张核验。 |
-| ocean-research-gap-map | 检索覆盖、空白与未知区域。 |
-| ocean-hypothesis-grounding | 想法与既有方法比较，限定范围内评估重叠。 |
-| ocean-hypothesis-generator | 从已有证据和缺口形成可检验假设。 |
-| ocean-observation-planner | 为已有假设设计数据与观测计划。 |
-| ocean-data-validation | 根据已批准的本地分析判断数据支持范围。 |
+| `workspaces/<id>/` | 研究目标、证据、来源、图谱、任务状态、报告及 Resource。 |
+| `workspaces/.sessions/<name-hash>/` | 命名会话、逐轮结果、英文视图与 HTML。 |
+| `workspaces/.sessions/.trash/` | 会话回收目录。 |
+| `runs/<id>/` | 检索请求、响应、标准化证据和运行记录。 |
 
-执行状态与科研交付验收分开。快速证据、综述、主张核验和想法查重具备自动交付检查；其他任务仍可能需要人工验收。运行成功或 `met` 不等于科学真理已被独立验证。证据不足时保留 partial，不能把检索命中或词项覆盖当作新颖性证明。
+网页和终端通过同一会话名称及 `OCEANGRAPH_WORKSPACES_DIR` 共享状态。写锁保护同名会话；网页发送前需退出持锁的终端。追问继承研究上下文并复用来源，历史查询读取缓存结果。
 
-涉及模型判定的结构化输出需通过 Schema、来源 ID 和原文引句验证。英文概括只能改展示，不能改科学判定、来源或验收状态。历史读取复用缓存，不应重新调用模型。普通任务失败不自动重发；英文概括的有限校验重试单独计费和记录。
+`--max-requests` 是每轮检索上限，受 Skill 和工作流档位共同约束；模型调用单独计数。英文展示的校验重试也计入模型调用。网页任务使用单 worker 队列，刷新页面可恢复当前服务器上的任务轮询。交流记录持久保存，排队／运行任务状态驻留内存；服务器重启后需检查保存状态再决定重试。
 
-## 状态、删除与安全边界
+科学判定执行 Schema、来源 ID 与原文引句校验。英文展示保持科学判定、来源及交付状态。快速证据、综述、主张核验和想法查重具有自动交付检查；其他任务需人工验收。`partial` 表示仍有未满足条件，`met` 表示通过当前交付规则，科学结论仍需结合原始来源复核。科学文件分析遵循输入校验与审批流程。
 
-- `workspaces/<id>/` 保存研究状态、证据、图谱、会话关联和产物。
-- `workspaces/.sessions/<name-hash>/` 保存命名 Session、逐轮结果、英文视图和 HTML。
-- 删除会话将整个 Session 目录原子移入 `.sessions/.trash/<hash>-<unique-id>/`，保留研究 Workspace、论文、证据、报告与外部附件；不是安全擦除。重用已删除名称会新建会话。
-- 写锁阻止终端与网页同时改写同名会话。网页有排队或运行中的任务时拒绝删除。网页提交需要确认字段、JSON 请求和来源检查；不自动批准科学分析检查点。
-- 网页任务在单 worker 队列中运行。刷新可恢复当前服务器的任务轮询，不会自动重发问题；完成的交流记录持久保存。排队/运行任务状态仅在内存，服务器重启不能自动续跑，需先检查保存记录再决定重试。
-- 本地文件解析和分析采用路径、Schema、输入哈希及审批约束；这是应用层隔离，不是操作系统沙箱。
+## 接口
 
-## 主要代码入口
+托管服务默认地址为 `http://111.228.56.206:8688`。论文检索使用 `POST /v1/search`，新闻检索使用 `POST /v1/search/news`；身份与用量查询使用 `/api/auth/me`、`/api/auth/usage`，认证方式为 Bearer Token。服务检查使用 `GET /api/health`。
 
-| 路径 | 职责 |
+本地网页接口由 `oceangraph web` 提供：
+
+| 接口 | 功能 |
 | --- | --- |
-| `oceangraph/src/oceangraph/cli.py` | CLI；网页与终端共用 Session runner 和 presenter。 |
-| `sessions.py`、`conversation.py` | 命名会话、写锁、删除、多轮解析及来源复用。 |
-| `session_presenter.py`、`session_reports.py` | 英文展示、缓存、HTML 汇总。 |
-| `web.py`、`web_sessions.py`、`web_jobs.py`、`web/` | HTTP、会话适配、异步队列、聊天页面及原工作台。 |
-| `simple_mode.py`、`orchestration.py`、`skill_router.py` | 统一入口、任务编排、Skill 路由。 |
-| `client.py`、`sources.py`、`retrieval.py` | Hosted API、来源适配、预算检索。 |
-| `task_acceptance.py`、`quotes.py`、`evidence_requirements.py` | 交付检查、引句验证、证据需求。 |
-| `workspace.py`、`graph_ledger.py`、`resource_bundle.py` | 持久状态、图谱与 Resource 导出。 |
-| `data/skills/`、`data/workflow/`、`data/routing/`、`schema/` | 运行规则、Schema；属于必需程序资源。 |
+| `GET/POST /api/sessions` | 列出、创建、打开和设置会话。 |
+| `GET /api/session?name=...` | 读取会话与英文展示。 |
+| `POST /api/session-jobs` | 发送问题并获得任务 ID。 |
+| `GET /api/jobs/<id>` | 查看执行状态和结果。 |
+| `GET /api/session-journal?name=...` | 获取 HTML 汇总。 |
+| `POST /api/session-delete` | 确认移除会话。 |
 
-本地会话接口：`GET/POST /api/sessions`、`GET /api/session?name=...`、`POST /api/session-jobs`、`GET /api/jobs/<id>`、`GET /api/session-journal?name=...`、`POST /api/session-delete`。写接口需 `application/json`；发送问题和删除需 `confirmed: true`。凭据只由服务端读取，不返回给浏览器。
+写请求使用 JSON；发送问题和移除会话使用 `confirmed: true`。凭据由服务端读取。服务默认监听 localhost；远程访问可使用 SSH 端口转发，公开部署需配置认证与访问控制。
 
-## 最小交付包与自检
+## 维护入口
 
-最小包保留源码、运行规则、提示词、Schema、公开数据目录元信息、网页静态文件、启动脚本、中英文 README、本说明和两个教学 GIF。排除 `.git`、真实 `.env`、缓存、虚拟环境、运行记录、会话、测试目录、原始测试数据、合成 benchmark、离线示例答案及合成 NetCDF 文件。
+以下模块位于 `oceangraph/src/oceangraph/`：
 
-最小包不提供离线示例检索数据；离线规划、本地 Session 管理和用户自己的文件仍可使用。真实检索需配置自己的 Hosted API。缺少示例数据不会阻断在线入口，也不会伪造离线证据。NetCDF 分析使用用户提供的科学文件，运行规则中的公开数据目录不携带观测值。
+| 模块 | 职责 |
+| --- | --- |
+| `cli.py`、`simple_mode.py`、`orchestration.py`、`skill_router.py` | 命令入口、任务编排与 Skill 路由。 |
+| `sessions.py`、`conversation.py` | 命名会话、上下文解析、来源复用与写锁。 |
+| `session_presenter.py`、`session_reports.py` | 英文展示、缓存与 HTML。 |
+| `web.py`、`web_sessions.py`、`web_jobs.py`、`web/` | HTTP、异步任务与网页。 |
+| `client.py`、`sources.py`、`retrieval.py` | 托管 API、来源适配与预算检索。 |
+| `task_acceptance.py`、`quotes.py`、`evidence_requirements.py` | 交付验收、引句与证据校验。 |
+| `workspace.py`、`graph_ledger.py`、`resource_bundle.py` | 研究状态、图谱和 Resource。 |
+| `data/`、`schema/` | Skill 规则、提示词、公开数据目录元信息与产物契约。 |
 
-```bash
-# 本地规划，不检索、不调用模型
-./scripts/oceangraph-local --offline ask \
-  'Claim: Marine heatwaves will cause all corals to die.' --plan-only --json
+本地运行自检：`python scripts/verify-minimal-release.py`。最小运行包生成：`python scripts/build-minimal-release.py --output dist/release-candidate`，输出目录需不存在。凭据使用本地环境配置，交付文件由白名单和敏感内容检查约束。
 
-# 安装/源码、本地 HTTP、会话恢复和删除自检，无需密钥
-python scripts/verify-minimal-release.py
-
-# 以白名单重新生成干净交付目录及 ZIP；输出目录必须不存在
-python scripts/build-minimal-release.py --output dist/my-release-candidate
-```
-
-发布工具会扫描文件清单、敏感 Token、私有路径及本地实际密钥，但不会上传 GitHub。开发测试和验证报告留在交付目录之外。最小包的运行自检不代表新的在线科研质量评估。
+用户操作与配置示例见 [README](../README_zh.md)。
