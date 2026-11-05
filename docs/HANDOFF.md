@@ -39,6 +39,10 @@ For PDF and local NetCDF processing, use `python -m pip install -e './oceangraph
 
 The local launcher reads `.env`; the installed `oceangraph` command reads exported environment variables. Online retrieval requires an OceanGraph token. Model-dependent assessment requires the endpoint, key and model name. `config` lists missing model settings. Basic retrieval, deterministic reports and local state management are available independently.
 
+For Codex CLI, run `python scripts/connect-codex.py` from the checkout. It prepares the project virtual environment and CLI, installs the existing Skill and shared references into `.agents/skills`, loads `.env`, and starts Codex with that environment. Missing retrieval tokens are entered privately once. `--setup-only` prepares without starting Codex. The helper itself makes no model or retrieval calls; internal model-dependent tasks still need the model settings above.
+
+For Claude Code, run `python scripts/connect-claude.py` instead. It shares the same environment and CLI setup, installs the Skill and references into `.claude/skills/oceangraph-research`, and starts `claude`. Invoke `/oceangraph-research` followed by a question. Claude Code must already be installed and authenticated with model access; OceanGraph retrieval still requires your own API token. Both connectors support `--setup-only`, `--env-file`, `--python`, `--replace-skill`, and host arguments after `--`. Existing different Skills are preserved unless replacement is requested, which keeps a local backup. Neither connector modifies the host's model credentials or permission settings.
+
 ```bash
 # Browser interface
 ./scripts/oceangraph-local web --no-browser

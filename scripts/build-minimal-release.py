@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = (
     'README.md', 'README_zh.md', 'LICENSE', '.env.example', '.gitignore', 'run_oceangraph.py',
     'oceangraph/pyproject.toml', 'oceangraph/README.md', 'oceangraph/LICENSE',
-    'docs/HANDOFF.md', 'docs/assets/web-session.gif', 'docs/assets/cli-session.gif',
+    'docs/HANDOFF.md', 'docs/assets/codex-session.gif', 'docs/assets/claude-deepseek-replay.gif',
     'docs/assets/oceangraph-statistics.png',
-    'scripts/oceangraph-local', 'scripts/build-minimal-release.py', 'scripts/verify-minimal-release.py',
+    'scripts/oceangraph-local', 'scripts/connect-codex.py', 'scripts/connect-claude.py', 'scripts/build-minimal-release.py', 'scripts/verify-minimal-release.py',
 )
 RUNTIME_DATA = (
     'catalog', 'claim-extraction', 'claim-verification', 'hypothesis-generation',
@@ -122,7 +122,7 @@ def main():
     audit = {'status': 'passed', 'file_count': len(manifest), 'source_bytes': sum(i['bytes'] for i in manifest),
              'archive_bytes': archive.stat().st_size, 'archive_sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
              'excluded': list(EXCLUSIONS), 'sensitive_token_findings': 0, 'private_path_findings': 0,
-             'local_secret_values_checked': len(secrets), 'media': ['docs/assets/web-session.gif', 'docs/assets/cli-session.gif', 'docs/assets/oceangraph-statistics.png'],
+             'local_secret_values_checked': len(secrets), 'media': ['docs/assets/codex-session.gif', 'docs/assets/claude-deepseek-replay.gif', 'docs/assets/oceangraph-statistics.png'],
              'configuration': 'Only .env.example; key fields are empty.', 'published': False}
     (output / 'audit.json').write_text(json.dumps(audit, indent=2) + '\n')
     print(json.dumps({'directory': str(stage), 'archive': str(archive), **audit}, indent=2))

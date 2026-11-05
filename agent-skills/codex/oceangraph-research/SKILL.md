@@ -1,60 +1,47 @@
 ---
 name: oceangraph-research
-description: "Use when Codex needs OceanGraph CLI for ocean and marine-science research workflows: paper evidence search, news event search, literature review, event analysis, concept brief, trend report, local observation data validation, local run artifacts, or evidence-grounded synthesis from OceanGraph outputs."
+description: "Use OceanGraph to retrieve marine-science paper and news evidence, refine queries, compare prior work, examine claims, and synthesize literature with traceable sources."
 ---
 
 # OceanGraph Research
 
-Use OceanGraph CLI as the evidence acquisition layer. Do not reimplement the OceanGraph API client inside this skill. Prefer running `oceangraph` commands, then read the generated artifacts under `runs/<run_id>/`.
+Codex handles task interpretation, search planning, follow-up questions, evidence comparison and the final answer. Use OceanGraph CLI to retrieve and save source evidence. Use the current Codex conversation for research continuity.
 
-Default Skill behavior: use Codex's own reasoning to synthesize from OceanGraph artifacts. Do not require `OCEANGRAPH_LLM_*`. If CLI-generated `synthesis.json` or `llm-response*.json` already exists, treat it as optional supporting material, not as primary evidence.
+## Command Entry
 
-## Shared References
+On Linux/macOS in an OceanGraph checkout, run commands from the checkout root using `./scripts/oceangraph-local` as the prefix. It selects the project Python environment and reads `.env`. Outside such a checkout, use the installed `oceangraph` command with its configuration exported. Substitute the project prefix for `oceangraph` in the examples below and in references.
 
-This Codex entrypoint is intentionally thin. The shared OceanGraph workflow rules live in:
+Check `-h`, `config` or `auth status` only when command availability, configuration or token validity is uncertain. If dependencies are missing, use `python scripts/connect-codex.py --setup-only`.
 
-```text
-../../shared/oceangraph-research/references/
-```
+## Retrieval First
 
-When this skill is installed as a standalone directory, copy those shared files into:
+| Evidence needed | Command |
+| --- | --- |
+| Scientific papers, methods or prior work | `oceangraph search-papers --query "<query>" --top-k 5` |
+| News and reported events | `oceangraph search-events --query "<query>" --top-k 5` |
+| Both source types | `oceangraph search-evidence --query "<query>" --top-k 5` |
 
-```text
-references/
-```
+These search commands save evidence without invoking the optional client-side model. Codex reads the results and performs the synthesis; `OCEANGRAPH_LLM_*` is not required for this route. Use a CLI `report` command when its template is requested. To retain Codex-only synthesis when model credentials are configured, pass the global override `--llm-api-key ""` before `report`.
 
-Use local `references/` first when it exists; otherwise read the shared repository references above.
+For novelty checks, reviews, claim evidence or searches needing refinement, read [retrieval.md](references/retrieval.md). Let the evidence determine the next query instead of prescribing a fixed number of searches.
 
-Required references:
+1. Frame what evidence would answer the question and select the appropriate source.
+2. Retrieve, then inspect the query/status in `metadata.json` and source records in `evidence.json`. Begin with titles, matched summaries/passages, source identifiers, dates and URLs; avoid dumping unrelated raw fields.
+3. Refine queries when a specific method, condition, counterexample or evidence gap remains unresolved. Respect the user's request budget and reuse relevant saved evidence for follow-ups.
+4. De-duplicate publications across runs. Keep distinct passages when they support different parts of the answer, and identify the run along with the evidence ID when combining runs.
+5. Answer in the user's language with findings, sources and limits. For a requested report, save an Agent-authored Markdown report and `agent-synthesis.json` using the existing artifact contract; validate the JSON before handing it over. CLI-generated summaries remain generated material rather than independent evidence.
 
-- `commands.md` for command selection and aliases.
-- `artifacts.md` for evidence schema and Agent report writeback.
-- `workflows.md` for literature, event, concept, and trend report workflows.
-- `safety.md` for token handling, failure modes, and boundaries.
+## References On Demand
 
-## Core Workflow
+Resolve reference paths from this `SKILL.md` directory, not the shell working directory. For each file, use `references/<file>` if present. Shared files not copied locally can be found at `../../shared/oceangraph-research/references/` relative to this Skill directory in the source checkout.
 
-1. Check the local CLI only as much as needed:
-   - `oceangraph -h` when command availability is uncertain.
-   - `oceangraph config` before authenticated workflows when configuration is uncertain.
-   - `oceangraph auth status` when token validity is uncertain.
-2. Select the smallest OceanGraph command set that satisfies the user's request.
-3. Run the command and capture the run directory from terminal output, or use `oceangraph run list` to find the latest relevant run.
-4. Read artifacts before answering:
-   - Always prefer `metadata.json`, `evidence.json`, and the relevant `report-*.md` or `summary.md`.
-   - Read `response.json` only when raw API fields are needed.
-5. For report-like tasks, write `report-<type>.agent.md` and `agent-synthesis.json` into the same run directory.
-   - Write both files as UTF-8.
-   - Keep normalized evidence and Agent synthesis visibly separate in the Markdown report.
-   - Before the final answer, verify both files exist and run `python -m json.tool <path-to-agent-synthesis.json>` successfully. Repair malformed JSON before handing the result to the user.
-6. Write the final chat answer in the user's language unless they ask otherwise.
-7. Separate evidence from synthesis:
-   - "Normalized evidence" comes from `evidence.json`.
-   - "CLI report" comes from `report-*.md` or `summary.md`.
-   - "CLI LLM synthesis" comes from saved synthesis artifacts if present.
-   - "Agent synthesis" is Codex's interpretation of the artifacts.
-8. Include artifact paths and evidence IDs when useful for verification.
-9. For local data validation, require a frozen Claim, Dataset Match, approved AnalysisPlan, successful Analysis Result, and a new output directory. Never infer association or causality from a descriptive analysis.
+- `retrieval.md`: query design, refinement and task-specific retrieval distinctions.
+- `commands.md`: additional flags, aliases and run management when needed.
+- `artifacts.md`: evidence fields, report writeback and the existing JSON contract when producing a saved report.
+- `workflows.md`: optional CLI report templates or explicitly requested local observation validation. Local validation requires its frozen inputs and approvals.
+- `safety.md`: credential handling, source limitations and failure details when relevant.
+
+Read the relevant reference or section; do not load every reference for each question.
 
 ## Evidence Rules
 

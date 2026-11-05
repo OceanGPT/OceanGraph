@@ -7,6 +7,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import sysconfig
@@ -54,6 +55,23 @@ def main():
             plan = run(common + ['ask', 'Claim: Marine heatwaves will cause all corals to die.', '--plan-only', '--json'])
             assert plan['decision'] == 'execute' and plan['primary_skill_id'] == 'ocean-claim-verifier'
             checks += ['CLI entry point', 'Skill registry', 'offline planning without example data']
+            # Both agent launchers can prepare standalone Skills without a token,
+            # model, shell exports or changes to this distribution directory.
+            codex_root = tmp / 'codex-checkout'
+            shutil.copytree(root / 'agent-skills', codex_root / 'agent-skills')
+            (codex_root / 'scripts').mkdir()
+            shutil.copyfile(root / 'scripts/connect-codex.py', codex_root / 'scripts/connect-codex.py')
+            shutil.copyfile(root / 'scripts/connect-claude.py', codex_root / 'scripts/connect-claude.py')
+            codex_env = dict(env, OCEANGRAPH_NETWORK_POLICY='offline', PIP_NO_INDEX='1')
+            for agent, directory in (('codex', '.agents'), ('claude', '.claude')):
+                setup = subprocess.run([sys.executable, str(codex_root / f'scripts/connect-{agent}.py'),
+                                        '--setup-only', '--python', sys.executable],
+                                       cwd=tmp, env=codex_env, capture_output=True, text=True, timeout=30)
+                assert setup.returncode == 0, setup.stderr
+                skill = codex_root / directory / 'skills/oceangraph-research'
+                assert (skill / 'SKILL.md').is_file() and (skill / 'references/commands.md').is_file()
+                assert (skill / 'references/retrieval.md').is_file()
+                checks += [f'one-command {agent} setup without model calls']
             # Empty Resource export exercises persistence without retrieving or inventing evidence.
             first = run(common + ['session', 'release-check', 'Export resource', '--json'])
             assert first['result']['workflow_id'] == 'ocean-resource-export'

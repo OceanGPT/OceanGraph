@@ -12,6 +12,8 @@ workspaces/
 workspaces-*/
 .tmp/
 .oceangraph/
+.agents/skills/oceangraph-research/
+.claude/skills/oceangraph-research/
 *.egg-info/
 dist/
 build/
