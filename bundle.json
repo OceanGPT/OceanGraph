@@ -1,0 +1,27 @@
+{
+  "format_version": "1.0",
+  "components": [
+    {
+      "name": "OceanGraph",
+      "path": "OceanGraph",
+      "python_minimum": "3.9",
+      "cli": "oceangraph",
+      "skill": "oceangraph-research",
+      "codex_connector": "scripts/connect-codex.py",
+      "claude_connector": "scripts/connect-claude.py"
+    },
+    {
+      "name": "OceanSkill",
+      "path": "oceanskill",
+      "python_minimum": "3.10",
+      "skill": "oceanskill",
+      "entry": "SKILL.md",
+      "forecast_cli": "scripts/xihe_inference_engine.py",
+      "visualization_cli": "scripts/visualizer.py"
+    }
+  ],
+  "shared_workflow": false,
+  "readme": "README.md",
+  "configuration": "user supplied; all credential and endpoint fields are blank",
+  "readme_zh": "README_zh.md"
+}

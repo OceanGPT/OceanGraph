@@ -1,22 +1,40 @@
+# Local configuration and credentials
 .env
 .env.*
 !.env.example
+.ssh/
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Environments and build output
 .venv/
 venv/
 __pycache__/
-.pytest_cache/
-runs/
-runs-*/
-runs-smoke/
-workspaces/
-workspaces-*/
-.tmp/
-.oceangraph/
-.agents/skills/oceangraph-research/
-.claude/skills/oceangraph-research/
+*.py[cod]
 *.egg-info/
-dist/
+.pytest_cache/
 build/
+dist/
 .coverage
 htmlcov/
-*.pyc
+
+# Local research state and generated outputs
+runs/
+runs-*/
+workspaces/
+workspaces-*/
+reports/
+.oceangraph/
+.agents/
+.claude/
+.tmp/
+
+# Private distributions and operating-system metadata
+internal/
+__MACOSX/
+.DS_Store
+._*

@@ -1,0 +1,4 @@
+interface:
+  display_name: "OceanSkill"
+  short_description: "Configure and run ocean forecasts, evidence, and reports."
+  default_prompt: "Use $oceanskill to configure OceanSkill or run an ocean forecast, visualization, evidence retrieval, or grounded report workflow."

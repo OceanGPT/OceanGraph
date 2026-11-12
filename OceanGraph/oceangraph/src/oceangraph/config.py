@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Mapping, Optional
 
 
-DEFAULT_API_BASE_URL = "http://111.228.56.206:8688"
+DEFAULT_API_BASE_URL = ""
 DEFAULT_EVIDENCE_SOURCE = "hosted"
 DEFAULT_OFFLINE_EVIDENCE_SOURCE = "local-fixture"
 DEFAULT_NETWORK_POLICY = "online"

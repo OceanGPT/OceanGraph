@@ -73,7 +73,7 @@ Scientific assessments validate the output Schema, source IDs and quoted passage
 
 ## Interfaces
 
-The default hosted service is `http://111.228.56.206:8688`. Paper retrieval uses `POST /v1/search`; news retrieval uses `POST /v1/search/news`. Token status and usage use `/api/auth/me` and `/api/auth/usage`, with Bearer authentication. Service health uses `GET /api/health`.
+The default hosted service is `https://your-oceangraph-service.example`. Paper retrieval uses `POST /v1/search`; news retrieval uses `POST /v1/search/news`. Token status and usage use `/api/auth/me` and `/api/auth/usage`, with Bearer authentication. Service health uses `GET /api/health`.
 
 The local interface is served by `oceangraph web`:
 
@@ -105,4 +105,4 @@ Modules below are under `oceangraph/src/oceangraph/`:
 
 Run the local self-check with `python scripts/verify-minimal-release.py`. Build a minimal runtime package with `python scripts/build-minimal-release.py --output dist/release-candidate`; the output directory must be new. Credentials use local environment configuration. Distribution contents are constrained by an allowlist and sensitive-content checks.
 
-See the [README](../README.md) for user instructions and configuration examples.
+See the [README](../../README.md) for user instructions and configuration examples.

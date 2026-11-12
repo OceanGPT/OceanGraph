@@ -1,168 +1,182 @@
-<h1 align="center">OceanGraph: Knowledge-Graph Research Workflows for Ocean Science</h1>
+<h1 align="center">OceanGraph: Research and Forecasting Skills for Ocean Science</h1>
 
 <p align="center">🌐 <a href="./README_zh.md">简体中文</a></p>
 
-<p align="center">Ocean-science evidence retrieval for the terminal, Codex and Claude Code.</p>
+<p align="center">Evidence research with OceanGraph · Ocean forecasting with OceanSkill.</p>
 
 <p align="center">
-  <a href="http://111.228.56.206:8688/">Retrieval service &amp; token</a> · <a href="#quick-start">Start locally</a>
+  <a href="#quick-start">Start locally</a> · <a href="oceanskill/SETUP.en.md">OceanSkill setup</a>
 </p>
 
 <p align="center">
-  <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.9-blue">
+  <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.10-blue">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Interface" src="https://img.shields.io/badge/interface-CLI%20%7C%20Codex%20%7C%20Claude-purple">
 </p>
 
 ## ✨ Overview
 
-OceanGraph helps you retrieve ocean-science paper and news evidence, compare prior work, examine claims and save research with traceable sources. Retrieval uses the [hosted OceanGraph service](http://111.228.56.206:8688/).
+This repository provides two independent Skills. **OceanGraph Research** finds and synthesizes scientific evidence. **OceanSkill** runs XiHe forecasts, renders ocean fields and prepares evidence-backed forecast reports. Use either workflow on its own.
 
-In Codex or Claude Code, the `oceangraph-research` Skill guides query design, evidence-gap searches, source de-duplication and citation. **Your agent handles planning, follow-up questions and synthesis.** The CLI also provides direct searches and optional structured research workflows.
+Your agent plans the task, reviews evidence and writes the answer; the supplied tools perform retrieval, forecasting, plotting and artifact validation.
 
-## 🧩 Supported Tasks
+## 🧩 Skills and Tasks
+
+### OceanGraph Research · `oceangraph-research`
+
+Retrieve and synthesize research evidence in Codex or Claude Code, or use the OceanGraph CLI directly.
 
 | Task | What it helps you do |
 | --- | --- |
-| Quick evidence | Find paper/news passages and their sources. |
-| Literature review | Organize methods, findings and evidence gaps. |
-| Event investigation | Compare reported events, timelines and explanations. |
-| Trend report | Examine research and event signals with their limits. |
+| Quick evidence | Find paper/news passages with titles, dates and sources. |
+| Literature review | Synthesize methods, findings and evidence gaps into a cited review. |
+| Event investigation | Compare reported events, timelines and possible explanations. |
+| Trend report | Examine research and event signals with coverage limits. |
 | Claim checking | Find support, counterexamples and scope conditions. |
-| Prior-art comparison | Compare methods and describe the boundaries of a novelty claim. |
-| Hypothesis generation | Develop testable ideas grounded in retrieved evidence. |
-| Research gap map | Inspect coverage gaps in an existing research Workspace. |
-| Observation planning | Specify data, variables and sampling for a saved hypothesis. |
-| Data validation | Relate an approved local analysis to the claim it tests. |
+| Prior-art comparison | Compare methods and describe overlap and novelty boundaries. |
+| Hypothesis generation (CLI) | Develop testable research ideas grounded in retrieved evidence. |
+| Research gap map (CLI) | Inspect coverage gaps and follow-up questions in a saved Workspace. |
+| Observation planning (CLI) | Specify data, variables and sampling for a saved hypothesis. |
+| Data validation (CLI) | Relate approved local analysis results to the claim being tested. |
 
-Both agents explore evidence through one Skill. Structured CLI tasks may require a model, saved research state or local files; local analyses require their specified inputs and approvals. Saved research can also be exported as a reusable Resource.
+Structured CLI tasks may require model settings, saved research state or local inputs. See [advanced interfaces](OceanGraph/docs/HANDOFF.md).
+
+### OceanSkill · `oceanskill`
+
+Run ocean forecasting workflows in Codex, or call the prediction and plotting scripts separately.
+
+| Task | What it helps you do |
+| --- | --- |
+| Access setup | Configure or diagnose forecast, plotting and evidence-service access. |
+| Preprocessing and forecasting | Process GLO12/IFS inputs and run single-day or consecutive multi-day global XiHe forecasts. |
+| Output validation and reuse | Check variables, coordinates and finite values before reusing complete forecast outputs. |
+| Global/regional plotting | Generate three PNG figures: SST, sea-surface height with surface currents, and threshold distributions; specify a regional bounding box as needed. |
+| Multi-day changes | Plot global SST time–longitude changes, first-to-last-day differences and sea-surface height evolution; use daily plots for regional analysis. |
+| Numerical summaries | Extract field statistics, extrema locations, regional distributions and surface-current speed for report grounding. |
+| Background evidence | Retrieve paper/news sources with the forecast initialization date as the report's information cutoff. |
+| Forecast reports | Write or revise single-day/multi-day reports using forecast values, figures, background evidence and historical comparisons. |
+
+XiHe predicts `sst`, `thetao`, `so`, `zos`, `uo` and `vo`; supported lead times depend on installed weights. Regional plots crop global forecasts. Threshold maps are screening diagnostics. Forecast-report numbers come from structured field summaries.
 
 <a id="quick-start"></a>
 
 ## 🚀 Quick Start
 
-Before starting, prepare:
+Use **Python 3.10+**. For Skill use, also install and authenticate the corresponding agent. OceanGraph retrieval requires your own service URL and API token. XiHe forecasting additionally requires SSH access, a Linux deployment, weights and input data.
 
-- **Python 3.9+** and internet access.
-- **An OceanGraph API token** — required for retrieval in both routes. [Get a token](http://111.228.56.206:8688/).
-- **For agent use:** Codex CLI or Claude Code installed and authenticated, with access to a working model.
+Run the following commands from this repository's root.
+
+### OceanGraph Research — Codex or Claude Code
 
 ```bash
-git clone https://github.com/OceanGPT/OceanGraph.git
-cd OceanGraph
+cp OceanGraph/.env.example OceanGraph/.env
 ```
 
-Choose either route below.
+Fill in the URL and token supplied by your service operator:
 
-### Use with Codex or Claude Code
+```dotenv
+OCEANGRAPH_API_BASE_URL=https://your-oceangraph-service.example
+OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
+```
 
-This is **project-level setup**: the scripts install the Skill in this OceanGraph checkout, load its `.env` and start your agent here. The commands below follow the earlier `cd OceanGraph` step. You can also launch a script by its absolute path from another directory, but it still opens the agent in OceanGraph; other projects are not automatically configured.
+Start either agent. The helper prepares the CLI, installs the project Skill and loads `OceanGraph/.env`:
 
-When prompted, paste your **OceanGraph API token**. The helper saves it in local `.env`, installs the CLI and Skill, and opens your agent. Existing settings are reused.
+```bash
+python3 OceanGraph/scripts/connect-codex.py
+# Or:
+python3 OceanGraph/scripts/connect-claude.py
+```
 
-**Your agent provides the model; the OceanGraph API token provides evidence retrieval.**
+In the **agent chat**, send the matching prompt:
 
 **Codex**
 
-After the `cd OceanGraph` step, run in your terminal:
-
-```bash
-python scripts/connect-codex.py
-```
-
-Once Codex opens, enter this in its chat input and send:
-
 ```text
-$oceangraph-research I've got an idea: use nighttime cooling rate to predict coral bleaching. Could you do a novelty check and see what's already been tried?
+$oceangraph-research Find prior work on nighttime cooling rate as a predictor of coral bleaching. Save a cited brief.
 ```
 
 **Claude Code**
 
-After the `cd OceanGraph` step, run in your terminal:
-
-```bash
-python scripts/connect-claude.py
+```text
+/oceangraph-research Find prior work on nighttime cooling rate as a predictor of coral bleaching. Save a cited brief.
 ```
 
-Once Claude Code opens, enter this in its chat input and send:
+The helpers start the agent inside `OceanGraph/`. Follow-up questions reuse the conversation. Add `--replace-skill` when updating an existing project installation.
+
+### OceanSkill — Codex
+
+For a first installation on Linux/macOS, copy the Skill into your Codex home:
+
+```bash
+skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/oceanskill"
+mkdir -p "$(dirname "$skill_dir")"
+test ! -e "$skill_dir" && test ! -L "$skill_dir" && cp -R oceanskill "$skill_dir"
+```
+
+Configure the installed copy using the [setup guide](oceanskill/SETUP.en.md): prediction access in `predictor_config.py`, plotting access in `visualizer_config.py`, and retrieval access in `retriever_config.py`. The guide also covers upgrades, server deployment and environment-variable configuration.
+
+Start a fresh Codex conversation and send:
 
 ```text
-/oceangraph-research I've got an idea: use nighttime cooling rate to predict coral bleaching. Could you do a novelty check and see what's already been tried?
+$oceanskill Run a 1-day XiHe forecast initialized on 2024-03-20 and plot South China Sea SST and surface currents.
 ```
 
-Continue in the same agent conversation to narrow the scope or investigate missing evidence. Ask it to save a cited report when you need a deliverable.
+Choose an initialization date for which your server has inputs. You can request only prediction, plotting, evidence retrieval or reporting. Full reports also require a source-backed historical comparison available by initialization.
 
-To update an existing installation, add `--replace-skill` to your connector command; it backs up and refreshes a different local Skill.
+## 🛠️ Command-Line Use
 
-### Use from the command line
+### OceanGraph CLI
+
+For CLI-only use, install the package and configure `OceanGraph/.env` as above:
 
 ```bash
-python -m pip install -e ./oceangraph
+python3 -m pip install -e ./OceanGraph/oceangraph
+./OceanGraph/scripts/oceangraph-local search-papers --query "coral bleaching" --top-k 5
 ```
 
-Create `.env` from [.env.example](.env.example) if you do not already have one, then fill in:
+| Command | Purpose |
+| --- | --- |
+| `oceangraph search-papers` / `search-events` / `search-evidence` | Retrieve paper, news or combined evidence. |
+| `oceangraph report literature` / `event` / `concept` / `trend` | Produce a task-specific report. |
+| `oceangraph ask` / `session` | Run a structured task or continue a research conversation. |
+| `oceangraph skill list` / `skill run` | Inspect and run structured task presets. |
+| `oceangraph health` / `config` / `auth status` | Check service access and configuration. |
 
-```dotenv
-OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
-OCEANGRAPH_API_KEY=your_oceangraph_token
-```
+The CLI's `skill` subcommand runs task presets, separate from the two agent Skills above.
 
-Search for evidence:
-
-```bash
-./scripts/oceangraph-local search-papers --query "coral bleaching" --top-k 5
-```
-
-The Linux/macOS project launcher reads `.env` automatically. The installed `oceangraph` command uses exported environment variables. Use `search-events` for news or `search-evidence` for both sources; `--top-k` is the requested number of matches.
+The project launcher reads `OceanGraph/.env`; the installed `oceangraph` command uses exported environment variables. Substitute `./OceanGraph/scripts/oceangraph-local` for `oceangraph` in the table to use the project configuration.
 
 <details>
-<summary>Optional: structured CLI tasks</summary>
+<summary>Optional model-based CLI tasks</summary>
 
-For model-based scientific assessments, also configure an OpenAI-compatible model in `.env`:
-
-```dotenv
-OCEANGRAPH_LLM_BASE_URL=https://your-provider.example/v1
-OCEANGRAPH_LLM_API_KEY=your_model_key
-OCEANGRAPH_LLM_MODEL=your_model_name
-```
-
-Run a structured task:
-
-```bash
-./scripts/oceangraph-local ask "Claim: Marine heatwaves will cause all corals to die." --workflow-mode standard --max-requests 3
-```
-
-`--max-requests` is a per-turn retrieval ceiling; a task may use fewer requests, and model calls are counted separately.
-
-Local PDF/NetCDF processing uses optional file dependencies and task-specific inputs. See [HANDOFF](docs/HANDOFF.md) for requirements and advanced interfaces.
+Configure `OCEANGRAPH_LLM_BASE_URL`, `OCEANGRAPH_LLM_API_KEY` and `OCEANGRAPH_LLM_MODEL` together for model-based scientific assessments. Direct evidence search and agent-led synthesis do not require these settings. PDF/NetCDF analysis has additional dependencies and input requirements; see [HANDOFF](OceanGraph/docs/HANDOFF.md).
 
 </details>
+
+### OceanSkill Script Entrypoints
+
+After configuring the installed Skill, run its prediction or plotting script directly:
+
+```bash
+skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/oceanskill"
+python3 "$skill_dir/scripts/xihe_inference_engine.py" --init-date 2024-03-20 --mode single --lead-days 1
+python3 "$skill_dir/scripts/visualizer.py" --init 2024-03-20 --lead 1 --target 2024-03-21
+```
+
+Use `--help` for batch forecasts and regional plotting options. These scripts use the installed Skill's configuration or environment variables; they do not load `OceanGraph/.env` automatically.
 
 ## 🎬 See It in Action
 
-### Codex: a prior-art search
+### OceanGraph Research: evidence to a cited brief
 
-![Codex uses the OceanGraph Skill to retrieve and compare prior work](docs/assets/codex-session.gif)
+![OceanGraph Research workflow replay](docs/assets/oceangraph-research-demo.gif)
 
-Actual terminal recording: select the Skill, ask a question, expand search terms, inspect evidence and produce a cited answer. Waiting time is shortened. The recording also uses optional CLI reports.
+### OceanSkill: XiHe inference and regional figures
 
-### Claude Code: a novelty check
+The example uses initialization 2024-03-20 and target date 2024-03-21. The second half shows the generated South China Sea SST map and sea-surface height/current map.
 
-![Claude Code uses the OceanGraph Skill — online log replay](docs/assets/claude-deepseek-replay.gif)
+![OceanSkill forecast and plotting workflow replay](docs/assets/oceanskill-forecast-demo.gif)
 
-52-second log replay of a real online run: invoke the Skill, search twice, read evidence and inspect the saved answer excerpt. This is a log replay, not a live terminal recording; the final frame notes output limitations and counting corrections.
+Both GIFs replay real run artifacts with illustrative prompts and compressed waits.
 
-<details>
-<summary>OceanGraph resource statistics</summary>
-
-![OceanGraph resource composition and category statistics](docs/assets/oceangraph-statistics.png)
-
-</details>
-
-## 📦 Read and Reuse Results
-
-- Searches save `metadata.json`, `evidence.json` and `summary.md` under `runs/`.
-- Your agent can save a Markdown report and `agent-synthesis.json`, with source run IDs and evidence references.
-- Structured CLI research is saved under `workspaces/`.
-
-Licensed under the [MIT License](LICENSE).
+Licensed under the [MIT License](LICENSE). Service access, model weights and input datasets are supplied separately.

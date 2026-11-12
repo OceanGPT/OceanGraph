@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
 import requests
+from urllib.parse import urlsplit
 
 from .config import OceanGraphConfig
 
@@ -27,7 +28,7 @@ class OceanGraphClient:
 
     def health(self) -> OceanGraphResponse:
         self._require_network()
-        url = f"{self.config.api_base_url}/api/health"
+        url = self._endpoint_url("/api/health")
         response = self._session.get(url, timeout=self.config.timeout)
         return OceanGraphResponse(response.status_code, _decode_response(response), _request_id(response))
 
@@ -59,7 +60,7 @@ class OceanGraphClient:
             raise OceanGraphClientError(
                 "OCEANGRAPH_API_KEY is required for authenticated commands."
             )
-        url = f"{self.config.api_base_url}{endpoint}"
+        url = self._endpoint_url(endpoint)
         response = self._session.get(url, headers=self._auth_headers(), timeout=self.config.timeout)
         return OceanGraphResponse(response.status_code, _decode_response(response), _request_id(response))
 
@@ -76,7 +77,7 @@ class OceanGraphClient:
             raise OceanGraphClientError(
                 "OCEANGRAPH_API_KEY is required for search commands."
             )
-        url = f"{self.config.api_base_url}{endpoint}"
+        url = self._endpoint_url(endpoint)
         body: Dict[str, Any] = {"query": query, "top_k": int(top_k)}
         if extra_body:
             body.update({key: value for key, value in extra_body.items() if value not in (None, "", [])})
@@ -89,6 +90,15 @@ class OceanGraphClient:
             raise OceanGraphClientError(
                 "Network access is disabled by the OceanGraph offline policy."
             )
+
+    def _endpoint_url(self, endpoint: str) -> str:
+        base = self.config.api_base_url.strip()
+        parsed = urlsplit(base)
+        if not base or parsed.scheme not in {"http", "https"} or not parsed.hostname:
+            raise OceanGraphClientError(
+                "Configure OCEANGRAPH_API_BASE_URL with the service URL before online commands."
+            )
+        return base.rstrip("/") + endpoint
 
     def _auth_headers(self) -> Dict[str, str]:
         return {
