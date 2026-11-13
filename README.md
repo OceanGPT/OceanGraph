@@ -22,15 +22,11 @@
 
 OceanGraph brings ocean research and forecasting to Codex, Claude Code and the command line.
 
-- **Research:** retrieve papers and news, compare ideas, develop hypotheses and check claims.
-- **Forecasting:** run XiHe forecasts, visualize ocean fields and prepare evidence-grounded reports.
-
-Use one unified entrypoint or five focused Skills. See the [Skill catalog and task descriptions](agent-skills/README.md) for capabilities, and the [usage guide](docs/README.md) for CLI parameters, examples and terminal replays.
-
 ## 📑 Table of Contents
 
 - [✨ Overview](#overview)
 - [🚀 Quick Start](#quick-start)
+- [🧩 Supported Tasks](#supported-tasks)
 - [📝 TODO](#todo)
 - [📄 License](#license)
 
@@ -91,6 +87,23 @@ $oceangraph-research Find papers on South China Sea spring warm pool formation a
 In Claude Code, replace `$oceangraph-research` with `/oceangraph-research`.
 
 **Expected result:** a short answer with source citations and the location of the saved brief.
+
+<a id="supported-tasks"></a>
+
+## 🧩 Supported Tasks
+
+One unified entrypoint and five focused Skills:
+
+| Skill | Supported tasks |
+| --- | --- |
+| [`oceangraph`](agent-skills/oceangraph/SKILL.md) | Select and coordinate research and forecast tasks. |
+| [`oceangraph-research`](agent-skills/oceangraph-research/SKILL.md) | Paper/news retrieval, reviews, event investigations and trends. |
+| [`oceangraph-idea-grounding`](agent-skills/oceangraph-idea-grounding/SKILL.md) | Compare prior work and check idea overlap. |
+| [`oceangraph-idea-generate`](agent-skills/oceangraph-idea-generate/SKILL.md) | Generate hypotheses, map research coverage and plan observations. |
+| [`oceangraph-claim-check`](agent-skills/oceangraph-claim-check/SKILL.md) | Check literature claims and validate approved analyses. |
+| [`oceangraph-forecast`](agent-skills/oceangraph-forecast/SKILL.md) | XiHe forecasts, output reuse, ocean figures and reports. |
+
+See the [Skill catalog](agent-skills/README.md) for detailed task descriptions, and the [usage guide](docs/README.md) for CLI parameters, examples and terminal replays.
 
 <a id="todo"></a>
 

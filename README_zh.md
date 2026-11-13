@@ -22,15 +22,11 @@
 
 OceanGraph 通过 Codex、Claude Code 和命令行提供海洋研究与预报工具。
 
-- **科研：**检索论文与新闻、对比研究想法、生成假设、核验科学主张。
-- **预报：**运行 XiHe 预测、绘制海洋场图件、准备有证据支撑的预报报告。
-
-提供一个统一入口和五个业务 Skill。完整功能见 [Skill 目录与任务说明](agent-skills/README_zh.md)，CLI 参数、使用例子和终端回放见[使用指南](docs/README_zh.md)。
-
 ## 📑 目录
 
 - [✨ 项目简介](#overview)
 - [🚀 快速开始](#quick-start)
+- [🧩 支持任务](#supported-tasks)
 - [📝 TODO](#todo)
 - [📄 License](#license)
 
@@ -91,6 +87,23 @@ $oceangraph-research 查找南海春季暖池形成与消退的研究，保存�
 Claude Code 将 `$oceangraph-research` 换成 `/oceangraph-research`。
 
 **预期结果：**得到包含来源引用的简短回答，以及保存的简报文件位置。
+
+<a id="supported-tasks"></a>
+
+## 🧩 支持任务
+
+提供一个统一入口和五个业务 Skill：
+
+| Skill | 支持的任务 |
+| --- | --- |
+| [`oceangraph`](agent-skills/oceangraph/SKILL.md) | 统一选择并衔接科研与预报任务。 |
+| [`oceangraph-research`](agent-skills/oceangraph-research/SKILL.md) | 论文／新闻检索、综述、事件调查与趋势分析。 |
+| [`oceangraph-idea-grounding`](agent-skills/oceangraph-idea-grounding/SKILL.md) | 已有工作对比与研究想法重叠检查。 |
+| [`oceangraph-idea-generate`](agent-skills/oceangraph-idea-generate/SKILL.md) | 假设生成、研究覆盖分析与观测规划。 |
+| [`oceangraph-claim-check`](agent-skills/oceangraph-claim-check/SKILL.md) | 文献主张核验与已批准分析验证。 |
+| [`oceangraph-forecast`](agent-skills/oceangraph-forecast/SKILL.md) | XiHe 预报、结果复用、海洋绘图与报告。 |
+
+详细任务说明见 [Skill 目录](agent-skills/README_zh.md)，CLI 参数、使用例子和终端回放见[使用指南](docs/README_zh.md)。
 
 <a id="todo"></a>
 
