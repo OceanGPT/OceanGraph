@@ -40,7 +40,7 @@ Use one unified entrypoint or five focused Skills. See the [Skill catalog and ta
 
 ### 1. Install
 
-Prepare **Python 3.10+** and an installed, authenticated Codex CLI or Claude Code.
+Prepare **Python 3.10+**. To use Agent Skills, also install and sign in to Codex CLI or Claude Code. Standalone [CLI usage](docs/README.md) does not require an agent.
 
 ```bash
 git clone https://github.com/OceanGPT/OceanGraph.git
@@ -66,7 +66,7 @@ OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
-XiHe tasks also need a Linux deployment, model weights and inputs. Follow the [forecast setup guide](agent-skills/oceangraph-forecast/SETUP.en.md) for the selected task.
+Running new XiHe forecasts also needs a Linux deployment, model weights and inputs. For reusing outputs or plotting, configure the selected stage using the [forecast setup guide](agent-skills/oceangraph-forecast/SETUP.en.md).
 
 ### 4. Use a Skill
 
@@ -81,6 +81,16 @@ python3 OceanGraph/scripts/connect-claude.py
 ```
 
 In agent chat, use `$oceangraph` in Codex or `/oceangraph` in Claude Code, followed by your request. For individual Skills and existing agent setups, see [installation and invocation](agent-skills/README.md#install).
+
+Try your first task in the agent chat:
+
+```text
+$oceangraph-research Find papers on South China Sea spring warm pool formation and decay and save a cited brief.
+```
+
+In Claude Code, replace `$oceangraph-research` with `/oceangraph-research`.
+
+**Expected result:** a short answer with source citations and the location of the saved brief.
 
 <a id="todo"></a>
 

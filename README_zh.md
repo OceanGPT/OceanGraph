@@ -40,7 +40,7 @@ OceanGraph 通过 Codex、Claude Code 和命令行提供海洋研究与预报工
 
 ### 1. 安装
 
-准备 **Python 3.10+**，并安装、登录 Codex CLI 或 Claude Code。
+准备 **Python 3.10+**。使用 Agent Skills 时，还需安装并登录 Codex CLI 或 Claude Code；只用[独立 CLI](docs/README_zh.md)时无需安装 Agent。
 
 ```bash
 git clone https://github.com/OceanGPT/OceanGraph.git
@@ -66,7 +66,7 @@ OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
-XiHe 任务还需自行准备 Linux 部署、模型权重与输入数据，按需查看[预报配置指南](agent-skills/oceangraph-forecast/SETUP.zh-CN.md)。
+运行新的 XiHe 预测还需自行准备 Linux 部署、模型权重与输入数据；复用结果或绘图时，按[预报配置指南](agent-skills/oceangraph-forecast/SETUP.zh-CN.md)中的对应阶段配置。
 
 ### 4. 调用 Skill
 
@@ -81,6 +81,16 @@ python3 OceanGraph/scripts/connect-claude.py
 ```
 
 进入 Agent 对话后，Codex 使用 `$oceangraph`，Claude Code 使用 `/oceangraph`，再附上任务需求。单独安装业务 Skill 或接入已有 Agent 环境，见[安装与调用说明](agent-skills/README_zh.md#install)。
+
+在 Agent 对话框中试一个任务：
+
+```text
+$oceangraph-research 查找南海春季暖池形成与消退的研究，保存一份带来源引用的简报。
+```
+
+Claude Code 将 `$oceangraph-research` 换成 `/oceangraph-research`。
+
+**预期结果：**得到包含来源引用的简短回答，以及保存的简报文件位置。
 
 <a id="todo"></a>
 
