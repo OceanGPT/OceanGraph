@@ -5,50 +5,73 @@
 <p align="center">Research evidence, scientific ideas, claim checking and ocean forecasts.</p>
 
 <p align="center">
+  <a href="http://111.228.56.206:8688/">🔑 Get API Token</a>
+  · <a href="agent-skills/README.md">🧩 Agent Skills</a>
+  · <a href="docs/README.md">📖 Usage Guide</a>
+</p>
+
+<p align="center">
   <img alt="Python" src="https://img.shields.io/badge/python-%3E%3D3.10-blue">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
   <img alt="Agents" src="https://img.shields.io/badge/agents-Codex%20%7C%20Claude%20Code-purple">
 </p>
 
+<a id="overview"></a>
+
 ## ✨ Overview
 
-OceanGraph provides a unified Skill and five focused entrypoints for research evidence, prior-art comparison, hypothesis development, claim checking and XiHe forecasting. The forecast Skill also supports plotting, numerical summaries and reports as individual tasks. Codex and Claude Code share the same Skill instructions and execution tools.
+OceanGraph brings ocean research and forecasting to Codex, Claude Code and the command line.
 
-**API access:** ask the OceanGraph maintainer for the public service/registration URL, then complete email verification to obtain your Token. If you already have a service address, the [API application guide](docs/README.md#api-access) provides an email-code helper. Put the address and Token in local `.env`. Only tasks that retrieve online evidence require this access.
+- **Research:** retrieve papers and news, compare ideas, develop hypotheses and check claims.
+- **Forecasting:** run XiHe forecasts, visualize ocean fields and prepare evidence-grounded reports.
 
-| Skill | Supported tasks |
-| --- | --- |
-| [`oceangraph`](agent-skills/oceangraph/SKILL.md) | Select the appropriate business Skill and coordinate tasks across stages. |
-| [`oceangraph-research`](agent-skills/oceangraph-research/SKILL.md) | Paper/news retrieval, literature synthesis, specific event investigations, and research/event trend reports. |
-| [`oceangraph-idea-grounding`](agent-skills/oceangraph-idea-grounding/SKILL.md) | Find prior work, compare method overlap, and describe differences and novelty boundaries. |
-| [`oceangraph-idea-generate`](agent-skills/oceangraph-idea-generate/SKILL.md) | Inspect research coverage gaps, generate testable hypotheses, and plan observations and data needs for saved hypotheses. |
-| [`oceangraph-claim-check`](agent-skills/oceangraph-claim-check/SKILL.md) | Assess support, counterexamples and scope conditions for scientific claims; validate the relation between approved data analyses and claims. |
-| [`oceangraph-forecast`](agent-skills/oceangraph-forecast/SKILL.md) | Access setup, preprocessing, single-day/multi-day XiHe forecasts, output validation and reuse, global/regional plots, numerical summaries, background evidence and forecast reports. |
+Use one unified entrypoint or five focused Skills. See the [Skill catalog and task descriptions](agent-skills/README.md) for capabilities, and the [usage guide](docs/README.md) for CLI parameters, examples and terminal replays.
 
-Browse the [Skill catalog](agent-skills/README.md) or the [usage guide, CLI parameters and demos](docs/README.md). Licensed under [MIT](LICENSE).
+## 📑 Table of Contents
+
+- [✨ Overview](#overview)
+- [🚀 Quick Start](#quick-start)
+- [🔑 Register an API Token](#api-token)
+- [📝 TODO](#todo)
+- [📄 License](#license)
 
 <a id="quick-start"></a>
 
-## 🚀 Quickstart
+## 🚀 Quick Start
 
-Prepare **Python 3.10+** and an installed, authenticated Codex CLI or Claude Code. XiHe tasks additionally need your own Linux deployment, weights and inputs; see [forecast setup](agent-skills/oceangraph-forecast/SETUP.en.md).
+### 1. Install
 
-Get the repository and create local configuration:
+Prepare **Python 3.10+** and an installed, authenticated Codex CLI or Claude Code.
 
 ```bash
 git clone https://github.com/OceanGPT/OceanGraph.git
 cd OceanGraph
+python3 -m pip install -e ./OceanGraph/oceangraph
 cp .env.example .env
 ```
 
-Fill in the service address and Token supplied to you:
+<a id="api-token"></a>
+
+### 2. Register an API Token
+
+Open the [OceanGraph API Token registration page](http://111.228.56.206:8688/), complete email verification and copy your personal Token. Online evidence retrieval requires this Token; local forecast operations use their own configuration.
+
+For the email-code CLI helper, see [API access and configuration](docs/README.md#api-access).
+
+### 3. Configure
+
+Set the following values in your local `.env`:
 
 ```dotenv
-OCEANGRAPH_API_BASE_URL=https://your-oceangraph-service.example
+OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
-Choose an agent. Its helper prepares the CLI, installs the six Skills and loads local configuration:
+XiHe tasks also need a Linux deployment, model weights and inputs. Follow the [forecast setup guide](agent-skills/oceangraph-forecast/SETUP.en.md) for the selected task.
+
+### 4. Use a Skill
+
+Choose your agent. The helper prepares the CLI, installs the six Skills and loads local configuration:
 
 ```bash
 # Codex
@@ -58,6 +81,19 @@ python3 OceanGraph/scripts/connect-codex.py
 python3 OceanGraph/scripts/connect-claude.py
 ```
 
-In the agent chat, invoke `$oceangraph` for Codex or `/oceangraph` for Claude Code, followed by your request. You can also invoke a focused Skill directly.
+In agent chat, use `$oceangraph` in Codex or `/oceangraph` in Claude Code, followed by your request. For individual Skills and existing agent setups, see [installation and invocation](agent-skills/README.md#install).
 
-To install only one entrypoint, add `--skill <name>` to the connection command. For example, `--skill oceangraph-forecast` installs the multi-task forecast Skill and does not require a retrieval Token just to start. Existing agent users can use the [standalone installer](agent-skills/README.md#install). Detailed task examples, configuration options and animations are in the [usage guide](docs/README.md).
+<a id="todo"></a>
+
+## 📝 TODO
+
+- [x] Provide ocean research CLI tools and portable Skills for Codex and Claude Code.
+- [x] Support XiHe forecasting and regional/global visualization.
+- [ ] Expand ocean knowledge, datasets and model adapters.
+- [ ] Add task benchmarks and forecast evaluation examples.
+
+<a id="license"></a>
+
+## 📄 License
+
+This project is licensed under the [MIT License](LICENSE).

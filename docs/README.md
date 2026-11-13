@@ -6,12 +6,12 @@
 
 ## API access and configuration
 
-Obtain the official service/registration URL from the maintainer. If the service supports the existing email-code endpoints, use this helper after installing the CLI. Only explicit `--send-code` requests an email; `--get-token` reads the code privately and saves the address and Token to local `.env` without printing the Token.
+Open the [OceanGraph API Token registration page](http://111.228.56.206:8688/), complete email verification and copy your Token. Alternatively, use the email-code helper after installing the CLI. Only explicit `--send-code` requests an email; `--get-token` reads the code privately and saves the address and Token to local `.env` without printing the Token.
 
 ```bash
 python3 -m pip install -e ./OceanGraph/oceangraph
-python3 scripts/get-api-token.py --base-url https://your-oceangraph-service.example --email YOUR_EMAIL --send-code
-python3 scripts/get-api-token.py --base-url https://your-oceangraph-service.example --email YOUR_EMAIL --get-token
+python3 scripts/get-api-token.py --base-url http://111.228.56.206:8688 --email YOUR_EMAIL --send-code
+python3 scripts/get-api-token.py --base-url http://111.228.56.206:8688 --email YOUR_EMAIL --get-token
 ```
 
 Research and forecast-context retrieval share `OCEANGRAPH_API_BASE_URL`, `OCEANGRAPH_API_KEY` and the HTTP client. Legacy `OCEANGRAPH_BASE_URL` and `OCEANGRAPH_TOKEN` remain accepted; populated canonical names take precedence. Set `OCEANGRAPH_LLM_BASE_URL`, `OCEANGRAPH_LLM_API_KEY` and `OCEANGRAPH_LLM_MODEL` for model-based CLI assessments when needed. Direct retrieval and host-agent synthesis do not require them.

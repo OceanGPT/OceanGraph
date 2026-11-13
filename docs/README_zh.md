@@ -6,12 +6,12 @@
 
 ## API 申请与配置
 
-从维护者获取正式公开的服务地址或注册入口。若服务支持现有邮箱验证码接口，可在安装 CLI 后使用下面的脚本。仅显式的 `--send-code` 会请求发送邮件；`--get-token` 隐藏输入验证码，并将地址和 Token 写入本地 `.env`，不会打印 Token。
+打开 [OceanGraph API Token 申请页面](http://111.228.56.206:8688/)，完成邮箱验证并复制 Token。也可在安装 CLI 后使用下面的邮箱验证码脚本。仅显式的 `--send-code` 会请求发送邮件；`--get-token` 隐藏输入验证码，并将地址和 Token 写入本地 `.env`，不会打印 Token。
 
 ```bash
 python3 -m pip install -e ./OceanGraph/oceangraph
-python3 scripts/get-api-token.py --base-url https://your-oceangraph-service.example --email YOUR_EMAIL --send-code
-python3 scripts/get-api-token.py --base-url https://your-oceangraph-service.example --email YOUR_EMAIL --get-token
+python3 scripts/get-api-token.py --base-url http://111.228.56.206:8688 --email YOUR_EMAIL --send-code
+python3 scripts/get-api-token.py --base-url http://111.228.56.206:8688 --email YOUR_EMAIL --get-token
 ```
 
 研究检索和预报背景检索共用 `OCEANGRAPH_API_BASE_URL`、`OCEANGRAPH_API_KEY` 以及 HTTP 客户端。旧的 `OCEANGRAPH_BASE_URL`、`OCEANGRAPH_TOKEN` 仍兼容；两者都有值时使用正式名称。模型科学判定工作流按需设置 `OCEANGRAPH_LLM_BASE_URL`、`OCEANGRAPH_LLM_API_KEY`、`OCEANGRAPH_LLM_MODEL`，直接检索和宿主 Agent 综合无需这三项。
