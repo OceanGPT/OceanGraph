@@ -4,8 +4,18 @@
 
 Describe an ocean research or forecasting goal to your agent. OceanGraph provides one unified entrypoint and five focused Skills for finding evidence, developing ideas, checking claims and working with forecasts. Codex and Claude Code share the same `SKILL.md` instructions.
 
+The two terminal replays below show the research and forecasting workflows with current Skill commands.
+
+### 1. Research evidence and a cited brief
+
 <p align="center">
-  <img src="../docs/assets/agent-skill-demo.gif" alt="OceanGraph Skills: task selection, cited research brief and South China Sea forecast figures" width="92%">
+  <img src="../docs/assets/oceangraph-research-terminal.gif" alt="Research terminal replay: oceangraph-research, paper evidence and a cited brief" width="92%">
+</p>
+
+### 2. XiHe forecasts and regional figures
+
+<p align="center">
+  <img src="../docs/assets/oceangraph-forecast-terminal.gif" alt="Forecast terminal replay: oceangraph-forecast, XiHe outputs and regional SST/current figures" width="92%">
 </p>
 
 ## Start Here

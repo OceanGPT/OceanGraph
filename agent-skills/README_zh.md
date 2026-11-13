@@ -4,8 +4,18 @@
 
 用自然语言向 Agent 描述海洋研究或预报目标。OceanGraph 提供一个统一入口和五个业务 Skill，覆盖证据检索、研究构思、主张核验与海洋预报。Codex 和 Claude Code 共用同一份 `SKILL.md` 任务指引。
 
+下面分别展示研究与预报两段终端回放，使用当前 Skill 调用指令。
+
+### 1. 研究证据与引用简报
+
 <p align="center">
-  <img src="../docs/assets/agent-skill-demo.gif" alt="OceanGraph Skills：选择任务、带引用的研究简报与南海预报图件" width="92%">
+  <img src="../docs/assets/oceangraph-research-terminal.gif" alt="研究终端回放：oceangraph-research、论文证据与引用简报" width="92%">
+</p>
+
+### 2. XiHe 预报与区域图件
+
+<p align="center">
+  <img src="../docs/assets/oceangraph-forecast-terminal.gif" alt="预报终端回放：oceangraph-forecast、XiHe 结果与区域海温及海流图" width="92%">
 </p>
 
 ## 从这里开始
