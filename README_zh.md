@@ -1,4 +1,4 @@
-<h1 align="center">OceanGraph: Research and Forecasting Skills for Ocean Science</h1>
+<h1 align="center">OceanGraph：面向海洋科学的研究与预报技能</h1>
 
 <p align="center">🌐 <a href="README.md">English</a></p>
 
