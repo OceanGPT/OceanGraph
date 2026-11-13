@@ -98,12 +98,14 @@ python3 scripts/forecast.py context --init-date 2024-03-20 --target-date 2024-03
 
 ### 科研检索与带来源的简报
 
-![OceanGraph Research](assets/oceangraph-research-demo.gif)
+Codex 使用 `$oceangraph-research`，Claude Code 使用 `/oceangraph-research`。动图展示当前检索命令、来源核对和带引用的研究简报。
+
+![OceanGraph 研究流程](assets/oceangraph-research-workflow.gif)
 
 ### XiHe 预报与区域绘图
 
-示例以 2024-03-20 起报，预报目标为 2024-03-21。动图后半段展示南海海温图，以及海面高度与表层海流图。
+Codex 使用 `$oceangraph-forecast`，Claude Code 使用 `/oceangraph-forecast`。示例复用以 2024-03-20 起报、目标为 2024-03-21 的结果，展示当前绘图入口、南海海温图及海面高度与表层海流图，也列出了可独立调用的预测命令。
 
-![OceanGraph Forecast](assets/oceanskill-forecast-demo.gif)
+![OceanGraph 预报流程](assets/oceangraph-forecast-workflow.gif)
 
 两张动图使用真实运行产物，配以示例提问，等待时间已压缩。

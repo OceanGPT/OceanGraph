@@ -98,12 +98,14 @@ See [report resources](../agent-skills/oceangraph-forecast/references/report.md)
 
 ### Research evidence and a cited brief
 
-![OceanGraph Research](assets/oceangraph-research-demo.gif)
+Invoke `$oceangraph-research` in Codex or `/oceangraph-research` in Claude Code. The demo shows the current retrieval command, source inspection and cited brief.
+
+![OceanGraph Research workflow](assets/oceangraph-research-workflow.gif)
 
 ### XiHe forecasting and regional figures
 
-The example uses initialization 2024-03-20 and target 2024-03-21. Its second half shows South China Sea SST and SSH/current figures.
+Invoke `$oceangraph-forecast` in Codex or `/oceangraph-forecast` in Claude Code. The example reuses outputs initialized on 2024-03-20 for target 2024-03-21, showing the current plotting entrypoint, South China Sea SST and SSH/current figures. It also shows the separate prediction command.
 
-![OceanGraph Forecast](assets/oceanskill-forecast-demo.gif)
+![OceanGraph Forecast workflow](assets/oceangraph-forecast-workflow.gif)
 
 Both GIFs use real run artifacts with illustrative prompts and compressed waits.
