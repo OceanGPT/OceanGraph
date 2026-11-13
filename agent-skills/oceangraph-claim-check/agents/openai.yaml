@@ -1,0 +1,4 @@
+interface:
+  display_name: "OceanGraph Claim Checking"
+  short_description: "Assess claims using literature and approved data analysis"
+  default_prompt: "Use $oceangraph-claim-check to help with my ocean-science task."

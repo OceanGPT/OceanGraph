@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--installed', action='store_true', help='Test the installed wheel rather than src/.')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
+    family = root if (root / "agent-skills/catalog.json").is_file() else root.parent
     env = {k: v for k, v in os.environ.items() if not k.startswith('OCEANGRAPH_')}
     # Proxies are preserved. All work below is offline or direct localhost HTTP.
     if args.installed:
@@ -58,10 +59,11 @@ def main():
             # Both agent launchers can prepare standalone Skills without a token,
             # model, shell exports or changes to this distribution directory.
             codex_root = tmp / 'codex-checkout'
-            shutil.copytree(root / 'agent-skills', codex_root / 'agent-skills')
+            shutil.copytree(family / 'agent-skills', codex_root / 'agent-skills')
             (codex_root / 'scripts').mkdir()
             shutil.copyfile(root / 'scripts/connect-codex.py', codex_root / 'scripts/connect-codex.py')
             shutil.copyfile(root / 'scripts/connect-claude.py', codex_root / 'scripts/connect-claude.py')
+            shutil.copyfile(family / 'scripts/install-skills.py', codex_root / 'scripts/install-skills.py')
             codex_env = dict(env, OCEANGRAPH_NETWORK_POLICY='offline', PIP_NO_INDEX='1')
             for agent, directory in (('codex', '.agents'), ('claude', '.claude')):
                 setup = subprocess.run([sys.executable, str(codex_root / f'scripts/connect-{agent}.py'),
@@ -71,6 +73,9 @@ def main():
                 skill = codex_root / directory / 'skills/oceangraph-research'
                 assert (skill / 'SKILL.md').is_file() and (skill / 'references/commands.md').is_file()
                 assert (skill / 'references/retrieval.md').is_file()
+                assert (codex_root / directory / 'skills/oceangraph/SKILL.md').is_file()
+                assert (codex_root / directory / 'skills/oceangraph-forecast/scripts/visualizer.py').is_file()
+                assert len(list((codex_root / directory / 'skills').glob('*/SKILL.md'))) == 6
                 checks += [f'one-command {agent} setup without model calls']
             # Empty Resource export exercises persistence without retrieving or inventing evidence.
             first = run(common + ['session', 'release-check', 'Export resource', '--json'])

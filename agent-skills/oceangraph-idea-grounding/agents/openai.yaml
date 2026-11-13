@@ -1,0 +1,4 @@
+interface:
+  display_name: "OceanGraph Idea Grounding"
+  short_description: "Compare research ideas with traceable prior work"
+  default_prompt: "Use $oceangraph-idea-grounding to help with my ocean-science task."

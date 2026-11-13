@@ -1,0 +1,48 @@
+{
+  "version": "2.0",
+  "default_skill": "oceangraph",
+  "skills": [
+    {
+      "name": "oceangraph",
+      "title": "OceanGraph",
+      "summary": "Choose and combine ocean research and forecast tasks",
+      "includes": [
+        "oceangraph-research",
+        "oceangraph-idea-grounding",
+        "oceangraph-idea-generate",
+        "oceangraph-claim-check",
+        "oceangraph-forecast"
+      ]
+    },
+    {
+      "name": "oceangraph-research",
+      "title": "OceanGraph Research",
+      "summary": "Retrieve evidence and synthesize ocean research findings",
+      "includes": []
+    },
+    {
+      "name": "oceangraph-idea-grounding",
+      "title": "OceanGraph Idea Grounding",
+      "summary": "Compare research ideas with traceable prior work",
+      "includes": []
+    },
+    {
+      "name": "oceangraph-idea-generate",
+      "title": "OceanGraph Idea Generation",
+      "summary": "Develop hypotheses, coverage maps and observation plans",
+      "includes": []
+    },
+    {
+      "name": "oceangraph-claim-check",
+      "title": "OceanGraph Claim Checking",
+      "summary": "Assess claims using literature and approved data analysis",
+      "includes": []
+    },
+    {
+      "name": "oceangraph-forecast",
+      "title": "OceanGraph Forecast",
+      "summary": "Run XiHe forecasts, figures and grounded forecast reports",
+      "includes": []
+    }
+  ]
+}

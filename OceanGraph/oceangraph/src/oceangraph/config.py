@@ -114,9 +114,10 @@ def load_config(
     base_url = (
         api_base_url
         or environment.get("OCEANGRAPH_API_BASE_URL")
+        or environment.get("OCEANGRAPH_BASE_URL")
         or DEFAULT_API_BASE_URL
     ).rstrip("/")
-    key = api_key if api_key is not None else environment.get("OCEANGRAPH_API_KEY", "")
+    key = api_key if api_key is not None else (environment.get("OCEANGRAPH_API_KEY") or environment.get("OCEANGRAPH_TOKEN", ""))
     if offline is not None:
         network_policy = "offline" if offline else "online"
     else:

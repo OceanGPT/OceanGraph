@@ -1,0 +1,4 @@
+interface:
+  display_name: "OceanGraph"
+  short_description: "Choose and combine ocean research and forecast tasks"
+  default_prompt: "Use $oceangraph to help with my ocean-science task."

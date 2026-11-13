@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import getpass
+import importlib.util
 import os
 from pathlib import Path
 import re
@@ -18,9 +19,14 @@ import venv
 
 ROOT = Path(__file__).resolve().parents[1]
 AGENTS = {
-    "codex": {"name": "Codex", "directory": ".agents", "invoke": "$oceangraph-research"},
-    "claude": {"name": "Claude Code", "directory": ".claude", "invoke": "/oceangraph-research"},
+    "codex": {"name": "Codex", "directory": ".agents", "invoke": "$"},
+    "claude": {"name": "Claude Code", "directory": ".claude", "invoke": "/"},
 }
+
+
+def family_root(root):
+    root = Path(root)
+    return root if (root / "agent-skills/catalog.json").is_file() else root.parent
 
 
 def load_environment(path, inherited):
@@ -34,7 +40,7 @@ def load_environment(path, inherited):
         match = re.fullmatch(r"\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)", line)
         if not match:
             raise ValueError(f"Invalid configuration syntax at line {number}; use KEY=value.")
-        if not match[1].startswith("OCEANGRAPH_"):
+        if not match[1].startswith(("OCEANGRAPH_", "OFR_", "XIHE_", "SERVER_", "OCEAN_FORECAST_")):
             continue
         try:
             values = shlex.split(match[2], comments=True)
@@ -81,7 +87,15 @@ def files_in(directory):
     return result
 
 
-def install_skill(root, replace=False, *, agent="codex"):
+def install_skill(root, replace=False, *, agent="codex", skill="oceangraph"):
+    family = family_root(root)
+    if (family / "agent-skills/catalog.json").is_file():
+        path = family / "scripts/install-skills.py"
+        spec = importlib.util.spec_from_file_location("oceangraph_skill_installer", path)
+        installer = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(installer)
+        result = installer.install(family, agent=agent, skills=[skill], project_dir=family, replace=replace)
+        return Path(next(row["path"] for row in result["skills"] if row["name"] == skill))
     location = AGENTS[agent]["directory"]
     source = root / f"agent-skills/{agent}/oceangraph-research"
     shared = root / "agent-skills/shared/oceangraph-research/references"
@@ -171,19 +185,24 @@ def main(argv=None, *, root=ROOT, inherited=None, agent="codex"):
     parser.add_argument("--env-file", type=Path, help="Read a different dotenv file instead of the project's .env.")
     parser.add_argument("--python", type=Path, help="Use an existing Python environment instead of the project's .venv.")
     parser.add_argument("--replace-skill", action="store_true", help="Back up an existing different Skill before replacing it.")
+    parser.add_argument("--skill", default="oceangraph", help="Skill to install and invoke; the default includes all six.")
     parser.add_argument("agent_args", nargs=argparse.REMAINDER, help=f"Optional {name} arguments after --.")
     args = parser.parse_args(argv)
     try:
         if sys.version_info < (3, 9):
             raise ValueError("Python 3.9 or newer is required.")
         inherited = dict(os.environ if inherited is None else inherited)
-        env_file = args.env_file or Path(inherited.get("OCEANGRAPH_ENV_FILE", ".env"))
-        env_file = Path(os.path.abspath(root / env_file))
+        family = family_root(root)
+        default_env = family / ".env"
+        if not default_env.exists() and (root / ".env").is_file():
+            default_env = root / ".env"
+        env_file = args.env_file or Path(inherited.get("OCEANGRAPH_ENV_FILE", str(default_env)))
+        env_file = Path(os.path.abspath(family / env_file))
         environment = load_environment(env_file, inherited)
         executable = shutil.which(agent, path=environment.get("PATH", ""))
         if not args.setup_only and not executable:
             raise ValueError(f"{name} CLI was not found on PATH. Install {name} CLI first, or use --setup-only to prepare the project.")
-        if not environment.get("OCEANGRAPH_API_KEY", "").strip() and environment.get("OCEANGRAPH_NETWORK_POLICY") != "offline":
+        if args.skill != "oceangraph-forecast" and not (environment.get("OCEANGRAPH_API_KEY") or environment.get("OCEANGRAPH_TOKEN", "")).strip() and environment.get("OCEANGRAPH_NETWORK_POLICY") != "offline":
             if not sys.stdin.isatty():
                 raise ValueError("Set OCEANGRAPH_API_KEY in .env, or run this command in a terminal to enter it privately.")
             token = getpass.getpass("OceanGraph API token (hidden; saved to the local configuration): ").strip()
@@ -198,24 +217,25 @@ def main(argv=None, *, root=ROOT, inherited=None, agent="codex"):
         environment["OCEANGRAPH_ENV_FILE"] = str(env_file)
         if agent == "codex":
             prepare_python(root, python, environment)
-            install_skill(root, args.replace_skill)
+            install_skill(root, args.replace_skill, skill=args.skill)
         else:
             prepare_python(root, python, environment, agent=agent)
-            install_skill(root, args.replace_skill, agent=agent)
-        print("OceanGraph CLI and oceangraph-research Skill are ready.")
+            install_skill(root, args.replace_skill, agent=agent, skill=args.skill)
+        print("OceanGraph CLI and " + args.skill + " are ready.")
         print(f"{name} provides the model, plans searches and writes the synthesis; OceanGraph API credentials authorize evidence retrieval.")
         complete = all(environment.get(key, "").strip() for key in (
             "OCEANGRAPH_LLM_BASE_URL", "OCEANGRAPH_LLM_API_KEY", "OCEANGRAPH_LLM_MODEL"))
         print("Optional OceanGraph model tasks: " + ("configured." if complete else f"not configured; not required for {name} evidence retrieval."))
-        print(f"In {name}, use {host['invoke']} followed by your research question.")
+        print(f"In {name}, use {host['invoke']}{args.skill} followed by your task.")
         if os.name != "nt":
-            print("Project command: ./scripts/oceangraph-local (also works when oceangraph is not on the shell PATH).")
+            prefix = "./scripts/oceangraph-local" if family == root else "./OceanGraph/scripts/oceangraph-local"
+            print(f"Project command: {prefix} (also works when oceangraph is not on the shell PATH).")
         if args.setup_only:
             print(f"Setup complete. Run this command without --setup-only to start {name} with the configuration loaded.")
             return 0
         print(f"Starting {name} in the OceanGraph project...", flush=True)
         arguments = args.agent_args[1:] if args.agent_args[:1] == ["--"] else args.agent_args
-        return subprocess.call([executable, *arguments], cwd=root, env=environment)
+        return subprocess.call([executable, *arguments], cwd=family, env=environment)
     except (ValueError, OSError, EOFError) as error:
         print("Setup error: " + str(error), file=sys.stderr)
         return 2

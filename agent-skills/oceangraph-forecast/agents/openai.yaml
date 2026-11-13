@@ -1,0 +1,4 @@
+interface:
+  display_name: "OceanGraph Forecast"
+  short_description: "Run XiHe forecasts, figures and grounded forecast reports"
+  default_prompt: "Use $oceangraph-forecast to help with my ocean-science task."

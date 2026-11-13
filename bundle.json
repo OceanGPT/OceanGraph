@@ -1,27 +1,29 @@
 {
-  "format_version": "1.0",
-  "components": [
-    {
-      "name": "OceanGraph",
-      "path": "OceanGraph",
-      "python_minimum": "3.9",
-      "cli": "oceangraph",
-      "skill": "oceangraph-research",
-      "codex_connector": "scripts/connect-codex.py",
-      "claude_connector": "scripts/connect-claude.py"
-    },
-    {
-      "name": "OceanSkill",
-      "path": "oceanskill",
-      "python_minimum": "3.10",
-      "skill": "oceanskill",
-      "entry": "SKILL.md",
-      "forecast_cli": "scripts/xihe_inference_engine.py",
-      "visualization_cli": "scripts/visualizer.py"
-    }
+  "format_version": "2.0",
+  "skills_root": "agent-skills",
+  "default_skill": "oceangraph",
+  "skill_count": 6,
+  "skills": [
+    "oceangraph",
+    "oceangraph-research",
+    "oceangraph-idea-grounding",
+    "oceangraph-idea-generate",
+    "oceangraph-claim-check",
+    "oceangraph-forecast"
   ],
-  "shared_workflow": false,
+  "hosts": [
+    "codex",
+    "claude"
+  ],
+  "cli": {
+    "package": "OceanGraph/oceangraph",
+    "command": "oceangraph"
+  },
+  "forecast": "agent-skills/oceangraph-forecast",
+  "shared_http_client": "oceangraph.client.OceanGraphClient",
   "readme": "README.md",
-  "configuration": "user supplied; all credential and endpoint fields are blank",
-  "readme_zh": "README_zh.md"
+  "readme_zh": "README_zh.md",
+  "usage": "docs/README.md",
+  "usage_zh": "docs/README_zh.md",
+  "configuration": "user supplied; credential templates are blank"
 }

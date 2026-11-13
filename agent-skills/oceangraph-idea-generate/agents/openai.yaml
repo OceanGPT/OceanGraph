@@ -1,0 +1,4 @@
+interface:
+  display_name: "OceanGraph Idea Generation"
+  short_description: "Develop hypotheses, coverage maps and observation plans"
+  default_prompt: "Use $oceangraph-idea-generate to help with my ocean-science task."

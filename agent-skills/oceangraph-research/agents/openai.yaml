@@ -1,0 +1,4 @@
+interface:
+  display_name: "OceanGraph Research"
+  short_description: "Retrieve evidence and synthesize ocean research findings"
+  default_prompt: "Use $oceangraph-research to help with my ocean-science task."

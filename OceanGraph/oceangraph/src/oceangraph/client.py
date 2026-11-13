@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
 import requests
+import time
 from urllib.parse import urlsplit
 
 from .config import OceanGraphConfig
@@ -77,13 +78,37 @@ class OceanGraphClient:
             raise OceanGraphClientError(
                 "OCEANGRAPH_API_KEY is required for search commands."
             )
-        url = self._endpoint_url(endpoint)
         body: Dict[str, Any] = {"query": query, "top_k": int(top_k)}
         if extra_body:
             body.update({key: value for key, value in extra_body.items() if value not in (None, "", [])})
-        headers = self._auth_headers()
-        response = self._session.post(url, json=body, headers=headers, timeout=self.config.timeout)
-        return OceanGraphResponse(response.status_code, _decode_response(response), _request_id(response))
+        return self.post_json(endpoint, body, auth_token=self.config.api_key)
+
+    def post_json(self, endpoint: str, body: Dict[str, Any], *, auth_token: Optional[str] = None,
+                  max_retries: int = 1, retry_base_seconds: float = 1.0,
+                  strict_json: bool = False) -> OceanGraphResponse:
+        """Shared JSON transport for research searches and forecast context/auth."""
+        self._require_network()
+        url = self._endpoint_url(endpoint)
+        headers = {"Content-Type": "application/json"}
+        if auth_token:
+            headers["Authorization"] = "Bearer " + auth_token
+        attempts = max(1, int(max_retries))
+        for attempt in range(attempts):
+            try:
+                response = self._session.post(url, json=body, headers=headers, timeout=self.config.timeout)
+            except requests.RequestException:
+                if attempt + 1 == attempts:
+                    raise
+            else:
+                if response.status_code not in {429, 500, 502, 503, 504} or attempt + 1 == attempts:
+                    try:
+                        data = response.json()
+                    except ValueError:
+                        if strict_json:
+                            raise OceanGraphClientError("OceanGraph returned a non-JSON response.")
+                        data = {"text": response.text}
+                    return OceanGraphResponse(response.status_code, data, _request_id(response))
+            time.sleep(max(0.0, retry_base_seconds) * (2 ** attempt))
 
     def _require_network(self) -> None:
         if not self.config.allows_network:
