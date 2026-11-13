@@ -31,7 +31,6 @@ OceanGraph 通过 Codex、Claude Code 和命令行提供海洋研究与预报工
 
 - [✨ 项目简介](#overview)
 - [🚀 快速开始](#quick-start)
-- [🔑 注册 API Token](#api-token)
 - [📝 TODO](#todo)
 - [📄 License](#license)
 

@@ -31,7 +31,6 @@ Use one unified entrypoint or five focused Skills. See the [Skill catalog and ta
 
 - [✨ Overview](#overview)
 - [🚀 Quick Start](#quick-start)
-- [🔑 Register an API Token](#api-token)
 - [📝 TODO](#todo)
 - [📄 License](#license)
 
