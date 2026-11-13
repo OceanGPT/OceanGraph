@@ -20,7 +20,7 @@
 
 ## ✨ Overview
 
-OceanGraph brings ocean research and forecasting to Codex, Claude Code and the command line.
+OceanGraph brings ocean research and forecasting to Codex, Claude Code and the command line. It supports paper and news retrieval, research idea analysis, scientific claim checking, XiHe ocean forecasts, regional visualization and report generation.
 
 ## 📑 Table of Contents
 

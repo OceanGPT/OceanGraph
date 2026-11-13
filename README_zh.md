@@ -20,7 +20,7 @@
 
 ## ✨ 项目简介
 
-OceanGraph 通过 Codex、Claude Code 和命令行提供海洋研究与预报工具。
+OceanGraph 通过 Codex、Claude Code 和命令行提供海洋研究与预报工具。支持论文与新闻检索、研究想法分析、科学主张核验，以及 XiHe 海洋预报、区域绘图和报告生成。
 
 ## 📑 目录
 
