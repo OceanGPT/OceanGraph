@@ -3,10 +3,10 @@
 <p align="center">连接专业知识、科学模型与科研工具，让自然语言问题走向有依据的研究产出。</p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
-  <a href="http://111.228.56.206:8688/">获取 API Token</a> ·
-  <a href="#quick-start">快速开始</a> ·
-  <a href="docs/README_zh.md">使用指南</a>
+  <a href="README.md">🌐 English</a> ·
+  <a href="http://111.228.56.206:8688/">🔑 获取 API Token</a> ·
+  <a href="#quick-start">🚀 快速开始</a> ·
+  <a href="docs/README_zh.md">📖 使用指南</a>
 </p>
 
 <p align="center">
@@ -17,17 +17,17 @@
 
 <a id="overview"></a>
 
-## 为什么需要 OceanGraph？
+## ✨ 为什么需要 OceanGraph？
 
 海洋研究需要连接文献证据、观测数据与专业模型。**OceanGraph 面向海洋科学提供研究与预报工具**：以海洋知识图谱及其检索服务提供专业证据，通过 Agent Skills 组织研究任务，并结合 XiHe 开展预报、绘图与报告准备。
 
 研究人员可以在 **Codex 或 Claude Code** 中用自然语言描述目标、补充条件和审阅结果，也可以通过独立 CLI 调用工具。本仓库提供 CLI、Skills 和本地工作流；在线文献与新闻检索使用托管服务。
 
-[核心能力](#supported-tasks) · [快速开始](#quick-start) · [专业知识与证据](#knowledge) · [模型与工具协同](#models) · [进阶研究任务](#research-workflows) · [文档导航](#documentation) · [路线图](#todo)
+[🧩 核心能力](#supported-tasks) · [🚀 快速开始](#quick-start) · [🌊 专业知识与证据](#knowledge) · [🤝 模型与工具协同](#models) · [🔬 进阶研究任务](#research-workflows) · [📖 文档导航](#documentation) · [📝 路线图](#todo)
 
 <a id="supported-tasks"></a>
 
-## 核心能力概览
+## 🧩 核心能力概览
 
 OceanGraph 提供 **一个统一入口与五个业务 Skill**。直接调用 [`oceangraph`](agent-skills/oceangraph/SKILL.md) 可让 Agent 选择并衔接任务，也可以按目标指定业务 Skill：
 
@@ -41,7 +41,7 @@ OceanGraph 提供 **一个统一入口与五个业务 Skill**。直接调用 [`o
 
 <a id="quick-start"></a>
 
-## 快速开始
+## 🚀 快速开始
 
 先完成一个文献检索任务，再按需要配置预报与其他研究流程。推荐 **Python 3.10+**；使用 Skills 时，需要已安装并登录 **Codex CLI 或 Claude Code**。以下终端命令以 Linux/macOS 为例。
 
@@ -98,7 +98,7 @@ Claude Code 使用 `/oceangraph-research` 代替 `$oceangraph-research`。
 
 <a id="knowledge"></a>
 
-## 让专业知识进入研究过程
+## 🌊 让专业知识进入研究过程
 
 OceanGraph 将海洋概念、科学文献与新闻事件关联起来，为研究问题提供可追溯的知识与证据。围绕具体主题，研究工具可以检索论文和新闻，整理已有发现、研究分歧与适用条件，并将来源保留在简报或结构化产物中。
 
@@ -115,7 +115,7 @@ $oceangraph-research 查找南海春季暖池形成与消退的研究，
 
 <a id="models"></a>
 
-## 让通用 Agent 与专业模型协同
+## 🤝 让通用 Agent 与专业模型协同
 
 OceanGraph 通过 Skills 连接通用 Agent、海洋专业模型与科研工具，支持研究分析、海洋预报、可视化与报告生成。
 
@@ -134,7 +134,7 @@ $oceangraph-forecast 使用我已有的南海预报文件，绘制目标日期�
 
 <a id="research-workflows"></a>
 
-## 进阶研究任务
+## 🔬 进阶研究任务
 
 得到初步证据后，可以进一步比较研究想法、生成假设或核验判断。以下请求用于 Codex；Claude Code 将 Skill 名称前的 `$` 换为 `/`。
 
@@ -169,7 +169,7 @@ $oceangraph-claim-check 核验“海洋热浪会导致所有珊瑚死亡”，
 
 <a id="documentation"></a>
 
-## 文档导航
+## 📖 文档导航
 
 | 使用场景 | 相关文档 |
 | --- | --- |
@@ -181,7 +181,7 @@ $oceangraph-claim-check 核验“海洋热浪会导致所有珊瑚死亡”，
 
 <a id="todo"></a>
 
-## 路线图
+## 📝 路线图
 
 - [x] 提供海洋科研 CLI，以及适用于 Codex 和 Claude Code 的 Skills。
 - [x] 支持 XiHe 预报、结果复用与区域／全球绘图。
@@ -194,6 +194,6 @@ $oceangraph-claim-check 核验“海洋热浪会导致所有珊瑚死亡”，
 
 <a id="license"></a>
 
-## License
+## 📄 License
 
 本项目采用 [MIT License](LICENSE)。

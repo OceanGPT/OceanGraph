@@ -3,10 +3,10 @@
 <p align="center">Connect domain knowledge, scientific models and research tools to turn questions into evidence-backed outputs.</p>
 
 <p align="center">
-  <a href="README_zh.md">简体中文</a> ·
-  <a href="http://111.228.56.206:8688/">Get API Token</a> ·
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="docs/README.md">Usage Guide</a>
+  <a href="README_zh.md">🌐 简体中文</a> ·
+  <a href="http://111.228.56.206:8688/">🔑 Get API Token</a> ·
+  <a href="#quick-start">🚀 Quick Start</a> ·
+  <a href="docs/README.md">📖 Usage Guide</a>
 </p>
 
 <p align="center">
@@ -17,17 +17,17 @@
 
 <a id="overview"></a>
 
-## Why OceanGraph?
+## ✨ Why OceanGraph?
 
 Ocean research connects literature evidence, observations and specialized models. **OceanGraph provides research and forecasting tools for ocean science:** its knowledge graph and retrieval service supply domain evidence, Agent Skills organize research tasks, and XiHe supports forecasting, visualization and report preparation.
 
 Researchers can describe goals, add constraints and review results in **Codex or Claude Code**, or call tools through the standalone CLI. This repository provides the CLI, Skills and local workflows; online literature and news retrieval use the hosted service.
 
-[Capabilities](#supported-tasks) · [Quick Start](#quick-start) · [Knowledge and evidence](#knowledge) · [Models and tools](#models) · [Further research tasks](#research-workflows) · [Documentation](#documentation) · [Roadmap](#todo)
+[🧩 Capabilities](#supported-tasks) · [🚀 Quick Start](#quick-start) · [🌊 Knowledge and evidence](#knowledge) · [🤝 Models and tools](#models) · [🔬 Further research tasks](#research-workflows) · [📖 Documentation](#documentation) · [📝 Roadmap](#todo)
 
 <a id="supported-tasks"></a>
 
-## Capabilities at a Glance
+## 🧩 Capabilities at a Glance
 
 OceanGraph provides **one unified entrypoint and five focused Skills**. Use [`oceangraph`](agent-skills/oceangraph/SKILL.md) to let the agent select and coordinate tasks, or choose a focused Skill:
 
@@ -41,7 +41,7 @@ OceanGraph provides **one unified entrypoint and five focused Skills**. Use [`oc
 
 <a id="quick-start"></a>
 
-## Quick Start
+## 🚀 Quick Start
 
 Start with literature retrieval, then configure forecasting or other research workflows as needed. **Python 3.10+ is recommended.** For Skills, install and sign in to **Codex CLI or Claude Code** first. The terminal commands below target Linux/macOS.
 
@@ -98,7 +98,7 @@ This direct retrieval and host-agent synthesis path needs only the configuration
 
 <a id="knowledge"></a>
 
-## Bring Domain Knowledge into Research
+## 🌊 Bring Domain Knowledge into Research
 
 OceanGraph connects ocean concepts, scientific literature and news events to provide traceable knowledge and evidence. Research tools retrieve papers and news about a topic, organize findings, disagreements and scope conditions, and retain sources in briefs or structured artifacts.
 
@@ -115,7 +115,7 @@ Summarize the main mechanisms and disagreements, and save a cited brief.
 
 <a id="models"></a>
 
-## Connect General Agents with Specialized Models
+## 🤝 Connect General Agents with Specialized Models
 
 OceanGraph Skills connect general agents, specialized ocean models and research tools to support research analysis, ocean forecasting, visualization and report generation.
 
@@ -135,7 +135,7 @@ See the [forecast setup guide](agent-skills/oceangraph-forecast/SETUP.en.md) for
 
 <a id="research-workflows"></a>
 
-## Further Research Tasks
+## 🔬 Further Research Tasks
 
 With initial evidence in hand, compare an idea with prior work, develop hypotheses or check a claim. These requests use Codex syntax; replace the initial `$` with `/` in Claude Code.
 
@@ -173,7 +173,7 @@ Structured tasks check inputs such as an existing Workspace, Hypothesis Card or 
 
 <a id="documentation"></a>
 
-## Documentation
+## 📖 Documentation
 
 | Use case | Documentation |
 | --- | --- |
@@ -185,7 +185,7 @@ Structured tasks check inputs such as an existing Workspace, Hypothesis Card or 
 
 <a id="todo"></a>
 
-## Roadmap
+## 📝 Roadmap
 
 - [x] Provide ocean research CLI tools and Skills for Codex and Claude Code.
 - [x] Support XiHe forecasts, output reuse and regional/global visualization.
@@ -198,6 +198,6 @@ Building on these knowledge, model and tool capabilities, future work will also 
 
 <a id="license"></a>
 
-## License
+## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
