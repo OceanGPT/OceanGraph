@@ -1,143 +1,129 @@
-# OceanGraph Agent Skill Pack
+# OceanGraph Agent Skills 使用指南
 
-[English](README.md) | [简体中文](README_zh.md)
+[English](README.md) · [项目首页](../README_zh.md) · [配置与 CLI](../docs/README_zh.md)
 
-用自然语言向 Agent 描述海洋研究或预报目标。OceanGraph 提供一个统一入口和五个业务 Skill，覆盖证据检索、研究构思、主张核验与海洋预报。Codex 和 Claude Code 共用同一份 `SKILL.md` 任务指引。
+OceanGraph 提供一个统一入口和五个业务 Skill，供 Codex 与 Claude Code 调用。本文帮助你选择任务、准备输入并发送请求。初次使用推荐先完成[首页快速开始](../README_zh.md#quick-start)，效果演示也位于首页。
 
-下面分别展示研究与预报两段终端回放，使用当前 Skill 调用指令。
+[选择任务](#choose) · [安装与更新](#install) · [调用示例](#examples) · [执行与产出](#outputs)
 
-### 1. 研究证据与引用简报
+<a id="choose"></a>
 
-<p align="center">
-  <img src="../docs/assets/oceangraph-research-terminal.gif" alt="研究终端回放：oceangraph-research、论文证据与引用简报" width="92%">
-</p>
+## 选择任务并准备输入
 
-### 2. XiHe 预报与区域图件
+| 你的目标 | Skill | 需要提供 | 主要产出 |
+| --- | --- | --- | --- |
+| 组织多个研究或预报阶段 | [`oceangraph`](oceangraph/SKILL.md) | 研究目标、范围与已有材料；各阶段按任务检查依赖。 | 任务选择与阶段衔接。 |
+| 查论文、写综述、调查事件或趋势 | [`oceangraph-research`](oceangraph-research/SKILL.md) | 主题或事件、区域和时间范围，以及检索服务配置。 | 来源证据、引用简报、综述或调查报告。 |
+| 比较想法与已有工作 | [`oceangraph-idea-grounding`](oceangraph-idea-grounding/SKILL.md) | 研究对象、拟用方法、数据与希望比较的差异。 | 已有工作对照、重叠风险与证据缺口。 |
+| 生成假设、分析覆盖或规划观测 | [`oceangraph-idea-generate`](oceangraph-idea-generate/SKILL.md) | 所选操作需要的研究证据、Workspace 或已保存的假设卡。 | 假设卡、研究覆盖分析或观测计划。 |
+| 核验主张或分析结果 | [`oceangraph-claim-check`](oceangraph-claim-check/SKILL.md) | 明确的主张；分析验证还需数据集匹配、已批准分析计划与结果。 | 支持／反对证据、适用条件或分析与主张关系的验证报告。 |
+| 预测、复用结果、绘图或准备报告 | [`oceangraph-forecast`](oceangraph-forecast/SKILL.md) | 区域、起报／目标日期、变量、已有文件与所需执行阶段。 | 预报场、图件、数值摘要、背景证据或报告。 |
 
-<p align="center">
-  <img src="../docs/assets/oceangraph-forecast-terminal.gif" alt="预报终端回放：oceangraph-forecast、XiHe 结果与区域海温及海流图" width="92%">
-</p>
-
-## 从这里开始
-
-1. 按下表选择想要的结果；也可以选择 `oceangraph`，由 Agent 分配任务。
-2. [安装](#install)所选 Skill，并在仓库中准备 CLI。
-3. 在仓库目录启动新的 Agent 会话，说明目标、区域、日期和已有输入。
-
-### 按任务配置
-
-Agent 会先检查现有配置，再询问当前操作缺少的输入。服务 Token 的申请和保存方式见 [API 申请与配置](../docs/README_zh.md#api-access)。
-
-| 操作 | 需要准备的内容 |
-| --- | --- |
-| 论文／新闻检索、已有工作对比 | `OCEANGRAPH_API_BASE_URL` 与 `OCEANGRAPH_API_KEY`。 |
-| 结构化假设生成或模型评估 | 已有 Workspace，以及所选流程需要的服务和模型配置。 |
-| 覆盖缺口分析、观测规划 | 已保存的 Workspace 或 Hypothesis Card；按具体操作检查依赖。 |
-| 本地分析与主张的关系验证 | Claim、数据集匹配、已批准分析计划和分析结果文件。 |
-| 预报与绘图 | 预测需要 SSH、XiHe 模型和输入数据；复用已有结果绘图需要对应数据和绘图环境。 |
-
-## 按目标选择 Skill
-
-| 你想要…… | 选择 | 得到什么 |
-| --- | --- | --- |
-| 描述一个涉及多个任务的目标 | [`oceangraph`](oceangraph/SKILL.md) | 选择合适任务，衔接多个业务 Skill。 |
-| 查论文／新闻、梳理主题或调查事件 | [`oceangraph-research`](oceangraph-research/SKILL.md) | 检索证据、带引用的综述、事件调查或趋势报告。 |
-| 对比一个想法与已有工作 | [`oceangraph-idea-grounding`](oceangraph-idea-grounding/SKILL.md) | 已有工作对照、重叠风险和仍需补充证据的问题。 |
-| 生成假设、检查覆盖缺口或规划观测 | [`oceangraph-idea-generate`](oceangraph-idea-generate/SKILL.md) | Hypothesis Card、Workspace 覆盖图或观测计划。 |
-| 核验科学主张或已有批准的本地分析 | [`oceangraph-claim-check`](oceangraph-claim-check/SKILL.md) | 支持／反对证据与适用条件，或分析与主张关系的验证报告。 |
-| 做预测、复用结果、绘图或准备预报报告 | [`oceangraph-forecast`](oceangraph-forecast/SKILL.md) | 预处理输入、XiHe 预报、区域／全球图件、数值摘要、背景证据或报告。 |
-
-## 执行流程与证据
-
-Agent 选择已有工具，读取保存的结果，再据此组织所需交付物。结构化任务保留各自的输入要求和产物格式。
-
-| Skill | 执行路径 |
-| --- | --- |
-| `oceangraph` | 分配给对应业务 Skill，按需求衔接多个阶段。 |
-| `oceangraph-research` | 论文／事件检索；快速证据、文献综述、事件调查和趋势报告流程。 |
-| `oceangraph-idea-grounding` | 论文检索，或结构化任务 `ocean-hypothesis-grounding`。 |
-| `oceangraph-idea-generate` | `ocean-hypothesis-generator`、`ocean-research-gap-map` 或 `ocean-observation-planner`，分别检查所需研究状态。 |
-| `oceangraph-claim-check` | 文献检索／`ocean-claim-verifier`，或基于已批准分析产物的确定性验证 `ocean-data-validation`。 |
-| `oceangraph-forecast` | 配置、预处理、预测／复用、绘图、背景检索及报告资源，按请求执行所需阶段。 |
-
-`oceangraph-*` 是 Agent Skill 名称；原有十个 `ocean-*` 是通过 `oceangraph skill run` 调用的 CLI 任务。具体命令和参数见[使用说明](../docs/README_zh.md)。
-
-### 流程深度
-
-结构化研究流程支持 `--workflow-mode flash|standard|full`，CLI 默认 `standard`。按问题选择深度和检索预算，无需安装额外的 `*-full` Skill。预报使用独立的阶段和日期选项。
-
-### Agent 会完成什么
-
-- 查找或准备 CLI，检查任务所需输入。
-- 加载本地配置，避免在回答中展示凭证。
-- 执行选定操作，读取证据、研究状态或图件。
-- 交付简报、对照、计划、验证或预报结果，并说明未完成的步骤。
-
-## 运行前提
-
-准备 Python 3.10+ 和仓库副本，在仓库根目录安装研究 CLI：
-
-```bash
-python3 -m pip install -e ./OceanGraph/oceangraph
-```
-
-Agent 组织回答使用宿主 Agent 的模型；CLI 中需要模型评估的流程还需单独配置模型服务。预报运行环境见[预报配置说明](oceangraph-forecast/SETUP.zh-CN.md)；安装 Skill 不会安装模型权重和输入数据。
+论文／新闻检索需要 OceanGraph 服务 Token。部分结构化研究任务还需要单独的模型配置，见[配置说明](../docs/README_zh.md#api-access)。预测需要 XiHe 环境与输入，复用结果绘图需要相应文件与绘图环境，见[预报配置指南](oceangraph-forecast/SETUP.zh-CN.md)。
 
 <a id="install"></a>
 
-## 安装与使用
+## 安装与更新
 
-### Git
+### 推荐：使用连接脚本
 
-```bash
-git clone https://github.com/OceanGPT/OceanGraph.git
-cd OceanGraph
-```
-
-下列命令均从仓库根目录执行。更新时先 `git pull`，再为安装命令加 `--replace`，备份并更新已安装版本。
-
-### Claude Code
+准备 Python 3.10+、本地仓库和已登录的 Codex CLI 或 Claude Code。完成[服务配置](../README_zh.md#api-token)后，从仓库根目录任选一条执行：
 
 ```bash
-# 为当前项目安装一个业务 Skill。
-python3 scripts/install-skills.py --agent claude --skill oceangraph-research
+# Codex：准备环境、安装六个 Skills，并启动 Agent。
+python3 OceanGraph/scripts/connect-codex.py
 
-# 或安装统一入口及全部五个业务 Skill。
-python3 scripts/install-skills.py --agent claude --skill oceangraph
+# Claude Code：同样准备完整环境并启动 Agent。
+python3 OceanGraph/scripts/connect-claude.py
 ```
 
-项目级安装位置为 `.claude/skills/`；加 `--scope user` 可安装到用户级目录。Windows PowerShell 中将 `python3` 换成 `python`。
+连接脚本会安装 CLI、加载 `.env` 并在仓库根目录启动 Agent。只准备环境、不启动 Agent 时加 `--setup-only`。
 
-在仓库目录启动新的 Claude Code 会话，调用自己已安装的 Skill：
+### 已有环境：选择性安装 Skills
 
-```text
-/oceangraph-research 请带引用解释南海春季暖池的形成和消退。
-/oceangraph-forecast 用我已有的南海预报文件绘制海温和海流。
-```
-
-### Codex
+已有可用的 CLI 和运行配置时，可只安装所需 Skill：
 
 ```bash
+# 为 Codex 安装研究检索 Skill。
 python3 scripts/install-skills.py --agent codex --skill oceangraph-research
 
-# 或安装统一入口及全部五个业务 Skill。
+# 为 Claude Code 安装想法对比 Skill。
+python3 scripts/install-skills.py --agent claude --skill oceangraph-idea-grounding
+
+# 安装统一入口时，会同时安装全部五个业务 Skill。
 python3 scripts/install-skills.py --agent codex --skill oceangraph
 ```
 
-项目级安装位置为 `.agents/skills/`；加 `--scope user` 可安装到用户级目录。在仓库目录启动新的 Codex 会话，调用自己已安装的 Skill：
+将 `--agent codex` 换为 `--agent claude` 可安装到 Claude Code。项目级位置分别为 `.agents/skills/` 和 `.claude/skills/`；用户级安装加 `--scope user`。安装器只复制 Skills 与所需共享参考文件；CLI 安装和环境配置见[使用指南](../docs/README_zh.md#cli)。
+
+更新仓库并审阅变更后，重新安装时加 `--replace`；连接脚本使用 `--replace-skill`。两者都会先备份有差异的已安装 Skill，再更新。完整参数见[安装选项](../docs/README_zh.md#installation)。
+
+<a id="examples"></a>
+
+## 在 Agent 对话框中调用
+
+安装后启动新的 Agent 会话。Codex 使用 `$技能名`，Claude Code 使用 `/技能名`。下面以 Codex 为例；Claude Code 替换开头的 `$` 即可。
+
+### 统一组织任务
 
 ```text
-$oceangraph-research 请带引用解释南海春季暖池的形成和消退。
-$oceangraph-forecast 用我已有的南海预报文件绘制海温和海流。
+$oceangraph 我想研究南海春季暖池。请先整理形成与消退的文献证据，
+再根据检索结果提出值得进一步核验的问题，并说明下一步需要哪些输入。
 ```
 
-可将示例名称替换为表中其他业务 Skill。若需要自动准备 CLI 和加载本地 `.env`，使用[主页快速开始](../README_zh.md#quick-start)中的连接脚本。自行启动 Agent 时，请导出所需配置，或使用[附属文档](../docs/README_zh.md)中的项目 CLI 启动器。
+### 检索与研究综述
 
-## 设计说明
+```text
+$oceangraph-research 查找南海春季暖池形成与消退的研究，
+比较主要机制和使用的数据，保存一份带来源引用的简报。
+```
 
-- 使用安装器，以便将共用研究参考文件一并装入各个 Skill。`_shared/` 是资源目录，不是额外的 Skill。
-- `agents/openai.yaml` 是 Codex 的可选元数据；Claude Code 直接读取 `SKILL.md`。
-- 凭证、模型／数据和运行产物保存在 `agent-skills/` 之外。
-- 预报保留为一个支持多任务的 Skill，可分别选择预测、绘图或报告。
+### 研究想法对比
 
-[详细用法与动图](../docs/README_zh.md) · [返回主页](../README_zh.md)
+```text
+$oceangraph-idea-grounding 我想用夜间降温速率预测珊瑚白化。
+请比较已有工作的研究对象、数据和方法，指出重叠之处与待验证问题。
+```
+
+### 从已有研究生成假设
+
+先提供已有 Workspace 的 ID 或位置，并说明关注的问题。
+
+```text
+$oceangraph-idea-generate 基于我提供的 Workspace，检查当前研究的覆盖缺口，
+生成有证据依据、可检验的假设，并列出各假设需要补充的观测。
+```
+
+为某个候选生成结构化观测计划时，还需提供已保存的假设卡。
+
+### 核验科学主张
+
+```text
+$oceangraph-claim-check 请核验“海洋热浪会导致所有珊瑚死亡”。
+整理支持证据与反例，区分物种、水深和暴露条件，并保留来源引用。
+```
+
+### 复用预报结果
+
+先提供预报文件位置、起报日期、目标日期和区域范围。
+
+```text
+$oceangraph-forecast 使用我提供的南海预报文件，绘制目标日期的海温图，
+以及叠加表层海流的海面高度图，保存图件和数值摘要，不运行新的预测。
+```
+
+需要完整报告时，再提供已校验的图件、摘要和历史对照来源，按[报告参考](oceangraph-forecast/references/report.md)准备材料。
+
+<a id="outputs"></a>
+
+## 执行与产出
+
+Agent 会检查输入和配置，调用工具，读取保存的证据或数值结果，再组织交付内容。缺少材料或某个阶段未完成时，应在交付中说明。
+
+- **引用简报与研究对比**：核对来源及其支持范围，并按需要补查证据。
+- **结构化研究产物**：使用对应流程生成 Workspace、假设卡或验证报告；以实际保存的产物为准。
+- **预报图件与报告**：核对起报日期、有效日期、区域与变量；正文结合经校验的数值摘要和来源撰写。
+
+`oceangraph-*` 是供宿主 Agent 调用的 Skill 名称；`ocean-*` 是 CLI 的结构化任务预设。两者映射、工作深度与检索预算见[研究工作流](../docs/README_zh.md#research-workflows)。
+
+共用研究参考文件位于 `_shared/`，由安装器一起安装。`agents/openai.yaml` 提供 Codex 元数据，Claude Code 读取 `SKILL.md`。安装 Skills 不会下载 XiHe 权重或科学输入数据。

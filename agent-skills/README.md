@@ -1,143 +1,134 @@
-# OceanGraph Agent Skill Pack
+# OceanGraph Agent Skills Guide
 
-[English](README.md) | [简体中文](README_zh.md)
+[简体中文](README_zh.md) · [Project home](../README.md) · [Configuration and CLI](../docs/README.md)
 
-Describe an ocean research or forecasting goal to your agent. OceanGraph provides one unified entrypoint and five focused Skills for finding evidence, developing ideas, checking claims and working with forecasts. Codex and Claude Code share the same `SKILL.md` instructions.
+OceanGraph provides one unified entrypoint and five focused Skills for Codex and Claude Code. Use this guide to choose a task, prepare inputs and send a request. For your first run, follow the [main Quick Start](../README.md#quick-start); the homepage also contains the demos.
 
-The two terminal replays below show the research and forecasting workflows with current Skill commands.
+[Choose a task](#choose) · [Install and update](#install) · [Examples](#examples) · [Execution and outputs](#outputs)
 
-### 1. Research evidence and a cited brief
+<a id="choose"></a>
 
-<p align="center">
-  <img src="../docs/assets/oceangraph-research-terminal.gif" alt="Research terminal replay: oceangraph-research, paper evidence and a cited brief" width="92%">
-</p>
+## Choose a Task and Prepare Inputs
 
-### 2. XiHe forecasts and regional figures
+| Your goal | Skill | Inputs to provide | Main outputs |
+| --- | --- | --- | --- |
+| Coordinate research or forecast stages | [`oceangraph`](oceangraph/SKILL.md) | Goal, scope and existing materials; each stage checks its own dependencies. | Task selection and coordination. |
+| Find papers, review literature, investigate events or trends | [`oceangraph-research`](oceangraph-research/SKILL.md) | Topic or event, region, time range and retrieval service settings. | Source evidence, cited briefs, reviews or investigation reports. |
+| Compare an idea with prior work | [`oceangraph-idea-grounding`](oceangraph-idea-grounding/SKILL.md) | Research object, proposed method, data and differences to examine. | Prior-art comparisons, overlap risks and evidence gaps. |
+| Generate hypotheses, inspect coverage or plan observations | [`oceangraph-idea-generate`](oceangraph-idea-generate/SKILL.md) | Research evidence, Workspace or saved Hypothesis Card required by the operation. | Hypothesis Cards, coverage analysis or observation plans. |
+| Check a claim or analysis results | [`oceangraph-claim-check`](oceangraph-claim-check/SKILL.md) | Explicit claim; analysis validation also needs dataset matching, an approved plan and results. | Supporting/counter evidence, scope conditions or analysis-to-claim validation. |
+| Predict, reuse outputs, plot or prepare a report | [`oceangraph-forecast`](oceangraph-forecast/SKILL.md) | Region, initialization/target dates, variables, existing files and stages to run. | Forecast fields, figures, numerical summaries, background evidence or reports. |
 
-<p align="center">
-  <img src="../docs/assets/oceangraph-forecast-terminal.gif" alt="Forecast terminal replay: oceangraph-forecast, XiHe outputs and regional SST/current figures" width="92%">
-</p>
-
-## Start Here
-
-1. Pick an outcome below, or choose `oceangraph` to let the agent route your request.
-2. [Install](#install) the selected Skill and prepare the CLI from this checkout.
-3. Start a new agent session in the repository and describe your goal, region, dates and available inputs.
-
-### Configure only what your task uses
-
-The agent checks available configuration and asks for missing inputs required by the selected operation. See [API access and configuration](../docs/README.md#api-access) for obtaining and storing a service Token.
-
-| Operation | Required setup |
-| --- | --- |
-| Paper/news retrieval and literature grounding | `OCEANGRAPH_API_BASE_URL` and `OCEANGRAPH_API_KEY`. |
-| Structured hypothesis generation or model-based assessment | Existing Workspace and the service/model settings required by the chosen workflow. |
-| Coverage maps and observation planning | Saved Workspace or Hypothesis Card; requirements depend on the selected operation. |
-| Local analysis-to-claim validation | Claim, dataset match, approved analysis plan and analysis result files. |
-| Forecasting and figures | Prediction needs SSH, XiHe assets and input data; plotting existing outputs needs its data and rendering environment. |
-
-## Choose a Skill by Your Goal
-
-| If you want to… | Start with | You will get… |
-| --- | --- | --- |
-| Describe a goal spanning several tasks | [`oceangraph`](oceangraph/SKILL.md) | Task selection and coordination across the focused Skills. |
-| Find papers/news, review a topic or investigate an event | [`oceangraph-research`](oceangraph-research/SKILL.md) | Retrieved evidence, a cited synthesis, an event investigation or a trend report. |
-| Compare an idea with existing work | [`oceangraph-idea-grounding`](oceangraph-idea-grounding/SKILL.md) | Prior-art comparisons, overlap risks and questions needing more evidence. |
-| Develop hypotheses, inspect coverage or plan observations | [`oceangraph-idea-generate`](oceangraph-idea-generate/SKILL.md) | Hypothesis Cards, Workspace coverage maps or observation plans. |
-| Check a scientific claim or an approved local analysis | [`oceangraph-claim-check`](oceangraph-claim-check/SKILL.md) | Supporting/counter evidence and scope conditions, or an analysis-to-claim validation report. |
-| Predict, reuse outputs, plot ocean fields or prepare a forecast report | [`oceangraph-forecast`](oceangraph-forecast/SKILL.md) | Preprocessed inputs, XiHe forecasts, regional/global figures, numerical summaries, background evidence or reports. |
-
-## Workflow and Evidence
-
-The agent runs supported tools, reads the saved results and builds the requested deliverable from those artifacts. Structured tasks retain their required inputs and output formats.
-
-| Skill | Execution path |
-| --- | --- |
-| `oceangraph` | Select focused Skills and coordinate the requested stages. |
-| `oceangraph-research` | Paper/event search; quick-evidence, literature-review, event-investigation and trend-report workflows. |
-| `oceangraph-idea-grounding` | Paper search or the structured `ocean-hypothesis-grounding` preset. |
-| `oceangraph-idea-generate` | `ocean-hypothesis-generator`, `ocean-research-gap-map` or `ocean-observation-planner`, each with its required state. |
-| `oceangraph-claim-check` | Literature search / `ocean-claim-verifier`, or deterministic `ocean-data-validation` on approved analysis artifacts. |
-| `oceangraph-forecast` | Setup, preprocessing, prediction/reuse, plotting, context and report resources; run the stages requested. |
-
-`oceangraph-*` names select Agent Skills. The ten existing `ocean-*` names select CLI task presets through `oceangraph skill run`. Commands and parameters are in the [usage guide](../docs/README.md).
-
-### Workflow depth
-
-Structured research workflows accept `--workflow-mode flash|standard|full`, with `standard` as the CLI default. Choose a depth and retrieval budget appropriate to the question; there are no separate `*-full` Agent Skill directories. Forecasting uses its own stage and date options.
-
-### What the agent handles
-
-- Locate or prepare the CLI and check task-specific inputs.
-- Load local configuration without exposing credentials in the answer.
-- Run the selected operation and inspect its evidence, state or figures.
-- Deliver the requested brief, comparison, plan, validation or forecast result, identifying incomplete steps.
-
-## Runtime Prerequisites
-
-Use Python 3.10+ and a local checkout. Install the research CLI from the repository root:
-
-```bash
-python3 -m pip install -e ./OceanGraph/oceangraph
-```
-
-Host-agent synthesis uses the agent's model. CLI workflows performing model-based assessments need their own model configuration. Forecast execution also needs the environment in [forecast setup](oceangraph-forecast/SETUP.en.md); installing a Skill does not install model weights or input datasets.
+Paper/news retrieval needs an OceanGraph service Token. Some structured research tasks also need separate model settings; see [configuration](../docs/README.md#api-access). Prediction needs XiHe and inputs; plotting saved outputs needs the files and rendering environment. See [forecast setup](oceangraph-forecast/SETUP.en.md).
 
 <a id="install"></a>
 
-## Use
+## Install and Update
 
-### Git
+### Recommended: Use a Connector
 
-```bash
-git clone https://github.com/OceanGPT/OceanGraph.git
-cd OceanGraph
-```
-
-Run installation commands from the repository root. To update, run `git pull`, then add `--replace` to the installer command to back up and update an existing installation.
-
-### Claude Code
+Prepare Python 3.10+, a local checkout and an authenticated Codex CLI or Claude Code installation. After [configuring the service](../README.md#api-token), run one command from the repository root:
 
 ```bash
-# Install one selected Skill for this project.
-python3 scripts/install-skills.py --agent claude --skill oceangraph-research
+# Codex: prepare the environment, install all six Skills and start the agent.
+python3 OceanGraph/scripts/connect-codex.py
 
-# Or install the unified entrypoint and all five focused Skills.
-python3 scripts/install-skills.py --agent claude --skill oceangraph
+# Claude Code: prepare the same complete environment and start the agent.
+python3 OceanGraph/scripts/connect-claude.py
 ```
 
-Project Skills go in `.claude/skills/`. Add `--scope user` for a user-level installation. In Windows PowerShell, use `python` instead of `python3`.
+Connectors install the CLI, load `.env` and start the agent in the repository root. Add `--setup-only` to prepare without launching an agent.
 
-Start a new Claude Code session in the repository and invoke a Skill you installed:
+### Existing Environment: Install Selected Skills
 
-```text
-/oceangraph-research Explain the South China Sea spring warm pool with cited evidence.
-/oceangraph-forecast Plot SST and currents from my existing South China Sea forecast files.
-```
-
-### Codex
+If you already have the CLI and runtime settings, install only the Skill you need:
 
 ```bash
+# Research retrieval for Codex.
 python3 scripts/install-skills.py --agent codex --skill oceangraph-research
 
-# Or install the unified entrypoint and all five focused Skills.
+# Idea grounding for Claude Code.
+python3 scripts/install-skills.py --agent claude --skill oceangraph-idea-grounding
+
+# The unified entrypoint includes all five focused Skills.
 python3 scripts/install-skills.py --agent codex --skill oceangraph
 ```
 
-Project Skills go in `.agents/skills/`. Add `--scope user` for a user-level installation. Start a new Codex session in the repository and invoke a Skill you installed:
+Replace `--agent codex` with `--agent claude` to target Claude Code. Project installations use `.agents/skills/` and `.claude/skills/`, respectively; add `--scope user` for user-level installation. The installer only copies Skills and required shared references. For CLI installation and environment settings, see the [usage guide](../docs/README.md#cli).
+
+After updating the checkout and reviewing changes, reinstall with `--replace`, or use `--replace-skill` with a connector. Both back up differing installed Skills before updating. See [installation options](../docs/README.md#installation) for all parameters.
+
+<a id="examples"></a>
+
+## Invoke in Agent Chat
+
+Start a new agent session after installation. Codex uses `$skill-name`; Claude Code uses `/skill-name`. The following examples use Codex; replace the initial `$` for Claude Code.
+
+### Coordinate a Task
 
 ```text
-$oceangraph-research Explain the South China Sea spring warm pool with cited evidence.
-$oceangraph-forecast Plot SST and currents from my existing South China Sea forecast files.
+$oceangraph I want to study the South China Sea spring warm pool.
+First organize evidence on its formation and decay, then identify questions
+worth checking and explain the inputs needed for the next stage.
 ```
 
-Replace the selected name with any focused Skill above. For automatic CLI preparation and local `.env` loading, use the connection helpers in the [main Quickstart](../README.md#quick-start). If starting an agent yourself, export configuration or use the project CLI launcher in the [usage guide](../docs/README.md).
+### Retrieve and Review Research
 
-## Design Notes
+```text
+$oceangraph-research Find studies on South China Sea spring warm pool formation
+and decay. Compare mechanisms and datasets, and save a cited brief.
+```
 
-- Use the installer so shared research references are included. `_shared/` contains resources, not another Skill.
-- `agents/openai.yaml` is optional Codex metadata; Claude Code reads `SKILL.md` directly.
-- Keep credentials, model/data assets and run files outside `agent-skills/`.
-- Forecasting remains one Skill with several tasks; prediction, plotting and reporting can be selected separately.
+### Compare a Research Idea
 
-[Detailed usage and demos](../docs/README.md) · [Main README](../README.md)
+```text
+$oceangraph-idea-grounding I want to use nighttime cooling rate to predict coral
+bleaching. Compare the research objects, data and methods in prior work,
+and identify overlap and questions that still need validation.
+```
+
+### Generate Hypotheses from Existing Research
+
+First provide an existing Workspace ID or location and the question of interest.
+
+```text
+$oceangraph-idea-generate Inspect coverage gaps in the Workspace I provided.
+Generate evidence-backed, testable hypotheses and list the additional
+observations each would require.
+```
+
+A structured observation plan for one candidate also requires its saved Hypothesis Card.
+
+### Check a Scientific Claim
+
+```text
+$oceangraph-claim-check Check the claim that marine heatwaves will cause all
+corals to die. Organize supporting evidence and counterexamples, distinguish
+species, depth and exposure conditions, and retain source citations.
+```
+
+### Reuse Forecast Outputs
+
+First provide the forecast file location, initialization date, target date and region.
+
+```text
+$oceangraph-forecast Use the South China Sea forecast files I provided to plot
+SST and sea surface height with surface currents for the target date.
+Save figures and numerical summaries without running new inference.
+```
+
+For a complete report, also provide validated figures, summaries and historical comparison sources, following the [report reference](oceangraph-forecast/references/report.md).
+
+<a id="outputs"></a>
+
+## Execution and Outputs
+
+The agent checks inputs and configuration, calls tools, reads saved evidence or numerical results, and assembles the deliverable. It should identify missing materials and incomplete stages.
+
+- **Cited briefs and research comparisons:** check sources and their scope, then retrieve more evidence as needed.
+- **Structured research artifacts:** use the relevant workflow to generate Workspaces, Hypothesis Cards or validation reports; inspect the actual saved outputs.
+- **Forecast figures and reports:** check initialization and valid dates, region and variables; ground the prose in validated numerical summaries and sources.
+
+`oceangraph-*` names invoke host-agent Skills; `ocean-*` names select structured CLI presets. See [research workflows](../docs/README.md#research-workflows) for their mapping, workflow depth and retrieval budgets.
+
+Shared research references live in `_shared/` and are included by the installer. `agents/openai.yaml` supplies Codex metadata; Claude Code reads `SKILL.md`. Installing Skills does not download XiHe weights or scientific input data.
