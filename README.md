@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/oceangraph-logo.svg" alt="OceanGraph Logo" width="150" height="150">
+  <img src="docs/assets/oceangraph-wordmark.svg" alt="OceanGraph" width="560">
 </p>
 
 <h1 align="center">OceanGraph: From Ocean Knowledge to Research and Forecasting</h1>
@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README_zh.md">🌐 简体中文</a> ·
-  <a href="http://111.228.56.206:8688/">🔑 Get API Token</a> ·
+  <a href="http://111.228.56.206:8688/quick-start/">🔑 Get API Token</a> ·
   <a href="#quick-start">🚀 Quick Start</a>
   <br>
   <a href="http://111.228.56.206:8688/docs/">📚 Online Docs</a> ·
@@ -73,7 +73,7 @@ Run the following commands from the repository root. Keep your existing configur
 
 ### 2. Configure Retrieval
 
-Open the [API Token registration page](http://111.228.56.206:8688/), complete email verification and copy your personal Token. Set these values in `.env`:
+Open the [API Token registration page](http://111.228.56.206:8688/quick-start/), complete email verification and copy your personal Token. Set these values in `.env`:
 
 ```dotenv
 OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688

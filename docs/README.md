@@ -22,7 +22,7 @@ These settings serve different stages:
 
 ### Obtain a Retrieval Token
 
-Open the [Token registration page](http://111.228.56.206:8688/) and complete email verification. For a first setup, create `.env` from the root `.env.example`; preserve existing settings if the file is already present. Set:
+Open the [Token registration page](http://111.228.56.206:8688/quick-start/) and complete email verification. For a first setup, create `.env` from the root `.env.example`; preserve existing settings if the file is already present. Set:
 
 ```dotenv
 OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688

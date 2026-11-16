@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/oceangraph-logo.svg" alt="OceanGraph Logo" width="150" height="150">
+  <img src="docs/assets/oceangraph-wordmark.svg" alt="OceanGraph" width="560">
 </p>
 
 <h1 align="center">OceanGraph：从海洋知识到研究与预报</h1>
@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="README.md">🌐 English</a> ·
-  <a href="http://111.228.56.206:8688/">🔑 获取 API Token</a> ·
+  <a href="http://111.228.56.206:8688/quick-start/">🔑 获取 API Token</a> ·
   <a href="#quick-start">🚀 快速开始</a>
   <br>
   <a href="http://111.228.56.206:8688/docs/">📚 在线文档</a> ·
@@ -73,7 +73,7 @@ cp -n .env.example .env
 
 ### 2. 配置检索服务
 
-打开 [API Token 申请页面](http://111.228.56.206:8688/)，完成邮箱验证并复制个人 Token。在 `.env` 中填写：
+打开 [API Token 申请页面](http://111.228.56.206:8688/quick-start/)，完成邮箱验证并复制个人 Token。在 `.env` 中填写：
 
 ```dotenv
 OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688

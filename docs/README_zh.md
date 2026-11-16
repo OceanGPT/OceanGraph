@@ -22,7 +22,7 @@
 
 ### 申请检索 Token
 
-打开 [Token 申请页面](http://111.228.56.206:8688/)，完成邮箱验证。首次配置时，从根目录 `.env.example` 创建 `.env`；已有文件时保留原配置。填写：
+打开 [Token 申请页面](http://111.228.56.206:8688/quick-start/)，完成邮箱验证。首次配置时，从根目录 `.env.example` 创建 `.env`；已有文件时保留原配置。填写：
 
 ```dotenv
 OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
