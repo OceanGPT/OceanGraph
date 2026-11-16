@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/oceangraph-logo.svg" alt="OceanGraph Logo" width="150" height="150">
+</p>
+
 <h1 align="center">OceanGraph: From Ocean Knowledge to Research and Forecasting</h1>
 
 <p align="center">Connect domain knowledge, scientific models and research tools to turn questions into evidence-backed outputs.</p>
@@ -5,7 +9,9 @@
 <p align="center">
   <a href="README_zh.md">🌐 简体中文</a> ·
   <a href="http://111.228.56.206:8688/">🔑 Get API Token</a> ·
-  <a href="#quick-start">🚀 Quick Start</a> ·
+  <a href="#quick-start">🚀 Quick Start</a>
+  <br>
+  <a href="http://111.228.56.206:8688/docs/">📚 Online Docs</a> ·
   <a href="docs/README.md">📖 Usage Guide</a>
 </p>
 
@@ -153,6 +159,7 @@ See [Forecast environment setup](agent-skills/oceangraph-forecast/SETUP.en.md) f
 
 | Use case | Documentation |
 | --- | --- |
+| Browse the full documentation online | [Online documentation](http://111.228.56.206:8688/docs/) |
 | Install and use Skills | [Agent Skills guide](agent-skills/README.md) |
 | Configure services and run the CLI | [Configuration and CLI guide](docs/README.md) |
 | Deploy forecast models and prepare the runtime | [Forecast environment setup](agent-skills/oceangraph-forecast/SETUP.en.md) |

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/oceangraph-logo.svg" alt="OceanGraph Logo" width="150" height="150">
+</p>
+
 <h1 align="center">OceanGraph：从海洋知识到研究与预报</h1>
 
 <p align="center">连接专业知识、科学模型与科研工具，让自然语言问题走向有依据的研究产出。</p>
@@ -5,7 +9,9 @@
 <p align="center">
   <a href="README.md">🌐 English</a> ·
   <a href="http://111.228.56.206:8688/">🔑 获取 API Token</a> ·
-  <a href="#quick-start">🚀 快速开始</a> ·
+  <a href="#quick-start">🚀 快速开始</a>
+  <br>
+  <a href="http://111.228.56.206:8688/docs/">📚 在线文档</a> ·
   <a href="docs/README_zh.md">📖 使用指南</a>
 </p>
 
@@ -152,6 +158,7 @@ $oceangraph-forecast 使用我已有的南海预报文件，绘制目标日期�
 
 | 使用场景 | 相关文档 |
 | --- | --- |
+| 在线浏览完整使用文档 | [在线文档](http://111.228.56.206:8688/docs/) |
 | 安装与使用 Skills | [Agent Skills 使用指南](agent-skills/README_zh.md) |
 | 配置服务与运行 CLI | [配置与命令行指南](docs/README_zh.md) |
 | 部署预报模型与准备运行环境 | [预报环境配置指南](agent-skills/oceangraph-forecast/SETUP.zh-CN.md) |
