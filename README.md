@@ -23,7 +23,15 @@ Ocean research connects literature evidence, observations and specialized models
 
 Researchers can describe goals, add constraints and review results in **Codex or Claude Code**, or call tools through the standalone CLI. This repository provides the CLI, Skills and local workflows; online literature and news retrieval use the hosted service.
 
-[🧩 Capabilities](#supported-tasks) · [🚀 Quick Start](#quick-start) · [🌊 Knowledge and evidence](#knowledge) · [🤝 Models and tools](#models) · [📖 Documentation](#documentation) · [📝 Roadmap](#todo)
+## 📑 Table of Contents
+
+- [🧩 Capabilities](#supported-tasks)
+- [🚀 Quick Start](#quick-start)
+- [🌊 Knowledge and evidence](#knowledge)
+- [🤝 Models and tools](#models)
+- [📖 Documentation](#documentation)
+- [📝 Roadmap](#todo)
+- [📄 License](#license)
 
 <a id="supported-tasks"></a>
 

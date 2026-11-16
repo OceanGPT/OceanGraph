@@ -23,7 +23,15 @@
 
 研究人员可以在 **Codex 或 Claude Code** 中用自然语言描述目标、补充条件和审阅结果，也可以通过独立 CLI 调用工具。本仓库提供 CLI、Skills 和本地工作流；在线文献与新闻检索使用托管服务。
 
-[🧩 核心能力](#supported-tasks) · [🚀 快速开始](#quick-start) · [🌊 专业知识与证据](#knowledge) · [🤝 模型与工具协同](#models) · [📖 文档导航](#documentation) · [📝 路线图](#todo)
+## 📑 目录
+
+- [🧩 核心能力](#supported-tasks)
+- [🚀 快速开始](#quick-start)
+- [🌊 专业知识与证据](#knowledge)
+- [🤝 模型与工具协同](#models)
+- [📖 文档导航](#documentation)
+- [📝 路线图](#todo)
+- [📄 License](#license)
 
 <a id="supported-tasks"></a>
 
