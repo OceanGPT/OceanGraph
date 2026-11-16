@@ -23,7 +23,7 @@
 
 研究人员可以在 **Codex 或 Claude Code** 中用自然语言描述目标、补充条件和审阅结果，也可以通过独立 CLI 调用工具。本仓库提供 CLI、Skills 和本地工作流；在线文献与新闻检索使用托管服务。
 
-[🧩 核心能力](#supported-tasks) · [🚀 快速开始](#quick-start) · [🌊 专业知识与证据](#knowledge) · [🤝 模型与工具协同](#models) · [🔬 进阶研究任务](#research-workflows) · [📖 文档导航](#documentation) · [📝 路线图](#todo)
+[🧩 核心能力](#supported-tasks) · [🚀 快速开始](#quick-start) · [🌊 专业知识与证据](#knowledge) · [🤝 模型与工具协同](#models) · [📖 文档导航](#documentation) · [📝 路线图](#todo)
 
 <a id="supported-tasks"></a>
 
@@ -66,6 +66,8 @@ OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
+服务配置、模型设置与 CLI 调用方式见[配置与命令行指南](docs/README_zh.md)。
+
 ### 3. 启动 Agent
 
 选择一种入口。连接脚本会准备项目 Python 环境、安装 CLI 和六个 Skills、加载本地配置，然后启动对应 Agent。
@@ -81,6 +83,8 @@ python3 OceanGraph/scripts/connect-codex.py
 ```bash
 python3 OceanGraph/scripts/connect-claude.py
 ```
+
+选择性安装、更新与调用方式见 [Agent Skills 使用指南](agent-skills/README_zh.md)。
 
 ### 4. 发送第一个任务
 
@@ -101,6 +105,8 @@ Claude Code 使用 `/oceangraph-research` 代替 `$oceangraph-research`。
 ## 🌊 让专业知识进入研究过程
 
 OceanGraph 将海洋概念、科学文献与新闻事件关联起来，为研究问题提供可追溯的知识与证据。围绕具体主题，研究工具可以检索论文和新闻，整理已有发现、研究分歧与适用条件，并将来源保留在简报或结构化产物中。
+
+系统架构、研究状态与开发接口见[架构与接口说明（英文）](OceanGraph/docs/HANDOFF.md)。
 
 例如，研究“南海春季暖池的形成与消退”时，可以先检索相关工作，再比较不同机制解释、检查一个研究想法与已有方法的重叠，或寻找某项判断的支持证据与反例。已有研究状态还可用于覆盖分析、假设生成和观测规划。
 
@@ -130,42 +136,7 @@ $oceangraph-forecast 使用我已有的南海预报文件，绘制目标日期�
 
 *预报回放使用 2024-03-20 起报、目标日期为 2024-03-21 的已有真实产物，展示当前预测与绘图入口。等待时间已压缩。*
 
-模型部署、输入数据与绘图环境的准备方式见[预报配置指南](agent-skills/oceangraph-forecast/SETUP.zh-CN.md)。
-
-<a id="research-workflows"></a>
-
-## 🔬 进阶研究任务
-
-得到初步证据后，可以进一步比较研究想法、生成假设或核验判断。以下请求用于 Codex；Claude Code 将 Skill 名称前的 `$` 换为 `/`。
-
-**比较研究想法：**
-
-```text
-$oceangraph-idea-grounding 我想用夜间降温速率预测珊瑚白化。
-请比较已有工作的研究对象、数据和方法，指出重叠之处。
-```
-
-**生成可检验假设：** 先提供已有研究工作区（Workspace）的 ID 或位置。覆盖分析需要其中保存的主张与检索历史。
-
-```text
-$oceangraph-idea-generate 基于我提供的 Workspace，检查覆盖缺口，
-生成有证据依据的可检验假设，并说明需要补充哪些观测。
-```
-
-**核验科学主张：**
-
-```text
-$oceangraph-claim-check 核验“海洋热浪会导致所有珊瑚死亡”，
-整理支持证据与反例，并区分物种、水深和暴露条件。
-```
-
-在同一条宿主 Agent 对话中，可以沿着已有结果继续追问：
-
-> 比较这些文献使用的数据和分析方法，指出哪些机制解释仍有分歧。
->
-> 针对其中一个争议，整理支持证据、反例，以及需要补充的观测。
-
-结构化任务会检查相应的 Workspace、假设卡或已批准分析等输入。各 Skill 的输入要求、完整调用与产出说明见 [Skill 使用指南](agent-skills/README_zh.md)。
+模型部署、输入数据与绘图环境的准备方式见[预报环境配置指南](agent-skills/oceangraph-forecast/SETUP.zh-CN.md)。生成报告时，按[预报报告生成指南](agent-skills/oceangraph-forecast/references/report.md)准备材料并校验结果。
 
 <a id="documentation"></a>
 

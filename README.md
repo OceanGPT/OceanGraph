@@ -23,7 +23,7 @@ Ocean research connects literature evidence, observations and specialized models
 
 Researchers can describe goals, add constraints and review results in **Codex or Claude Code**, or call tools through the standalone CLI. This repository provides the CLI, Skills and local workflows; online literature and news retrieval use the hosted service.
 
-[🧩 Capabilities](#supported-tasks) · [🚀 Quick Start](#quick-start) · [🌊 Knowledge and evidence](#knowledge) · [🤝 Models and tools](#models) · [🔬 Further research tasks](#research-workflows) · [📖 Documentation](#documentation) · [📝 Roadmap](#todo)
+[🧩 Capabilities](#supported-tasks) · [🚀 Quick Start](#quick-start) · [🌊 Knowledge and evidence](#knowledge) · [🤝 Models and tools](#models) · [📖 Documentation](#documentation) · [📝 Roadmap](#todo)
 
 <a id="supported-tasks"></a>
 
@@ -66,6 +66,8 @@ OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
+See the [Configuration and CLI guide](docs/README.md) for service configuration, model settings and CLI usage.
+
 ### 3. Start Your Agent
 
 Choose one entrypoint. The connector prepares the project Python environment, installs the CLI and all six Skills, loads local configuration and starts the selected agent.
@@ -81,6 +83,8 @@ python3 OceanGraph/scripts/connect-codex.py
 ```bash
 python3 OceanGraph/scripts/connect-claude.py
 ```
+
+See the [Agent Skills guide](agent-skills/README.md) for selective installation, updates and invocation.
 
 ### 4. Send Your First Task
 
@@ -101,6 +105,8 @@ This direct retrieval and host-agent synthesis path needs only the configuration
 ## 🌊 Bring Domain Knowledge into Research
 
 OceanGraph connects ocean concepts, scientific literature and news events to provide traceable knowledge and evidence. Research tools retrieve papers and news about a topic, organize findings, disagreements and scope conditions, and retain sources in briefs or structured artifacts.
+
+See [Architecture and interfaces](OceanGraph/docs/HANDOFF.md) for the system architecture, research state and development interfaces.
 
 For a question about South China Sea spring warm pool formation and decay, you can first retrieve relevant work, then compare proposed mechanisms, check how an idea overlaps with existing methods, or look for supporting evidence and counterexamples. Saved research state can also support coverage analysis, hypothesis generation and observation planning.
 
@@ -131,45 +137,7 @@ Summarize the results without running new inference.
 
 *The forecast replay uses saved real outputs initialized on 2024-03-20 for target date 2024-03-21, and shows the current prediction and plotting entrypoints. Waits are compressed.*
 
-See the [forecast setup guide](agent-skills/oceangraph-forecast/SETUP.en.md) for model deployment, input data and rendering environment requirements.
-
-<a id="research-workflows"></a>
-
-## 🔬 Further Research Tasks
-
-With initial evidence in hand, compare an idea with prior work, develop hypotheses or check a claim. These requests use Codex syntax; replace the initial `$` with `/` in Claude Code.
-
-**Compare an idea:**
-
-```text
-$oceangraph-idea-grounding I want to use nighttime cooling rate to predict coral
-bleaching. Compare the research objects, data and methods in prior work,
-and identify overlap.
-```
-
-**Generate testable hypotheses:** First provide an existing research Workspace ID or location. Coverage analysis needs its saved claims and search history.
-
-```text
-$oceangraph-idea-generate Inspect coverage gaps in the Workspace I provided.
-Generate evidence-backed, testable hypotheses and explain the additional
-observations needed.
-```
-
-**Check a scientific claim:**
-
-```text
-$oceangraph-claim-check Check the claim that marine heatwaves will cause all
-corals to die. Organize supporting evidence and counterexamples,
-distinguishing species, depth and exposure conditions.
-```
-
-Continue in the same host-agent conversation with focused questions about the results:
-
-> Compare the data and methods in these studies. Which mechanism explanations remain contested?
->
-> For one disagreement, organize supporting evidence, counterexamples and the observations still needed.
-
-Structured tasks check inputs such as an existing Workspace, Hypothesis Card or approved analysis. See the [Skill guide](agent-skills/README.md) for input requirements, complete invocations and outputs.
+See [Forecast environment setup](agent-skills/oceangraph-forecast/SETUP.en.md) for model deployment, input data and rendering requirements. For report inputs and result validation, follow the [Forecast report guide](agent-skills/oceangraph-forecast/references/report.md).
 
 <a id="documentation"></a>
 
