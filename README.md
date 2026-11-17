@@ -35,6 +35,7 @@ Researchers can describe goals, add constraints and review results in **Codex or
 - [🚀 Quick Start](#quick-start)
 - [🌊 Knowledge and evidence](#knowledge)
 - [🤝 Models and tools](#models)
+- [🧠 OceanRSI](#oceanrsi)
 - [📖 Documentation](#documentation)
 - [📝 Roadmap](#todo)
 - [📄 License](#license)
@@ -153,6 +154,16 @@ Summarize the results without running new inference.
 
 See [Forecast environment setup](agent-skills/oceangraph-forecast/SETUP.en.md) for model deployment, input data and rendering requirements. For report inputs and result validation, follow the [Forecast report guide](agent-skills/oceangraph-forecast/references/report.md).
 
+<a id="oceanrsi"></a>
+
+## 🧠 OceanRSI: From Task Execution to Continuous Improvement
+
+OceanGraph provides ocean knowledge and research evidence, while Skills connect models and scientific tools. Building on this foundation, we use [HarnessGrad](https://github.com/zjunlp/HarnessGrad) to build **OceanRSI (Ocean Research Self-Improvement)**, enabling agents to organize tasks around research goals, inspect results and continuously refine research strategies through execution records and evaluation feedback.
+
+OceanRSI iterates through task execution, feedback analysis, proposed improvements and evaluation to refine retrieval strategies, task planning, tool use and evidence verification. Candidate approaches are compared under consistent task and evaluation conditions, with changes, task performance and execution costs recorded at each iteration. Validated improvements are retained as reusable research strategies.
+
+Consider research on the South China Sea spring warm pool: if retrieval covers formation mechanisms well but misses decay processes and counterevidence, the retrieval and verification steps can be adjusted accordingly. These changes can then be evaluated on other ocean questions to assess their effects on evidence coverage and analysis quality, turning experience from one task into capabilities for subsequent research. Researchers contribute context, review results and provide feedback throughout this process to help improve the research workflow.
+
 <a id="documentation"></a>
 
 ## 📖 Documentation
@@ -176,8 +187,7 @@ See [Forecast environment setup](agent-skills/oceangraph-forecast/SETUP.en.md) f
 - [ ] Support dynamic knowledge base updates.
 - [ ] Expand ocean knowledge, datasets and specialized model adapters.
 - [ ] Add task benchmarks, forecast evaluations and reproducible examples.
-
-Building on these knowledge, model and tool capabilities, future work will also explore **OceanRSI**: an agent research direction focused on scientific task execution, evaluation feedback and continuous improvement.
+- [ ] Publish reproducible OceanRSI improvement cases and cross-task evaluation results.
 
 <a id="license"></a>
 

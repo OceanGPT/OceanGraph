@@ -35,6 +35,7 @@
 - [🚀 快速开始](#quick-start)
 - [🌊 专业知识与证据](#knowledge)
 - [🤝 模型与工具协同](#models)
+- [🧠 OceanRSI](#oceanrsi)
 - [📖 文档导航](#documentation)
 - [📝 路线图](#todo)
 - [📄 License](#license)
@@ -152,6 +153,16 @@ $oceangraph-forecast 使用我已有的南海预报文件，绘制目标日期�
 
 模型部署、输入数据与绘图环境的准备方式见[预报环境配置指南](agent-skills/oceangraph-forecast/SETUP.zh-CN.md)。生成报告时，按[预报报告生成指南](agent-skills/oceangraph-forecast/references/report.md)准备材料并校验结果。
 
+<a id="oceanrsi"></a>
+
+## 🧠 OceanRSI：从任务执行到持续改进
+
+OceanGraph 提供海洋专业知识与研究证据，Skills 连接模型与科研工具。在此基础上，我们基于 [HarnessGrad](https://github.com/zjunlp/HarnessGrad) 构建 **OceanRSI（Ocean Research Self-Improvement）**，让智能体围绕研究目标组织任务、检查结果，并从执行过程与评估反馈中持续改进科研策略。
+
+OceanRSI 围绕“执行任务—分析反馈—提出改进—评估验证”开展迭代，优化检索策略、任务规划、工具调用与证据核验步骤。通过在一致的任务与评估条件下比较候选方案，记录每轮修改、任务表现与执行成本，将经过验证的改进沉淀为可复用的科研策略。
+
+以南海春季暖池研究为例，若检索结果充分覆盖了形成机制，却遗漏了消退过程与反向证据，就可以据此调整检索和核验步骤，再评估这些调整能否改善其他海洋问题上的证据覆盖与分析质量，使一次任务中的经验转化为后续研究可用的能力。研究人员在这一过程中补充背景、审阅结果并提供反馈，共同推动科研流程的改进。
+
 <a id="documentation"></a>
 
 ## 📖 文档导航
@@ -175,8 +186,7 @@ $oceangraph-forecast 使用我已有的南海预报文件，绘制目标日期�
 - [ ] 支持知识库动态更新。
 - [ ] 扩充海洋知识、数据集与专业模型适配。
 - [ ] 补充任务基准、预报评估与可复现示例。
-
-在现有知识、模型与工具能力之上，后续还将探索 **OceanRSI**：面向科研任务执行、评估反馈与持续改进的智能体研究方向。
+- [ ] 发布 OceanRSI 的可复现改进案例与跨任务评估结果。
 
 <a id="license"></a>
 
