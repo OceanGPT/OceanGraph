@@ -156,13 +156,17 @@ See [Forecast environment setup](agent-skills/oceangraph-forecast/SETUP.en.md) f
 
 <a id="oceanrsi"></a>
 
-## 🧠 OceanRSI: From Task Execution to Continuous Improvement
+## 🧠 OceanRSI: Improving Research Tools and Agent Harnesses
 
-OceanGraph provides ocean knowledge and research evidence, while Skills connect models and scientific tools. Building on this foundation, we use [HarnessGrad](https://github.com/zjunlp/HarnessGrad) to build **OceanRSI (Ocean Research Self-Improvement)**, enabling agents to organize tasks around research goals, inspect results and continuously refine research strategies through execution records and evaluation feedback.
+We are building **OceanRSI (Ocean Research Self-Improvement)** on OceanGraph and [HarnessGrad](https://github.com/zjunlp/HarnessGrad) to use feedback from ocean research tasks to improve the tools and agent harnesses used in subsequent work. OceanGraph supplies domain knowledge and evidence, while Skills connect research tasks with specialized models and tools. The editable scope spans **Skills and prompts, tool code, and the agent's planning, memory and control flow**.
 
-OceanRSI iterates through task execution, feedback analysis, proposed improvements and evaluation to refine retrieval strategies, task planning, tool use and evidence verification. Candidate approaches are compared under consistent task and evaluation conditions, with changes, task performance and execution costs recorded at each iteration. Validated improvements are retained as reusable research strategies.
+![OceanRSI: connecting ocean knowledge, scientific research and continual improvement](docs/assets/oceanrsi-overview.png)
 
-Consider research on the South China Sea spring warm pool: if retrieval covers formation mechanisms well but misses decay processes and counterevidence, the retrieval and verification steps can be adjusted accordingly. These changes can then be evaluated on other ocean questions to assess their effects on evidence coverage and analysis quality, turning experience from one task into capabilities for subsequent research. Researchers contribute context, review results and provide feedback throughout this process to help improve the research workflow.
+*HarnessGrad runs are underway; the full iteration loop is in development.*
+
+In this design, an optimization method reads study-task traces, scores and version history, edits the agent project and submits runnable candidates. HarnessGrad runs and independently scores candidates, recording version changes and costs. The method uses study feedback to guide further edits and version selection. A selected version is then evaluated on held-out tasks for generalization and retention of existing capabilities, with validated Skills, tools and harnesses reused in later research.
+
+For example, if a South China Sea spring warm pool study misses decay processes and counterevidence, candidate edits could target the retrieval Skill, evidence-processing code and the agent's retrieval and verification workflow. Other research tasks would then test the effects of these edits. Researchers help set goals, provide domain feedback and review evidence. Reproducible cases and cross-task evaluation results are on the [roadmap](#todo).
 
 <a id="documentation"></a>
 
@@ -187,6 +191,7 @@ Consider research on the South China Sea spring warm pool: if retrieval covers f
 - [ ] Support dynamic knowledge base updates.
 - [ ] Expand ocean knowledge, datasets and specialized model adapters.
 - [ ] Add task benchmarks, forecast evaluations and reproducible examples.
+- [ ] Complete the OceanRSI loop for candidate edits, evaluation and feedback.
 - [ ] Publish reproducible OceanRSI improvement cases and cross-task evaluation results.
 
 <a id="license"></a>
