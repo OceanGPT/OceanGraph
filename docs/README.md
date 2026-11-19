@@ -22,18 +22,18 @@ These settings serve different stages:
 
 ### Obtain a Retrieval Token
 
-Open the [Token registration page](http://111.228.56.206:8688/quick-start/) and complete email verification. For a first setup, create `.env` from the root `.env.example`; preserve existing settings if the file is already present. Set:
+Open the [Token registration page](https://oceangraph.zjukg.cn/quick-start/) and complete email verification. For a first setup, create `.env` from the root `.env.example`; preserve existing settings if the file is already present. Set:
 
 ```dotenv
-OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
+OCEANGRAPH_API_BASE_URL=https://oceangraph.zjukg.cn
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
 Alternatively, after [installing the CLI](#cli), use the email-code helper:
 
 ```bash
-python3 scripts/get-api-token.py --base-url http://111.228.56.206:8688 --email YOUR_EMAIL --send-code
-python3 scripts/get-api-token.py --base-url http://111.228.56.206:8688 --email YOUR_EMAIL --get-token
+python3 scripts/get-api-token.py --base-url https://oceangraph.zjukg.cn --email YOUR_EMAIL --send-code
+python3 scripts/get-api-token.py --base-url https://oceangraph.zjukg.cn --email YOUR_EMAIL --get-token
 ```
 
 Only `--send-code` requests an email. `--get-token` reads the code privately and saves the address and Token to local `.env` without printing the Token.

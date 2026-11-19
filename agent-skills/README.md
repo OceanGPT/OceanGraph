@@ -75,9 +75,36 @@ worth checking and explain the inputs needed for the next stage.
 ### Retrieve and Review Research
 
 ```text
-$oceangraph-research Find studies on South China Sea spring warm pool formation
-and decay. Compare mechanisms and datasets, and save a cited brief.
+$oceangraph-research Explain how the South China Sea spring warm pool forms and decays.
+Retrieve paper evidence, compare the mechanisms and save a cited brief.
+Present the findings and citations in your final answer.
 ```
+
+See the [literature research demo](../README.md#literature-demo).
+
+### Investigate Port Events
+
+Provide the official source materials you want to check alongside your question.
+
+```text
+$oceangraph-research Investigate Singapore container-port delays in May-June 2024.
+Retrieve news evidence and use the provided official materials to fill evidence gaps.
+Explain causes, changes in waiting times and port responses; save a cited brief and present the findings.
+```
+
+See the [port investigation demo](../README.md#port-demo).
+
+### Investigate Maritime Regulations
+
+Provide official legal sources and distinguish retrieved background from legal authority.
+
+```text
+$oceangraph-research Investigate the Mediterranean sulphur requirements applied from 1 May 2025.
+Use OceanGraph evidence and provided official sources to compare key dates, limits and geographic scope.
+Save a cited brief and present the findings with source citations.
+```
+
+See the [maritime regulation demo](../README.md#law-demo).
 
 ### Compare a Research Idea
 
@@ -112,10 +139,12 @@ species, depth and exposure conditions, and retain source citations.
 First provide the forecast file location, initialization date, target date and region.
 
 ```text
-$oceangraph-forecast Use the South China Sea forecast files I provided to plot
-SST and sea surface height with surface currents for the target date.
-Save figures and numerical summaries without running new inference.
+$oceangraph-forecast Reuse validated XiHe outputs initialized on 2024-03-20 for 2024-03-21.
+Plot South China Sea SST and sea-surface height with surface currents for 105-121 E, 3-24 N.
+Save figures and numerical summaries, and explain the findings in your final answer without starting new inference.
 ```
+
+See the [XiHe forecast and figure demo](../README.md#models).
 
 For a complete report, also provide validated figures, summaries and historical comparison sources, following the [report reference](oceangraph-forecast/references/report.md).
 

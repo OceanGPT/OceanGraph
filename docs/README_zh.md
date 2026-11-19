@@ -22,18 +22,18 @@
 
 ### 申请检索 Token
 
-打开 [Token 申请页面](http://111.228.56.206:8688/quick-start/)，完成邮箱验证。首次配置时，从根目录 `.env.example` 创建 `.env`；已有文件时保留原配置。填写：
+打开 [Token 申请页面](https://oceangraph.zjukg.cn/quick-start/)，完成邮箱验证。首次配置时，从根目录 `.env.example` 创建 `.env`；已有文件时保留原配置。填写：
 
 ```dotenv
-OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
+OCEANGRAPH_API_BASE_URL=https://oceangraph.zjukg.cn
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
 也可在[安装 CLI](#cli)后使用邮箱验证码脚本：
 
 ```bash
-python3 scripts/get-api-token.py --base-url http://111.228.56.206:8688 --email YOUR_EMAIL --send-code
-python3 scripts/get-api-token.py --base-url http://111.228.56.206:8688 --email YOUR_EMAIL --get-token
+python3 scripts/get-api-token.py --base-url https://oceangraph.zjukg.cn --email YOUR_EMAIL --send-code
+python3 scripts/get-api-token.py --base-url https://oceangraph.zjukg.cn --email YOUR_EMAIL --get-token
 ```
 
 只有 `--send-code` 会请求发送邮件；`--get-token` 隐藏输入验证码，将地址和 Token 保存到本地 `.env`，不会打印 Token。

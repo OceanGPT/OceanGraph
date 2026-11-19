@@ -8,10 +8,11 @@
 
 <p align="center">
   <a href="README_zh.md">🌐 简体中文</a> ·
-  <a href="http://111.228.56.206:8688/quick-start/">🔑 Get API Token</a> ·
+  <a href="https://oceangraph.zjukg.cn/quick-start/">🔑 Get API Token</a> ·
   <a href="#quick-start">🚀 Quick Start</a>
   <br>
-  <a href="http://111.228.56.206:8688/docs/">📚 Online Docs</a> ·
+  <a href="https://oceangraph.zjukg.cn/">🌐 Website</a> ·
+  <a href="https://oceangraph.zjukg.cn/docs/">📚 Online Docs</a> ·
   <a href="docs/README.md">📖 Usage Guide</a>
 </p>
 
@@ -74,10 +75,10 @@ Run the following commands from the repository root. Keep your existing configur
 
 ### 2. Configure Retrieval
 
-Open the [API Token registration page](http://111.228.56.206:8688/quick-start/), complete email verification and copy your personal Token. Set these values in `.env`:
+Open the [API Token registration page](https://oceangraph.zjukg.cn/quick-start/), complete email verification and copy your personal Token. Set these values in `.env`:
 
 ```dotenv
-OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
+OCEANGRAPH_API_BASE_URL=https://oceangraph.zjukg.cn
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
@@ -123,16 +124,45 @@ OceanGraph connects ocean concepts, scientific literature and news events to pro
 
 See [Architecture and interfaces](OceanGraph/docs/HANDOFF.md) for the system architecture, research state and development interfaces.
 
-For a question about South China Sea spring warm pool formation and decay, you can first retrieve relevant work, then compare proposed mechanisms, check how an idea overlaps with existing methods, or look for supporting evidence and counterexamples. Saved research state can also support coverage analysis, hypothesis generation and observation planning.
+These examples show literature research, port investigations and maritime regulations. For event and legal investigations, provide official source materials alongside your question; the demos retain retrieval gaps and source limitations.
+
+<a id="literature-demo"></a>
+
+### Literature Research
 
 ```text
-$oceangraph-research Find studies on South China Sea spring warm pool formation and decay.
-Summarize the main mechanisms and disagreements, and save a cited brief.
+$oceangraph-research Explain how the South China Sea spring warm pool forms and decays.
+Retrieve paper evidence, compare the mechanisms and save a cited brief.
+Present the findings and citations in your final answer.
 ```
 
 ![OceanGraph research retrieval, source inspection and cited brief](docs/assets/oceangraph-research-terminal.gif)
 
-*The research terminal replay uses saved real run artifacts and current Skill commands, with compressed waits.*
+*Compare the mechanisms, review source citations and read the final findings.*
+
+<a id="port-demo"></a>
+
+### Port Investigations
+
+```text
+$oceangraph-research Investigate Singapore container-port delays in May-June 2024.
+Retrieve news evidence and use the provided official materials to fill evidence gaps.
+Explain causes, changes in waiting times and port responses; save a cited brief and present the findings.
+```
+
+![OceanGraph port investigation, source comparison and final findings](docs/assets/oceangraph-port-terminal.gif)
+
+<a id="law-demo"></a>
+
+### Maritime Regulations
+
+```text
+$oceangraph-research Investigate the Mediterranean sulphur requirements applied from 1 May 2025.
+Use OceanGraph evidence and provided official sources to compare key dates, limits and geographic scope.
+Save a cited brief and present the findings with source citations.
+```
+
+![OceanGraph maritime regulation investigation, official sources and final findings](docs/assets/oceangraph-law-terminal.gif)
 
 <a id="models"></a>
 
@@ -140,17 +170,17 @@ Summarize the main mechanisms and disagreements, and save a cited brief.
 
 OceanGraph Skills connect general agents, specialized ocean models and research tools to support research analysis, ocean forecasting, visualization and report generation.
 
-For example, after providing existing forecast file locations, initialization and target dates, request:
+For example, provide existing XiHe forecast files, then request:
 
 ```text
-$oceangraph-forecast Use my existing South China Sea forecast files to plot SST
-and sea surface height with surface currents for the target date.
-Summarize the results without running new inference.
+$oceangraph-forecast Reuse validated XiHe outputs initialized on 2024-03-20 for 2024-03-21.
+Plot South China Sea SST and sea-surface height with surface currents for 105-121 E, 3-24 N.
+Save figures and numerical summaries, and explain the findings in your final answer without starting new inference.
 ```
 
-![OceanGraph ocean forecasting and regional visualization](docs/assets/oceangraph-forecast-terminal.gif)
+![OceanGraph XiHe forecast reuse, numerical findings and regional forecast figures](docs/assets/oceangraph-forecast-terminal.gif)
 
-*The forecast replay uses saved real outputs initialized on 2024-03-20 for target date 2024-03-21, and shows the current prediction and plotting entrypoints. Waits are compressed.*
+*The demo reuses existing XiHe outputs and ends with SST and sea-surface height/current figures.*
 
 See [Forecast environment setup](agent-skills/oceangraph-forecast/SETUP.en.md) for model deployment, input data and rendering requirements. For report inputs and result validation, follow the [Forecast report guide](agent-skills/oceangraph-forecast/references/report.md).
 
@@ -174,7 +204,7 @@ For example, if a South China Sea spring warm pool study misses decay processes 
 
 | Use case | Documentation |
 | --- | --- |
-| Browse the full documentation online | [Online documentation](http://111.228.56.206:8688/docs/) |
+| Browse the full documentation online | [Online documentation](https://oceangraph.zjukg.cn/docs/) |
 | Install and use Skills | [Agent Skills guide](agent-skills/README.md) |
 | Configure services and run the CLI | [Configuration and CLI guide](docs/README.md) |
 | Deploy forecast models and prepare the runtime | [Forecast environment setup](agent-skills/oceangraph-forecast/SETUP.en.md) |

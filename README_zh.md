@@ -8,10 +8,11 @@
 
 <p align="center">
   <a href="README.md">🌐 English</a> ·
-  <a href="http://111.228.56.206:8688/quick-start/">🔑 获取 API Token</a> ·
+  <a href="https://oceangraph.zjukg.cn/quick-start/">🔑 获取 API Token</a> ·
   <a href="#quick-start">🚀 快速开始</a>
   <br>
-  <a href="http://111.228.56.206:8688/docs/">📚 在线文档</a> ·
+  <a href="https://oceangraph.zjukg.cn/">🌐 项目主页</a> ·
+  <a href="https://oceangraph.zjukg.cn/docs/">📚 在线文档</a> ·
   <a href="docs/README_zh.md">📖 使用指南</a>
 </p>
 
@@ -74,10 +75,10 @@ cp -n .env.example .env
 
 ### 2. 配置检索服务
 
-打开 [API Token 申请页面](http://111.228.56.206:8688/quick-start/)，完成邮箱验证并复制个人 Token。在 `.env` 中填写：
+打开 [API Token 申请页面](https://oceangraph.zjukg.cn/quick-start/)，完成邮箱验证并复制个人 Token。在 `.env` 中填写：
 
 ```dotenv
-OCEANGRAPH_API_BASE_URL=http://111.228.56.206:8688
+OCEANGRAPH_API_BASE_URL=https://oceangraph.zjukg.cn
 OCEANGRAPH_API_KEY=YOUR_OCEANGRAPH_TOKEN
 ```
 
@@ -123,16 +124,45 @@ OceanGraph 将海洋概念、科学文献与新闻事件关联起来，为研究
 
 系统架构、研究状态与开发接口见[架构与接口说明（英文）](OceanGraph/docs/HANDOFF.md)。
 
-例如，研究“南海春季暖池的形成与消退”时，可以先检索相关工作，再比较不同机制解释、检查一个研究想法与已有方法的重叠，或寻找某项判断的支持证据与反例。已有研究状态还可用于覆盖分析、假设生成和观测规划。
+以下示例展示文献研究、港口调查与海洋法规调查。事件和法规调查时，请同时提供要核对的官方资料；动图保留实际检索中的证据缺口与来源局限。
+
+<a id="literature-demo"></a>
+
+### 文献研究
 
 ```text
-$oceangraph-research 查找南海春季暖池形成与消退的研究，
-梳理主要机制与尚存分歧，保存一份带来源引用的简报。
+$oceangraph-research 解释南海春季暖池如何形成与消退。
+检索论文证据，比较主要机制，保存一份带来源引用的简报。
+在最终回答中展示研究结论与来源引用。
 ```
 
 ![OceanGraph 研究检索、来源核对与引用简报演示](docs/assets/oceangraph-research-terminal.gif)
 
-*研究终端回放使用已有真实运行产物与当前 Skill 指令，等待时间已压缩。*
+*展示机制比较、来源引用与最终研究结论。*
+
+<a id="port-demo"></a>
+
+### 港口调查
+
+```text
+$oceangraph-research 调查新加坡港在 2024 年 5—6 月的集装箱船延误。
+检索新闻证据，并使用提供的官方资料补充证据缺口。
+说明延误原因、等待时间变化与港口应对措施，保存引用简报并展示结论。
+```
+
+![OceanGraph 港口调查、来源比较与最终结论演示](docs/assets/oceangraph-port-terminal.gif)
+
+<a id="law-demo"></a>
+
+### 海洋法规调查
+
+```text
+$oceangraph-research 调查地中海自 2025 年 5 月 1 日起适用的船舶燃油限硫要求。
+结合 OceanGraph 检索证据与提供的官方资料，比较关键日期、限值与地理范围。
+保存引用简报，并在最终回答中展示结论与来源引用。
+```
+
+![OceanGraph 海洋法规调查、官方来源核对与最终结论演示](docs/assets/oceangraph-law-terminal.gif)
 
 <a id="models"></a>
 
@@ -140,16 +170,17 @@ $oceangraph-research 查找南海春季暖池形成与消退的研究，
 
 OceanGraph 通过 Skills 连接通用 Agent、海洋专业模型与科研工具，支持研究分析、海洋预报、可视化与报告生成。
 
-例如，提供已有预报文件的位置、起报日期与目标日期后，可以请求：
+例如，提供已有 XiHe 预报文件后，可以请求：
 
 ```text
-$oceangraph-forecast 使用我已有的南海预报文件，绘制目标日期的海温图，
-以及叠加表层海流的海面高度图，整理结果说明，不运行新的预测。
+$oceangraph-forecast 复用经校验的 XiHe 预报结果，起报日期为 2024-03-20，目标日期为 2024-03-21。
+绘制南海 105—121°E、3—24°N 范围的海表温度图，以及叠加表层海流的海面高度图。
+保存图件与数值摘要，在最终回答中说明结果，不运行新的预测。
 ```
 
-![OceanGraph 海洋预报与区域绘图演示](docs/assets/oceangraph-forecast-terminal.gif)
+![OceanGraph XiHe 预报结果复用、数值分析与预测图展示](docs/assets/oceangraph-forecast-terminal.gif)
 
-*预报回放使用 2024-03-20 起报、目标日期为 2024-03-21 的已有真实产物，展示当前预测与绘图入口。等待时间已压缩。*
+*示例复用已有 XiHe 预报结果，结尾展示海表温度、海面高度与表层海流图。*
 
 模型部署、输入数据与绘图环境的准备方式见[预报环境配置指南](agent-skills/oceangraph-forecast/SETUP.zh-CN.md)。生成报告时，按[预报报告生成指南](agent-skills/oceangraph-forecast/references/report.md)准备材料并校验结果。
 
@@ -173,7 +204,7 @@ $oceangraph-forecast 使用我已有的南海预报文件，绘制目标日期�
 
 | 使用场景 | 相关文档 |
 | --- | --- |
-| 在线浏览完整使用文档 | [在线文档](http://111.228.56.206:8688/docs/) |
+| 在线浏览完整使用文档 | [在线文档](https://oceangraph.zjukg.cn/docs/) |
 | 安装与使用 Skills | [Agent Skills 使用指南](agent-skills/README_zh.md) |
 | 配置服务与运行 CLI | [配置与命令行指南](docs/README_zh.md) |
 | 部署预报模型与准备运行环境 | [预报环境配置指南](agent-skills/oceangraph-forecast/SETUP.zh-CN.md) |
