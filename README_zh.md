@@ -124,7 +124,7 @@ OceanGraph 将海洋概念、科学文献与新闻事件关联起来，为研究
 
 系统架构、研究状态与开发接口见[架构与接口说明（英文）](OceanGraph/docs/HANDOFF.md)。
 
-以下示例展示文献研究、港口调查与海洋法规调查。事件和法规调查时，请同时提供要核对的官方资料；动图保留实际检索中的证据缺口与来源局限。
+以下示例展示文献研究、港航调查与海洋政策影响分析。结论结合检索得到的证据，并保留来源分歧与证据局限。
 
 <a id="literature-demo"></a>
 
@@ -142,27 +142,27 @@ $oceangraph-research 解释南海春季暖池如何形成与消退。
 
 <a id="port-demo"></a>
 
-### 港口调查
+### 港航调查
 
 ```text
-$oceangraph-research 调查新加坡港在 2024 年 5—6 月的集装箱船延误。
-检索新闻证据，并使用提供的官方资料补充证据缺口。
-说明延误原因、等待时间变化与港口应对措施，保存引用简报并展示结论。
+$oceangraph-research 调查 2023—2024 年巴拿马运河干旱对航运的影响。
+检索新闻证据，比较限航措施、船舶排队与供应链影响，区分报道日期与事件日期。
+比较不同来源对干旱驱动因素的解释，保存引用简报，并在最终回答中展示结论与来源清单。
 ```
 
-![OceanGraph 港口调查、来源比较与最终结论演示](docs/assets/oceangraph-port-terminal.gif)
+![OceanGraph 巴拿马运河干旱调查、航运影响与来源比较演示](docs/assets/oceangraph-port-terminal.gif)
 
 <a id="law-demo"></a>
 
-### 海洋法规调查
+### 海洋政策影响调查
 
 ```text
-$oceangraph-research 调查地中海自 2025 年 5 月 1 日起适用的船舶燃油限硫要求。
-结合 OceanGraph 检索证据与提供的官方资料，比较关键日期、限值与地理范围。
-保存引用简报，并在最终回答中展示结论与来源引用。
+$oceangraph-research 调查 IMO 2020 航运限硫政策的气候影响。
+检索相关新闻证据，比较可能机制及增温幅度估计的分歧。
+区分政策日期与报道日期，保存引用简报，并在最终回答中展示结论与来源清单。
 ```
 
-![OceanGraph 海洋法规调查、官方来源核对与最终结论演示](docs/assets/oceangraph-law-terminal.gif)
+![OceanGraph IMO 2020 限硫政策、气候影响机制与估计分歧调查演示](docs/assets/oceangraph-law-terminal.gif)
 
 <a id="models"></a>
 

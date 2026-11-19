@@ -124,7 +124,7 @@ OceanGraph connects ocean concepts, scientific literature and news events to pro
 
 See [Architecture and interfaces](OceanGraph/docs/HANDOFF.md) for the system architecture, research state and development interfaces.
 
-These examples show literature research, port investigations and maritime regulations. For event and legal investigations, provide official source materials alongside your question; the demos retain retrieval gaps and source limitations.
+These examples show literature research, port and shipping investigations, and maritime policy impacts. Findings use retrieved evidence and retain source disagreements and coverage limits.
 
 <a id="literature-demo"></a>
 
@@ -142,27 +142,29 @@ Present the findings and citations in your final answer.
 
 <a id="port-demo"></a>
 
-### Port Investigations
+### Port and Shipping Investigations
 
 ```text
-$oceangraph-research Investigate Singapore container-port delays in May-June 2024.
-Retrieve news evidence and use the provided official materials to fill evidence gaps.
-Explain causes, changes in waiting times and port responses; save a cited brief and present the findings.
+$oceangraph-research Investigate how the 2023-2024 Panama Canal drought affected shipping.
+Retrieve news evidence and compare restrictions, queues and supply-chain impacts.
+Distinguish reporting dates from event dates and compare explanations where sources differ.
+Save a cited brief and present the findings and retrieved sources in your final answer.
 ```
 
-![OceanGraph port investigation, source comparison and final findings](docs/assets/oceangraph-port-terminal.gif)
+![OceanGraph Panama Canal drought investigation, shipping impacts and source comparison](docs/assets/oceangraph-port-terminal.gif)
 
 <a id="law-demo"></a>
 
-### Maritime Regulations
+### Maritime Policy Impacts
 
 ```text
-$oceangraph-research Investigate the Mediterranean sulphur requirements applied from 1 May 2025.
-Use OceanGraph evidence and provided official sources to compare key dates, limits and geographic scope.
-Save a cited brief and present the findings with source citations.
+$oceangraph-research Investigate the reported climate effects of the IMO 2020 shipping sulphur rules.
+Retrieve news evidence and compare proposed mechanisms and disagreements about the warming estimates.
+Distinguish reporting dates from policy dates.
+Save a cited brief and present the findings and retrieved sources in your final answer.
 ```
 
-![OceanGraph maritime regulation investigation, official sources and final findings](docs/assets/oceangraph-law-terminal.gif)
+![OceanGraph IMO 2020 sulphur policy investigation, climate mechanisms and disputed estimates](docs/assets/oceangraph-law-terminal.gif)
 
 <a id="models"></a>
 
