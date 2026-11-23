@@ -85,24 +85,22 @@ See the [literature research demo](../README.md#literature-demo).
 ### Investigate Port and Shipping Events
 
 ```text
-$oceangraph-research Investigate how the 2023-2024 Panama Canal drought affected shipping.
-Retrieve news evidence and compare restrictions, queues and supply-chain impacts.
-Distinguish reporting dates from event dates and compare explanations where sources differ.
-Save a cited brief and present the findings and retrieved sources in your final answer.
+$oceangraph-research Investigate how methanol bunkering in Singapore developed from trials to technical standards and licensing.
+Retrieve news evidence with OceanGraph, compare the operational and regulatory milestones, and distinguish announcement dates from implementation dates.
+Save a cited brief and present concise findings and the retrieved source list in your final answer.
 ```
 
 See the [port and shipping investigation demo](../README.md#port-demo).
 
-### Investigate Maritime Policy Impacts
+### Investigate Marine Law and Governance
 
 ```text
-$oceangraph-research Investigate the reported climate effects of the IMO 2020 shipping sulphur rules.
-Retrieve news evidence and compare proposed mechanisms and disagreements about the warming estimates.
-Distinguish reporting dates from policy dates.
-Save a cited brief and present the findings and retrieved sources in your final answer.
+$oceangraph-research Investigate the ocean protection mechanisms and implementation challenges of the high seas treaty (BBNJ).
+Retrieve news and paper evidence with OceanGraph, compare the main governance tools and implementation concerns, and distinguish negotiations, adoption and entry into force.
+Save a cited brief and present concise findings and the retrieved source list in your final answer.
 ```
 
-See the [maritime policy impact demo](../README.md#law-demo).
+See the [marine law and governance demo](../README.md#law-demo).
 
 ### Compare a Research Idea
 

@@ -145,26 +145,24 @@ Present the findings and citations in your final answer.
 ### Port and Shipping Investigations
 
 ```text
-$oceangraph-research Investigate how the 2023-2024 Panama Canal drought affected shipping.
-Retrieve news evidence and compare restrictions, queues and supply-chain impacts.
-Distinguish reporting dates from event dates and compare explanations where sources differ.
-Save a cited brief and present the findings and retrieved sources in your final answer.
+$oceangraph-research Investigate how methanol bunkering in Singapore developed from trials to technical standards and licensing.
+Retrieve news evidence with OceanGraph, compare the operational and regulatory milestones, and distinguish announcement dates from implementation dates.
+Save a cited brief and present concise findings and the retrieved source list in your final answer.
 ```
 
-![OceanGraph Panama Canal drought investigation, shipping impacts and source comparison](docs/assets/oceangraph-port-terminal.gif)
+![OceanGraph Singapore methanol bunkering investigation, trials, standards and licensing](docs/assets/oceangraph-port-terminal.gif)
 
 <a id="law-demo"></a>
 
-### Maritime Policy Impacts
+### Marine Law and Governance
 
 ```text
-$oceangraph-research Investigate the reported climate effects of the IMO 2020 shipping sulphur rules.
-Retrieve news evidence and compare proposed mechanisms and disagreements about the warming estimates.
-Distinguish reporting dates from policy dates.
-Save a cited brief and present the findings and retrieved sources in your final answer.
+$oceangraph-research Investigate the ocean protection mechanisms and implementation challenges of the high seas treaty (BBNJ).
+Retrieve news and paper evidence with OceanGraph, compare the main governance tools and implementation concerns, and distinguish negotiations, adoption and entry into force.
+Save a cited brief and present concise findings and the retrieved source list in your final answer.
 ```
 
-![OceanGraph IMO 2020 sulphur policy investigation, climate mechanisms and disputed estimates](docs/assets/oceangraph-law-terminal.gif)
+![OceanGraph BBNJ treaty investigation, ocean protection mechanisms and implementation challenges](docs/assets/oceangraph-law-terminal.gif)
 
 <a id="models"></a>
 
