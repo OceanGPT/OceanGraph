@@ -136,7 +136,7 @@ $oceangraph-research 解释南海春季暖池如何形成与消退。
 在最终回答中展示研究结论与来源引用。
 ```
 
-![OceanGraph 研究检索、来源核对与引用简报演示](docs/assets/oceangraph-research-terminal.gif)
+![OceanGraph 研究检索、来源核对与引用简报演示](docs/assets/oceangraph-research-terminal-dual.gif)
 
 *展示机制比较、来源引用与最终研究结论。*
 
@@ -150,7 +150,7 @@ $oceangraph-research 调查新加坡港甲醇加注如何从试点发展到技�
 保存引用简报，并在最终回答中展示简明结论与检索来源清单。
 ```
 
-![OceanGraph 新加坡港甲醇加注试点、技术标准与许可管理调查演示](docs/assets/oceangraph-port-terminal.gif)
+![OceanGraph 新加坡港甲醇加注试点、技术标准与许可管理调查演示](docs/assets/oceangraph-port-terminal-dual.gif)
 
 <a id="law-demo"></a>
 
@@ -162,7 +162,7 @@ $oceangraph-research 调查公海条约（BBNJ）的海洋保护机制与实施�
 保存引用简报，并在最终回答中展示简明结论与检索来源清单。
 ```
 
-![OceanGraph 公海条约保护机制、实施难点与来源比较演示](docs/assets/oceangraph-law-terminal.gif)
+![OceanGraph 公海条约保护机制、实施难点与来源比较演示](docs/assets/oceangraph-law-terminal-dual.gif)
 
 <a id="models"></a>
 
@@ -178,7 +178,7 @@ $oceangraph-forecast 复用经校验的 XiHe 预报结果，起报日期为 2024
 保存图件与数值摘要，在最终回答中说明结果，不运行新的预测。
 ```
 
-![OceanGraph XiHe 预报结果复用、数值分析与预测图展示](docs/assets/oceangraph-forecast-terminal.gif)
+![OceanGraph XiHe 预报结果复用、数值分析与预测图展示](docs/assets/oceangraph-forecast-terminal-dual.gif)
 
 *示例复用已有 XiHe 预报结果，结尾展示海表温度、海面高度与表层海流图。*
 

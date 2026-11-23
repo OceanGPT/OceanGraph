@@ -136,7 +136,7 @@ Retrieve paper evidence, compare the mechanisms and save a cited brief.
 Present the findings and citations in your final answer.
 ```
 
-![OceanGraph research retrieval, source inspection and cited brief](docs/assets/oceangraph-research-terminal.gif)
+![OceanGraph research retrieval, source inspection and cited brief](docs/assets/oceangraph-research-terminal-dual.gif)
 
 *Compare the mechanisms, review source citations and read the final findings.*
 
@@ -150,7 +150,7 @@ Retrieve news evidence with OceanGraph, compare the operational and regulatory m
 Save a cited brief and present concise findings and the retrieved source list in your final answer.
 ```
 
-![OceanGraph Singapore methanol bunkering investigation, trials, standards and licensing](docs/assets/oceangraph-port-terminal.gif)
+![OceanGraph Singapore methanol bunkering investigation, trials, standards and licensing](docs/assets/oceangraph-port-terminal-dual.gif)
 
 <a id="law-demo"></a>
 
@@ -162,7 +162,7 @@ Retrieve news and paper evidence with OceanGraph, compare the main governance to
 Save a cited brief and present concise findings and the retrieved source list in your final answer.
 ```
 
-![OceanGraph BBNJ treaty investigation, ocean protection mechanisms and implementation challenges](docs/assets/oceangraph-law-terminal.gif)
+![OceanGraph BBNJ treaty investigation, ocean protection mechanisms and implementation challenges](docs/assets/oceangraph-law-terminal-dual.gif)
 
 <a id="models"></a>
 
@@ -178,7 +178,7 @@ Plot South China Sea SST and sea-surface height with surface currents for 105-12
 Save figures and numerical summaries, and explain the findings in your final answer without starting new inference.
 ```
 
-![OceanGraph XiHe forecast reuse, numerical findings and regional forecast figures](docs/assets/oceangraph-forecast-terminal.gif)
+![OceanGraph XiHe forecast reuse, numerical findings and regional forecast figures](docs/assets/oceangraph-forecast-terminal-dual.gif)
 
 *The demo reuses existing XiHe outputs and ends with SST and sea-surface height/current figures.*
 
