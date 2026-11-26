@@ -128,7 +128,7 @@ OceanGraph 将海洋概念、科学文献与新闻事件关联起来，为研究
 
 <a id="literature-demo"></a>
 
-### 文献研究
+### 海洋科学推理
 
 ```text
 $oceangraph-research 解释南海春季暖池如何形成与消退。
@@ -142,7 +142,7 @@ $oceangraph-research 解释南海春季暖池如何形成与消退。
 
 <a id="port-demo"></a>
 
-### 港航调查
+### 港口与海事运营
 
 ```text
 $oceangraph-research 调查新加坡港甲醇加注如何从试点发展到技术标准与许可管理。
@@ -154,7 +154,7 @@ $oceangraph-research 调查新加坡港甲醇加注如何从试点发展到技�
 
 <a id="law-demo"></a>
 
-### 海洋法律与治理调查
+### 海洋法律与治理
 
 ```text
 $oceangraph-research 调查公海条约（BBNJ）的海洋保护机制与实施难点。
@@ -169,6 +169,8 @@ $oceangraph-research 调查公海条约（BBNJ）的海洋保护机制与实施�
 ## 🤝 让通用 Agent 与专业模型协同
 
 OceanGraph 通过 Skills 连接通用 Agent、海洋专业模型与科研工具，支持研究分析、海洋预报、可视化与报告生成。
+
+### 海洋预报
 
 例如，提供已有 XiHe 预报文件后，可以请求：
 

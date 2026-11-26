@@ -128,7 +128,7 @@ These examples show literature research, port and shipping investigations, and m
 
 <a id="literature-demo"></a>
 
-### Literature Research
+### Marine Scientific Reasoning
 
 ```text
 $oceangraph-research Explain how the South China Sea spring warm pool forms and decays.
@@ -142,7 +142,7 @@ Present the findings and citations in your final answer.
 
 <a id="port-demo"></a>
 
-### Port and Shipping Investigations
+### Port and Maritime Operations
 
 ```text
 $oceangraph-research Investigate how methanol bunkering in Singapore developed from trials to technical standards and licensing.
@@ -169,6 +169,8 @@ Save a cited brief and present concise findings and the retrieved source list in
 ## 🤝 Connect General Agents with Specialized Models
 
 OceanGraph Skills connect general agents, specialized ocean models and research tools to support research analysis, ocean forecasting, visualization and report generation.
+
+### Ocean Forecasting
 
 For example, provide existing XiHe forecast files, then request:
 
