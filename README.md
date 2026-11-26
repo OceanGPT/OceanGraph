@@ -38,7 +38,7 @@ Researchers can describe goals, add constraints and review results in **Codex or
 - [🤝 Models and tools](#models)
 - [🧠 OceanRSI](#oceanrsi)
 - [📖 Documentation](#documentation)
-- [📝 Roadmap](#todo)
+- [📝 TODO](#todo)
 - [📄 License](#license)
 
 <a id="supported-tasks"></a>
@@ -198,7 +198,7 @@ We are building **OceanRSI (Ocean Research Self-Improvement)** on OceanGraph and
 
 In this design, an optimization method reads study-task traces, scores and version history, edits the agent project and submits runnable candidates. HarnessGrad runs and independently scores candidates, recording version changes and costs. The method uses study feedback to guide further edits and version selection. A selected version is then evaluated on held-out tasks for generalization and retention of existing capabilities, with validated Skills, tools and harnesses reused in later research.
 
-For example, if a South China Sea spring warm pool study misses decay processes and counterevidence, candidate edits could target the retrieval Skill, evidence-processing code and the agent's retrieval and verification workflow. Other research tasks would then test the effects of these edits. Researchers help set goals, provide domain feedback and review evidence. Reproducible cases and cross-task evaluation results are on the [roadmap](#todo).
+For example, if a South China Sea spring warm pool study misses decay processes and counterevidence, candidate edits could target the retrieval Skill, evidence-processing code and the agent's retrieval and verification workflow. Other research tasks would then test the effects of these edits. Researchers help set goals, provide domain feedback and review evidence. Reproducible cases and cross-task evaluation results are in the [TODO list](#todo).
 
 <a id="documentation"></a>
 
@@ -215,16 +215,15 @@ For example, if a South China Sea spring warm pool study misses decay processes 
 
 <a id="todo"></a>
 
-## 📝 Roadmap
+## 📝 TODO
 
-- [x] Provide ocean research CLI tools and Skills for Codex and Claude Code.
-- [x] Support XiHe forecasts, output reuse and regional/global visualization.
-- [ ] Add support for the Wenhai model.
-- [ ] Support dynamic knowledge base updates.
-- [ ] Expand ocean knowledge, datasets and specialized model adapters.
-- [ ] Add task benchmarks, forecast evaluations and reproducible examples.
-- [ ] Complete the OceanRSI loop for candidate edits, evaluation and feedback.
-- [ ] Publish reproducible OceanRSI improvement cases and cross-task evaluation results.
+- [x] **CLI Tools.** Provide command-line tools for ocean research and retrieval workflows.
+- [x] **Agent Skills.** Package reusable ocean research Skills for Codex and Claude Code.
+- [x] **Ocean Forecasting.** Support XiHe forecasts, output reuse and regional/global visualization.
+- [ ] **Knowledge Expansion and Updates.** Expand the coverage of ocean knowledge and datasets, and support regular updates to the knowledge graph.
+- [ ] **More Models.** Integrate Wenhai and expand support for specialized ocean models.
+- [ ] **Benchmarks and Evaluation.** Add research task benchmarks, forecast evaluations and reproducible examples.
+- [ ] **OceanRSI.** Complete the candidate-editing, evaluation and feedback loop, and publish reproducible improvement cases with cross-task evaluation results.
 
 <a id="license"></a>
 
